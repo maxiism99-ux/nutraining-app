@@ -112,3 +112,15 @@ body[data-view=patients] #nt-patient-picker{display:none}
 .nt-dialog-note{flex-basis:100%;margin:4px 0 0;font-size:12px;color:var(--nt-muted)}
 body.nt-mode #nt-patient-picker{display:none}
 .nt-trash-table .nt-actions{flex-wrap:wrap;justify-content:flex-end;gap:4px 10px}
+
+/* Íconos: un solo set (icons.js, Lucide), trazo 1,75 y color del texto. Tamaños 16, 20 o 24 px. */
+:root svg.nt-icon{fill:none;stroke:currentColor;stroke-width:1.75;flex:none;vertical-align:-.2em}
+:root svg.nt-icon[width="16"]{width:16px;height:16px}
+:root svg.nt-icon[width="20"]{width:20px;height:20px}
+:root svg.nt-icon[width="24"]{width:24px;height:24px}
+.nt-button:has(>svg.nt-icon),button.primary:has(>svg.nt-icon),button.quiet:has(>svg.nt-icon),.nt-theme-switch,.nt-pick-new,.portion-status:has(>svg.nt-icon){display:inline-flex;align-items:center;gap:8px}
+a[target="_blank"]>svg.nt-icon{margin-left:4px}
+.rail-private svg.nt-icon{vertical-align:-.25em;margin-right:4px}
+/* Pacientes: encabezado sobrio, igual al del resto de las secciones. */
+#patients .nt-page-heading{margin:8px 0 28px}
+.nt-heading+.nt-stat-strip{border-top:0}

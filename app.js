@@ -1,3 +1,5 @@
+import {pintarIconos} from './icons.js';
+pintarIconos(document);
 import {today as localToday} from './dates.js';
 import {initPortionBalance,nextPortions} from './portion-balance.js';
 let portionUI=null;
