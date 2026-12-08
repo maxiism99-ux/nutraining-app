@@ -268,3 +268,26 @@ a{color:inherit}
  .barra-crear{display:none}
 }
 @media print{.barra,.sello-fondo{display:none}.pacientes,.final{background:none;color:#000}}
+
+/* ---------- Animaciones ---------- */
+@keyframes nt-entrar{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes nt-entrar-foto{from{opacity:0;transform:translateY(28px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes nt-flotar{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@media(prefers-reduced-motion:no-preference){
+ .portada-texto>*{animation:nt-entrar .8s cubic-bezier(.2,.7,.2,1) both}
+ .portada-texto>:nth-child(2){animation-delay:.08s}
+ .portada-texto>:nth-child(3){animation-delay:.16s}
+ .portada-texto>:nth-child(4){animation-delay:.24s}
+ .portada-texto>:nth-child(5){animation-delay:.32s}
+ .portada-captura{animation:nt-entrar-foto 1s .25s cubic-bezier(.2,.7,.2,1) both}
+ .telefono{animation:nt-flotar 6s ease-in-out infinite}
+ .con-animaciones .revelar{opacity:0;transform:translateY(26px);transition:opacity .7s cubic-bezier(.2,.7,.2,1) var(--retraso,0ms),transform .7s cubic-bezier(.2,.7,.2,1) var(--retraso,0ms)}
+ .con-animaciones .revelar.visto{opacity:1;transform:none}
+ .captura img{transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+ .captura:hover img{transform:scale(1.015)}
+ .pasos-lista>li{transition:transform .25s,box-shadow .25s}
+ .pasos-lista>li:hover{transform:translateY(-4px)}
+ .boton-primario .nt-icon{transition:transform .2s}
+ .boton-primario:hover .nt-icon{transform:translateX(3px)}
+ .cambiando-tema,.cambiando-tema *{transition:background-color .4s,color .4s,border-color .4s,fill .4s!important}
+}
