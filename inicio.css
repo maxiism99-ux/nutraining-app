@@ -312,3 +312,9 @@ a{color:inherit}
  .boton-primario:hover .nt-icon{transform:translateX(3px)}
  .cambiando-tema,.cambiando-tema *{transition:background-color .4s,color .4s,border-color .4s,fill .4s!important}
 }
+
+/* Página 404 */
+.no-encontrada{position:relative;overflow:hidden;min-height:calc(100vh - 72px);display:flex;align-items:center}
+.no-encontrada-dentro{position:relative;padding-block:72px;max-width:720px}
+.no-encontrada h1{margin:.2em 0 .4em}
+.pagina-404 .barra-acciones{margin-left:auto}

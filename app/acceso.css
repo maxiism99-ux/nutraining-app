@@ -2,6 +2,11 @@
    Misma estructura que la app: panel oscuro de marca a la izquierda y área de trabajo clara a la derecha,
    con el sello NuTraining grande de fondo. */
 html.nt-booting body{visibility:hidden}
+/* Mientras se abre la app: un anillo discreto en vez de la interfaz a medio armar. */
+html.nt-booting::after{content:"";position:fixed;left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;border:2.5px solid rgba(86,96,75,.22);border-top-color:#56604b;box-sizing:border-box}
+:root[data-theme=dark].nt-booting::after{border-color:rgba(243,239,230,.18);border-top-color:#f3efe6}
+@media (prefers-reduced-motion:no-preference){html.nt-booting::after{animation:nt-giro .8s linear infinite}}
+@keyframes nt-giro{to{transform:rotate(360deg)}}
 body.nt-sin-sesion>.office-rail,body.nt-sin-sesion>header,body.nt-sin-sesion>main,body.nt-sin-sesion>#print-area,body.nt-sin-sesion>.nt-theme-switch{display:none!important}
 body.nt-sin-sesion{margin:0}
 #nt-acceso[hidden]{display:none}
@@ -64,3 +69,7 @@ body.nt-sin-sesion{margin:0}
 }
 @media(max-width:380px){.nt-acceso-caption{display:none}}
 @media(prefers-reduced-transparency:reduce){#nt-acceso{--acceso-caja:var(--nt-surface,#fbf8f1)}}
+
+/* Reenviar el correo de confirmación */
+.nt-acceso-reenviar{margin:10px 0 0;font-size:13.5px;line-height:1.5;color:var(--nt-muted,#63685f)}
+.nt-acceso-reenviar button{padding:0;border:0;background:none;color:var(--nt-ink,#252724);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:0}

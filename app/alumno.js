@@ -171,6 +171,7 @@ function pintar(){
     h('p',{class:'al-hola'},d?.nombre?'Hola, '+d.nombre.split(' ')[0]:'Tu entrenamiento'),
     h('h1',{},estado.vista==='nutricion'?'Tu alimentación':inicio===actual?'Tu semana':inicio<actual?'Semana anterior':'Próxima semana'),
     d?.entrenadores?.length?h('p',{class:'al-entrenador'},'Plan de '+d.entrenadores.join(' y ')):null),
+   estado.error&&estado.datos?h('p',{class:'al-sin-red',role:'status'},'Sin conexión: ves lo último que se cargó. Se pondrá al día sola cuando vuelva internet.'):null,
    pestanas(),
    estado.vista==='nutricion'?h('div',{class:'al-contenido',id:'al-panel',role:'tabpanel','aria-labelledby':'al-tab-nutricion'},nutricion()):null,
    estado.vista==='nutricion'?null:h('div',{class:'al-flechas',role:'group','aria-label':'Cambiar de semana'},
@@ -212,7 +213,7 @@ async function cargar(){
     const t=hoy();for(const s of datos.sesiones)if(s.date===t)estado.abiertas.add(s.id);
    }
    firmas=nuevas;firmaNutricion=fn;version=datos.version;estado={...estado,datos,cargado:true,error:'',primera:false};
-  }catch(e){estado.error=e.message||'Revisa tu conexión e intenta de nuevo.';if(!estado.datos)estado.cargado=false;}
+  }catch(e){estado.error=(e instanceof TypeError||/fetch|network|load failed/i.test(e?.message||''))?'No hay conexión a internet. Revisa tu señal e intenta de nuevo.':(e.message||'Revisa tu conexión e intenta de nuevo.');if(!estado.datos)estado.cargado=false;}
   pintar();
   if(estado.cambiadas.size){const anunciadas=[...estado.cambiadas];setTimeout(()=>{for(const id of anunciadas)estado.cambiadas.delete(id);pintar();},20000);}
  })();
@@ -223,11 +224,15 @@ async function cargar(){
 function escuchar(session){
  const sb=window.ntSupabase,uid=session.user.id;
  try{sb.realtime.setAuth(session.access_token);}catch{}
- sb.channel('alumno-'+uid)
+ const canal=sb.channel('alumno-'+uid);
+ canal
   .on('postgres_changes',{event:'*',schema:'public',table:'student_signals',filter:'user_id=eq.'+uid},cambio=>{if(Number(cambio.new?.version)!==version)cargar();})
   .subscribe(estadoCanal=>{const vivo=estadoCanal==='SUBSCRIBED';if(vivo!==estado.vivo){estado.vivo=vivo;pintar();if(vivo)cargar();}});
  sb.auth.onAuthStateChange((evento,s)=>{if(s&&evento==='TOKEN_REFRESHED'){try{sb.realtime.setAuth(s.access_token);}catch{}}});
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cargar();});
+ // Al volver la conexión (metro, ascensor, modo avión) se pone al día de inmediato.
+ window.addEventListener('online',async()=>{await cargar();if(canal.state==='joined'&&!estado.vivo){estado.vivo=true;pintar();}});
+ window.addEventListener('offline',()=>{estado.vivo=false;estado.error='No hay conexión a internet.';pintar();});
  setInterval(()=>{if(document.visibilityState==='visible')cargar();},60000);
 }
 

@@ -145,6 +145,7 @@ html.nt-alumno body{margin:0;background:var(--al-fondo,#f3efe6)}
 .nt-alumnos-lista td span{font-size:13px;color:var(--nt-muted,#63685f)}
 .nt-alumnos-estado{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .nt-alumnos-estado.es-activo{color:var(--nt-ink,#252724)!important;font-weight:600}
+.nt-alumnos-lista td .nt-alumnos-ve{display:block;margin-top:4px;font-size:12.5px;line-height:1.4;max-width:30ch}
 .nt-alumnos-acciones{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
 .nt-alumnos-acciones button{display:inline-flex;align-items:center;gap:6px;min-height:40px}
 .nt-alumnos .nt-alumnos-quitar{background:transparent;border:1px solid var(--nt-line,#d6d4c9);color:var(--nt-danger,#994733)}
@@ -239,3 +240,6 @@ html.nt-alumno body{margin:0;background:var(--al-fondo,#f3efe6)}
  #nt-alumno .al-video:active,#nt-alumno .al-boton:active{transform:scale(.97)}
 }
 @media(prefers-reduced-motion:reduce){.al-pestanas-fondo,.al-aviso{transition:none}}
+
+/* Aviso sin conexión (se mantiene lo último cargado) */
+.al-sin-red{margin:0 0 14px;padding:10px 14px;border-radius:12px;border:1px solid var(--al-linea,#d6d4c9);font-size:14px;line-height:1.45;color:var(--al-tinta,#252724);background:var(--al-sup)}

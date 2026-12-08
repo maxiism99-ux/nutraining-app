@@ -1,7 +1,8 @@
 // Versión web: inicio de sesión con Supabase Auth y luego la app completa, que habla con la API
 // (Supabase Edge Function) llevando la sesión de la persona en cada pedido.
 import {CONFIG} from './config.js';
-import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.49.4';
+// Versión empaquetada: un solo archivo en vez de ~10 en cadena (la página de acceso aparece antes).
+import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.49.4/es2022/supabase-js.bundle.mjs';
 import {icon} from './icons.js';
 
 const root=document.documentElement;
@@ -17,6 +18,8 @@ window.fetch=async function(input,init={}){
   if(!session){mostrarAcceso('Tu sesión terminó. Vuelve a entrar.');throw new Error('Inicia sesión para continuar.');}
   const headers=new Headers(init.headers||(input instanceof Request?input.headers:undefined));
   headers.set('Authorization','Bearer '+session.access_token);
+  // La API corre en la misma región que la base de datos: cada consulta tarda ~1 ms en vez de ~150 ms.
+  if(CONFIG.region)headers.set('x-region',CONFIG.region);
   const r=await fetchOriginal(CONFIG.api+raw,{...init,method:init.method||(input instanceof Request?input.method:'GET'),headers});
   if(r.status===401){mostrarAcceso('Tu sesión terminó. Vuelve a entrar.');}
   return r;
@@ -32,7 +35,8 @@ const caja=document.getElementById('nt-acceso');
 let modo=location.hash==='#crear'?'crear':'entrar';
 let publico=/(^|[?&])alumno(=|&|$)/.test(location.search.slice(1))||location.hash==='#alumno'?'alumno':'profesional';
 if(modo==='crear'||location.hash==='#alumno')history.replaceState(null,'',location.pathname+location.search);
-function pintarAcceso(aviso='',error=false){
+// reenviar: correo al que se puede volver a mandar la confirmación (después de registrarse o si falta confirmar).
+function pintarAcceso(aviso='',error=false,reenviar=''){
  const alumno=publico==='alumno';
  // [texto del botón, título, bajada]
  const titulos={entrar:['Entrar',alumno?'Entrar a mi entrenamiento':'Entrar a tu consulta',alumno?'Usa el correo que le diste a tu entrenador.':'Usa el correo y la contraseña de tu cuenta.'],crear:['Crear cuenta',alumno?'Crear mi cuenta':'Crear cuenta',alumno?'Usa el mismo correo que le diste a tu entrenador: así tu plan aparece solo.':'Tu consulta y los datos de tus pacientes quedan solo para ti.'],olvido:['Enviar enlace','Recuperar contraseña','Te enviamos un enlace a tu correo para crear una nueva.'],nueva:['Guardar contraseña','Nueva contraseña','Escribe tu nueva contraseña, de al menos 8 caracteres.']};
@@ -58,6 +62,7 @@ function pintarAcceso(aviso='',error=false){
     ${modo!=='olvido'?`<label for="nt-clave">Contraseña</label><input id="nt-clave" type="password" minlength="8" autocomplete="${modo==='entrar'?'current-password':'new-password'}" required>`:''}
     <button class="primary" type="submit">${boton}${icon('arrow-right',{size:16})}</button>
     <p class="nt-acceso-aviso${error?' error':''}" role="status">${aviso}</p>
+    ${reenviar?`<p class="nt-acceso-reenviar">¿No te llegó? Revisa spam o <button type="button" data-reenviar="${reenviar.replace(/[&<>"']/g,'')}">reenvía el correo</button>.</p>`:''}
     <div class="nt-acceso-links">${modo==='entrar'?'<button type="button" data-modo="crear">Crear cuenta</button><button type="button" data-modo="olvido">Olvidé mi contraseña</button>':modo==='nueva'?'':'<button type="button" data-modo="entrar">Ya tengo cuenta</button>'}</div>
     ${modo==='crear'?(alumno?'<p class="nt-acceso-legal">Tu entrenador verá que activaste tu cuenta. Tú ves solo tu propio plan.</p>':'<p class="nt-acceso-legal">Al crear tu cuenta aceptas que NuTraining guarde los datos de tus pacientes para prestarte el servicio. Tú eres responsable de contar con su consentimiento.</p>'):''}
     ${modo==='entrar'||modo==='crear'?`<p class="nt-acceso-publico">${alumno?'¿Eres profesional?':'¿Eres alumno?'} <button type="button" data-publico="${alumno?'profesional':'alumno'}">${alumno?'Entra a tu consulta':'Entra a tu entrenamiento'}</button></p>`:''}
@@ -65,11 +70,16 @@ function pintarAcceso(aviso='',error=false){
   </div>
  </div>`;
  // Correo que el alumno escribió en la página de inicio (se pasa por sessionStorage, nunca en la dirección).
- let previo='';try{previo=sessionStorage.getItem('nt-correo-alumno')||'';sessionStorage.removeItem('nt-correo-alumno');}catch{}
+ let previo=reenviar;if(!previo)try{previo=sessionStorage.getItem('nt-correo-alumno')||'';sessionStorage.removeItem('nt-correo-alumno');}catch{}
  const campo=caja.querySelector('#nt-correo');
  if(previo&&campo&&!campo.value){campo.value=previo;caja.querySelector('#nt-clave')?.focus();}else caja.querySelector('input')?.focus();
 }
-caja.addEventListener('click',e=>{const p=e.target.closest('[data-publico]');if(p){publico=p.dataset.publico;modo='entrar';pintarAcceso();return;}const b=e.target.closest('[data-modo]');if(!b)return;modo=b.dataset.modo;pintarAcceso();});
+const volverA=()=>location.origin+location.pathname+(publico==='alumno'?'?alumno':'');
+caja.addEventListener('click',async e=>{
+ const r=e.target.closest('[data-reenviar]');
+ if(r){r.disabled=true;const {error}=await sb.auth.resend({type:'signup',email:r.dataset.reenviar,options:{emailRedirectTo:volverA()}});
+  const p=caja.querySelector('.nt-acceso-aviso');p.textContent=error?traducir(error):'Listo: te reenviamos el correo a '+r.dataset.reenviar+'.';p.classList.toggle('error',!!error);r.disabled=false;return;}
+ const p=e.target.closest('[data-publico]');if(p){publico=p.dataset.publico;modo='entrar';pintarAcceso();return;}const b=e.target.closest('[data-modo]');if(!b)return;modo=b.dataset.modo;pintarAcceso();});
 caja.addEventListener('submit',async e=>{
  e.preventDefault();
  const correo=caja.querySelector('#nt-correo')?.value.trim(),clave=caja.querySelector('#nt-clave')?.value||'',boton=caja.querySelector('button.primary');
@@ -79,10 +89,10 @@ caja.addEventListener('submit',async e=>{
  boton.disabled=true;
  try{
   if(modo==='entrar'){const {error}=await sb.auth.signInWithPassword({email:correo,password:clave});if(error)throw error;}
-  if(modo==='crear'){const {data,error}=await sb.auth.signUp({email:correo,password:clave,options:{emailRedirectTo:location.origin+location.pathname+(publico==='alumno'?'?alumno':''),data:publico==='alumno'?{rol:'alumno'}:{}}});if(error)throw error;if(!data.session){modo='entrar';pintarAcceso('Te enviamos un correo a '+correo+'. Abre el enlace para confirmar tu cuenta y después entra.',false);return;}}
+  if(modo==='crear'){const {data,error}=await sb.auth.signUp({email:correo,password:clave,options:{emailRedirectTo:volverA(),data:publico==='alumno'?{rol:'alumno'}:{}}});if(error)throw error;if(!data.session){modo='entrar';pintarAcceso('Te enviamos un correo a '+correo+'. Ábrelo y toca «Confirmar»: entrarás directo.',false,correo);return;}}
   if(modo==='olvido'){const {error}=await sb.auth.resetPasswordForEmail(correo,{redirectTo:location.origin+location.pathname});if(error)throw error;modo='entrar';pintarAcceso('Si ese correo tiene cuenta, te llegará un enlace para crear una nueva contraseña.',false);return;}
   if(modo==='nueva'){const {error}=await sb.auth.updateUser({password:clave});if(error)throw error;modo='entrar';}
- }catch(err){aviso(traducir(err));}
+ }catch(err){if(/email not confirmed/i.test(String(err?.message||''))){pintarAcceso(traducir(err),true,correo);return;}aviso(traducir(err));}
  finally{boton.disabled=false;}
 });
 function traducir(err){
@@ -95,12 +105,25 @@ function traducir(err){
  if(/fetch|network/i.test(m))return 'No hay conexión. Revisa tu internet e intenta de nuevo.';
  return m||'No se pudo completar. Intenta de nuevo.';
 }
-function mostrarAcceso(aviso=''){document.body.classList.add('nt-sin-sesion');caja.hidden=false;if(!caja.firstChild||aviso)pintarAcceso(aviso,!!aviso);root.classList.remove('nt-booting');}
+function mostrarAcceso(aviso=''){document.body.classList.add('nt-sin-sesion');caja.hidden=false;if(!caja.firstChild||aviso)pintarAcceso(aviso,!!aviso);root.classList.remove('nt-booting');
+ // Mientras el profesional escribe su clave, se adelanta la descarga de su espacio.
+ if(publico!=='alumno'){const ir=()=>precargarPro();'requestIdleCallback' in window?requestIdleCallback(ir,{timeout:2500}):setTimeout(ir,1200);}}
 
+// Módulos del espacio profesional: se descargan en paralelo (sin ejecutarse) para que, al entrar,
+// la consulta aparezca de una vez y no se vea la interfaz a medio armar.
+const MODULOS_PRO=['app.js','program-studio.js','patient-picker.js','theme-toggle.js','brand-system.js','web-ui.js','dates.js','portion-balance.js','core.js','program-ui.js','workspace-data.js','anthropometry.js','patients-ui.js','anthro-ui.js','excel.js','client-document.js','exercise-links.js','exercise-library.js','program-model.js','file-download.js','exercise-taxonomy.js','brand-mark.js','nutrition-brand.js','patient-summary.js','program-pdf.js','program-brand.js','pdf-preview.js','alumnos-ui.js'];
+let precargado=false;
+function precargarPro(){
+ if(precargado)return;precargado=true;
+ for(const m of MODULOS_PRO){const l=document.createElement('link');l.rel='modulepreload';l.href=m;document.head.append(l);}
+}
 let abierta=false;
 async function abrirApp(session){
  if(abierta)return;abierta=true;
+ // Oculta todo (queda el anillo de carga) hasta que la vista final esté lista.
+ root.classList.add('nt-booting');
  document.body.classList.remove('nt-sin-sesion');caja.hidden=true;
+ if(publico!=='alumno')precargarPro();
  window.ntCuenta={email:session.user.email};
  // ¿Profesional o alumno? Lo decide la API (el alumno nunca carga el espacio profesional).
  let rol='profesional';
