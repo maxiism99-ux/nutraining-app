@@ -1,0 +1,159 @@
+/* Versión web: acceso de alumnos.
+   1) Enlace "¿Eres alumno?" en el inicio de sesión.
+   2) Vista del alumno: su semana de entrenamiento (#nt-alumno). Oculta todo el espacio profesional.
+   3) Panel "Acceso de alumnos" del profesional (#nt-alumnos). */
+
+/* 1) Inicio de sesión */
+.nt-acceso-publico{margin:20px 0 0;padding-top:16px;border-top:1px solid var(--nt-line,#d6d4c9);font-size:14px;color:var(--nt-muted,#63685f)}
+.nt-acceso-publico button{background:none;border:0;padding:4px 0;color:var(--nt-ink,#252724);font:inherit;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.nt-acceso-publico button:focus-visible{outline:2px solid var(--area-action,#172a3d);outline-offset:2px;border-radius:2px}
+
+/* 2) Vista del alumno */
+html.nt-alumno body>:not(#nt-alumno):not(script):not(dialog){display:none!important}
+html.nt-alumno body{margin:0;background:var(--al-fondo,#f3efe6)}
+#nt-alumno[hidden]{display:none}
+#nt-alumno{
+ --al-fondo:#f3efe6;--al-sup:#fbf8f1;--al-elev:#e9e5dc;--al-tinta:#252724;--al-suave:#5c6158;--al-linea:#d6d4c9;--al-acento:#56604b;--al-azul:#172a3d;
+ --al-boton:#172a3d;--al-boton-tinta:#f3efe6;--al-sello:#172a3d;--al-nueva:#f0e3d2;--al-nueva-tinta:#7a4a2f;
+ min-height:100vh;background:var(--al-fondo);color:var(--al-tinta);font-family:'Avenir Next',Avenir,'Segoe UI',system-ui,sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+:root[data-theme=dark] #nt-alumno{--al-fondo:#202321;--al-sup:#282c28;--al-elev:#31362f;--al-tinta:#f3efe6;--al-suave:#bdc2b5;--al-linea:#464c43;--al-acento:#c7d3b7;--al-azul:#c7d3b7;--al-boton:#f3efe6;--al-boton-tinta:#202321;--al-sello:#f3efe6;--al-nueva:#4a3a2c;--al-nueva-tinta:#f3d9bf}
+:root[data-theme=dark] body:has(#nt-alumno:not([hidden])){background:#202321}
+#nt-alumno *{box-sizing:border-box}
+#nt-alumno p{margin:0;color:inherit}
+#nt-alumno h1,#nt-alumno h2,#nt-alumno h3,#nt-alumno h4,#nt-alumno h5{margin:0;letter-spacing:-.01em;color:inherit}
+#nt-alumno button{font:inherit;color:inherit;border-radius:10px;cursor:pointer}
+#nt-alumno a{color:inherit}
+#nt-alumno :focus-visible{outline:2px solid var(--al-acento);outline-offset:3px}
+#nt-alumno .nt-icon{flex:none}
+.al-oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+
+.al-marco{display:flex;flex-direction:column;min-height:100vh}
+.al-barra{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:10px max(16px,calc((100% - 760px)/2));background:var(--al-fondo);border-bottom:1px solid var(--al-linea)}
+.al-marca{display:flex;align-items:center;gap:8px;margin-right:auto;font-size:18px;font-weight:600;letter-spacing:-.03em}
+.al-sello{display:block;width:34px;height:34px;color:var(--al-sello)}.al-sello svg,.al-fondo svg{display:block;width:100%;height:100%}.al-sello ellipse{stroke-width:1.6px}
+.al-vivo{display:inline-flex;align-items:center;gap:6px;margin-right:4px;font-size:13px;color:var(--al-suave)}
+.al-punto{width:8px;height:8px;border-radius:50%;background:var(--al-linea)}
+.al-vivo.esta-vivo .al-punto{background:#3f8f5a;box-shadow:0 0 0 3px rgba(63,143,90,.18)}
+#nt-alumno .al-icono{display:inline-grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--al-linea);background:transparent}
+#nt-alumno .al-icono:hover{background:var(--al-elev)}
+
+.al-principal{position:relative;flex:1;width:min(760px,100%);margin:0 auto;padding:28px 16px 40px;isolation:isolate;overflow:hidden}
+.al-fondo{position:absolute;z-index:-1;top:-120px;right:-260px;width:620px;height:620px;color:var(--al-sello);opacity:.07;pointer-events:none}
+.al-fondo ellipse{stroke-width:4px}
+.al-hola{font-size:17px;color:var(--al-suave)!important}
+#nt-alumno .al-saludo h1{margin-top:2px;font-size:clamp(40px,10vw,56px);font-weight:600;letter-spacing:-.04em;line-height:1}
+.al-entrenador{margin-top:8px!important;font-size:14px;color:var(--al-suave)!important}
+.al-flechas{display:flex;align-items:center;gap:8px;margin:22px 0 6px;flex-wrap:wrap}
+.al-flechas .al-icono{flex:none}
+.al-rango{min-width:0;font-size:17px;font-weight:600;text-align:center}
+.al-esta{margin-left:auto}
+.al-cuenta{margin:4px 0 18px!important;font-size:14px;color:var(--al-suave)!important}
+
+.al-dias{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.al-dia{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:start;padding:14px 0;border-top:1px solid var(--al-linea)}
+.al-dia:last-child{border-bottom:1px solid var(--al-linea)}
+.al-dia-cab{display:flex;flex-direction:column;gap:2px;padding-top:12px}
+.al-dia-cab h3{font-size:16px;font-weight:600}
+.al-fecha{font-size:13px;color:var(--al-suave)}
+.al-hoy{align-self:flex-start;margin-top:4px;padding:2px 9px;border-radius:999px;background:var(--al-boton);color:var(--al-boton-tinta);font-size:12px;font-weight:600}
+.al-dia.sin-sesion .al-dia-cab{padding-top:0}
+.al-descanso{font-size:15px;color:var(--al-suave)!important}
+.al-dia.es-pasado:not(.es-hoy) .al-dia-cab h3{color:var(--al-suave)}
+.al-dia-sesiones{display:grid;gap:10px;min-width:0}
+
+.al-sesion{border:1px solid var(--al-linea);border-radius:16px;background:var(--al-sup);overflow:hidden}
+.al-dia.es-hoy .al-sesion{border-color:var(--al-azul);box-shadow:0 10px 30px rgba(23,42,61,.08)}
+.al-sesion.es-nueva{box-shadow:0 0 0 2px var(--al-nueva-tinta)}
+#nt-alumno .al-sesion-cab{display:flex;align-items:center;gap:12px;width:100%;padding:16px 16px 16px 18px;border:0;border-radius:0;background:transparent;text-align:left}
+#nt-alumno .al-sesion-cab:hover{background:var(--al-elev)}
+.al-sesion-texto{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.al-meta{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--al-suave)}
+.al-titulo{font-size:19px;font-weight:600;letter-spacing:-.02em;line-height:1.25}
+.al-resumen{font-size:14px;color:var(--al-suave);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.al-sesion-lado{display:flex;align-items:center;gap:8px;flex:none}
+.al-etiqueta{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.al-etiqueta-hecha{background:var(--al-elev);color:var(--al-tinta)}
+.al-etiqueta-nueva{background:var(--al-nueva);color:var(--al-nueva-tinta)}
+.al-flecha{display:grid;place-items:center;color:var(--al-suave);transition:transform .2s}
+.al-sesion.esta-abierta .al-flecha{transform:rotate(180deg)}
+.al-sesion.es-hecha .al-titulo{color:var(--al-suave)}
+
+.al-detalle{padding:4px 18px 18px;border-top:1px solid var(--al-linea)}
+.al-objetivo{margin:14px 0 0!important;font-size:15px;color:var(--al-suave)!important}
+.al-fase{margin-top:16px}
+.al-fase h4{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--al-suave)}
+.al-bloques{display:grid;gap:10px;margin:10px 0 0;padding:0;list-style:none}
+.al-bloque{padding:14px;border-radius:12px;background:var(--al-elev)}
+.al-bloque h5{font-size:16px;font-weight:600;line-height:1.3}
+.al-datos{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 0}
+.al-datos div{display:flex;flex-direction:column}
+.al-datos dt{font-size:12px;color:var(--al-suave)}
+.al-datos dd{margin:0;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+.al-circuito{margin-top:6px!important;font-size:14px;font-weight:600}
+.al-lista{margin:8px 0 0;padding-left:18px;font-size:15px}
+.al-texto{margin-top:6px!important;font-size:15px;white-space:pre-line}
+.al-adaptacion{color:var(--al-suave)!important}
+#nt-alumno .al-video{display:inline-flex;align-items:center;gap:6px;min-height:40px;margin-top:10px;padding:8px 14px;border-radius:999px;background:var(--al-boton);color:var(--al-boton-tinta);font-size:14px;font-weight:600;text-decoration:none}
+#nt-alumno .al-video:hover{filter:brightness(1.12)}
+.al-hecha{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:16px;padding:8px 14px;border:1px solid var(--al-linea);border-radius:12px;font-size:15px;font-weight:600;cursor:pointer}
+.al-hecha input{width:20px;height:20px;accent-color:var(--al-acento);margin:0}
+.al-hecha.es-hecha{background:var(--al-elev)}
+
+#nt-alumno .al-boton{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border:1px solid transparent;background:var(--al-boton);color:var(--al-boton-tinta);font-size:15px;font-weight:600}
+#nt-alumno .al-boton-suave{border-color:var(--al-linea);background:var(--al-sup);color:var(--al-tinta)}
+.al-dias+.al-boton{margin-top:18px}
+.al-vacio{display:grid;gap:10px;justify-items:start;padding:28px 22px;border:1px solid var(--al-linea);border-radius:16px;background:var(--al-sup)}
+.al-vacio h2{font-size:22px;font-weight:600}
+.al-vacio p{color:var(--al-suave)!important}
+.al-vacio .al-correo{color:var(--al-tinta)!important;font-weight:600}
+.al-cargando{padding:24px 0;color:var(--al-suave)!important}
+.al-pie{width:min(760px,100%);margin:0 auto;padding:0 16px 28px}
+.al-pie p{font-size:13px;color:var(--al-suave)!important}
+.al-aviso{position:fixed;left:50%;bottom:20px;z-index:20;max-width:calc(100% - 32px);padding:12px 18px;border-radius:12px;background:var(--al-boton);color:var(--al-boton-tinta);font-size:15px;font-weight:600;box-shadow:0 12px 30px rgba(0,0,0,.2);transform:translate(-50%,20px);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+.al-aviso:empty{display:none}
+.al-aviso.se-ve{opacity:1;transform:translate(-50%,0)}
+@media(max-width:560px){
+ .al-dia{grid-template-columns:1fr;gap:8px}
+ .al-dia-cab{flex-direction:row;align-items:baseline;gap:8px;padding-top:0}
+ .al-hoy{margin-top:0}
+ .al-vivo{font-size:0;gap:0}
+ .al-titulo{font-size:18px}
+ .al-esta{margin-left:0}
+}
+@media(prefers-reduced-motion:reduce){.al-aviso,.al-flecha{transition:none}}
+
+/* 3) Panel del profesional */
+.nt-alumnos{width:min(760px,calc(100% - 32px));max-height:calc(100vh - 48px);padding:28px;border:1px solid var(--nt-line,#d6d4c9);border-radius:16px;background:var(--nt-surface,#fbf8f1);color:var(--nt-ink,#252724);box-shadow:0 30px 80px rgba(0,0,0,.25)}
+.nt-alumnos::backdrop{background:rgba(23,26,24,.45)}
+.nt-alumnos-cab{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.nt-alumnos-ceja{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--nt-muted,#63685f)}
+.nt-alumnos h2{margin-top:4px;font-size:26px;font-weight:500;letter-spacing:-.02em;color:var(--nt-ink,#252724)}
+.nt-alumnos .nt-alumnos-cerrar{display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--nt-line,#d6d4c9);border-radius:10px;background:transparent;color:var(--nt-ink,#252724)}
+.nt-alumnos-sub{margin:12px 0 20px;font-size:14px;line-height:1.55;color:var(--nt-muted,#63685f)}
+.nt-alumnos-sub b{color:var(--nt-ink,#252724)}
+.nt-alumnos-form{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}
+.nt-alumnos-campo{display:flex;flex-direction:column;gap:6px;min-width:0}
+.nt-alumnos-campo label{font-size:13px;font-weight:600;color:var(--nt-ink,#252724)}
+.nt-alumnos-form select,.nt-alumnos-form input{min-height:44px}
+.nt-alumnos-form button{display:inline-flex;align-items:center;gap:6px;min-height:44px;white-space:nowrap}
+.nt-alumnos-aviso{min-height:22px;margin:12px 0 6px;font-size:14px;color:var(--nt-ink,#252724)}
+.nt-alumnos-aviso.es-error{color:var(--nt-danger,#994733)}
+.nt-alumnos-lista table{width:100%;border-collapse:collapse;font-size:14px}
+.nt-alumnos-lista th{padding:10px 8px;text-align:left;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--nt-muted,#63685f);background:transparent;border-bottom:1px solid var(--nt-line,#d6d4c9)}
+.nt-alumnos-lista td{padding:12px 8px;vertical-align:middle;border-bottom:1px solid var(--nt-line,#d6d4c9);color:var(--nt-ink,#252724)}
+.nt-alumnos-lista td strong{display:block;font-weight:600}
+.nt-alumnos-lista td span{font-size:13px;color:var(--nt-muted,#63685f)}
+.nt-alumnos-estado{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.nt-alumnos-estado.es-activo{color:var(--nt-ink,#252724)!important;font-weight:600}
+.nt-alumnos-acciones{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.nt-alumnos-acciones button{display:inline-flex;align-items:center;gap:6px;min-height:40px}
+.nt-alumnos .nt-alumnos-quitar{background:transparent;border:1px solid var(--nt-line,#d6d4c9);color:var(--nt-danger,#994733)}
+.nt-alumnos-vacio{padding:18px 0;font-size:14px;color:var(--nt-muted,#63685f)}
+@media(max-width:640px){
+ .nt-alumnos{padding:20px}
+ .nt-alumnos-form{grid-template-columns:1fr}
+ .nt-alumnos-lista thead{display:none}
+ .nt-alumnos-lista tr{display:grid;gap:6px;padding:12px 0;border-bottom:1px solid var(--nt-line,#d6d4c9)}
+ .nt-alumnos-lista td{padding:0;border:0}
+ .nt-alumnos-acciones{justify-content:flex-start}
+}
