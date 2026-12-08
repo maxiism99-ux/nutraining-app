@@ -24,7 +24,7 @@ function render(){
  const current=programPatient()?.id,q=query.trim().toLowerCase();
  const shown=people.filter(p=>!q||p.name.toLowerCase().includes(q)||(p.code||'').toLowerCase().includes(q));
  bar.hidden=!people.length;
- bar.innerHTML=`<span class="nt-quickpick-label">Paciente</span>${people.length>=SEARCH_FROM?`<input type="search" class="nt-quickpick-search" placeholder="Buscar…" aria-label="Buscar paciente" value="${esc(query)}">`:''}${shown.map(p=>`<button type="button" class="nt-pick" data-pick-patient="${esc(p.id)}" aria-pressed="${p.id===current}" ${busy?'disabled':''}><span class="nt-pick-avatar" aria-hidden="true">${initials(p.name)}</span>${esc(p.name)}</button>`).join('')}<button type="button" class="nt-pick nt-pick-new" id="nt-pick-new" ${busy?'disabled':''}>${icon('plus',16)}Nuevo</button>`;
+ bar.innerHTML=`<span class="nt-quickpick-label">Paciente</span>${people.length>=SEARCH_FROM?`<input type="search" class="nt-quickpick-search" placeholder="Buscar…" aria-label="Buscar paciente" value="${esc(query)}">`:''}${shown.map(p=>`<button type="button" class="nt-pick" data-pick-patient="${esc(p.id)}" aria-pressed="${p.id===current}" ${busy?'disabled':''}><span class="nt-pick-avatar" aria-hidden="true">${initials(p.name)}</span>${esc(p.name)}</button>`).join('')}<button type="button" class="nt-pick nt-pick-new" id="nt-pick-new" ${busy?'disabled':''}>${icon('plus',{size:16})}Nuevo</button>`;
 }
 bar.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b||busy)return;

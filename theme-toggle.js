@@ -4,7 +4,7 @@ const button=document.createElement('button');button.type='button';button.classN
 function apply(theme,remember=false){
  const dark=theme==='dark';document.documentElement.dataset.theme=dark?'dark':'light';if(lightSheet)lightSheet.media=dark?'not all':'all';
  button.setAttribute('aria-pressed',String(dark));button.setAttribute('aria-label',dark?'Activar modo claro':'Activar modo oscuro');button.title=dark?'Cambiar a modo claro':'Cambiar a modo oscuro';
- button.innerHTML=`${icon(dark?'sun':'moon',16)}<span>${dark?'Modo claro':'Modo oscuro'}</span>`;
+ button.innerHTML=`${icon(dark?'sun':'moon',{size:16})}<span>${dark?'Modo claro':'Modo oscuro'}</span>`;
  document.querySelector('meta[name="theme-color"]')?.setAttribute('content',dark?'#0D1420':'#F3EFE6');
  if(remember)try{localStorage.setItem(key,dark?'dark':'light');}catch{}
 }

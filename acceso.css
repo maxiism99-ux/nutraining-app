@@ -1,20 +1,65 @@
-/* Versión web: pantalla de inicio de sesión. La app queda oculta hasta que hay sesión. */
+/* Versión web: pantalla de inicio de sesión. La app queda oculta hasta que hay sesión.
+   Misma estructura que la app: panel oscuro de marca a la izquierda y área de trabajo clara a la derecha,
+   con el sello NuTraining grande de fondo. */
 html.nt-booting body{visibility:hidden}
 body.nt-sin-sesion>.office-rail,body.nt-sin-sesion>header,body.nt-sin-sesion>main,body.nt-sin-sesion>#print-area,body.nt-sin-sesion>.nt-theme-switch{display:none!important}
-#nt-acceso{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--nt-bg,#f4f1ea);color:var(--nt-ink,#14233a)}
+body.nt-sin-sesion{margin:0}
 #nt-acceso[hidden]{display:none}
-.nt-acceso-caja{width:min(420px,100%);background:var(--nt-surface,#fff);border:1px solid var(--nt-line,#d9d4c7);border-radius:20px;padding:32px;box-shadow:0 18px 50px rgba(20,35,58,.08)}
-.nt-acceso-marca{font:600 28px/1 Georgia,serif;letter-spacing:-.02em;margin:0 0 6px}
-.nt-acceso-marca span{font-style:italic}
-.nt-acceso-sub{margin:0 0 24px;color:var(--nt-muted,#56617a);font-size:15px}
-.nt-acceso-caja label{display:block;font-size:13px;font-weight:600;margin:14px 0 6px}
-.nt-acceso-caja input{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1px solid var(--nt-line,#c9c3b4);background:var(--nt-raised,#fff);color:inherit;font:inherit}
-.nt-acceso-caja input:focus-visible{outline:2px solid var(--nt-blue,#2f5b9a);outline-offset:2px}
-.nt-acceso-caja button.primary{width:100%;margin-top:20px;padding:13px;border-radius:12px;border:0;background:var(--nt-ink,#14233a);color:var(--nt-bg,#fff);font:600 15px/1 inherit;cursor:pointer}
+#nt-acceso{--acceso-fondo:#172a3d;--acceso-fondo-opacidad:.13;--acceso-caja:rgba(251,248,241,.84);min-height:100vh;background:var(--nt-bg,#f3efe6);color:var(--nt-ink,#252724);font-family:'Avenir Next',Avenir,'Segoe UI',sans-serif}
+:root[data-theme=dark] #nt-acceso{--acceso-fondo:#f3efe6;--acceso-fondo-opacidad:.10;--acceso-caja:rgba(40,44,40,.86)}
+
+.nt-acceso-marco{display:grid;grid-template-columns:minmax(320px,400px) 1fr;min-height:100vh}
+
+/* Panel de marca, igual que la barra lateral de la app */
+.nt-acceso-panel{display:flex;flex-direction:column;padding:40px 36px 32px;background:#252724;color:#f3efe6}
+.nt-acceso-logo{display:flex;align-items:center;gap:10px}
+.nt-acceso-sello{display:block;width:64px;height:64px}.nt-acceso-sello svg{display:block;width:100%;height:100%}.nt-acceso-sello ellipse{stroke-width:1.3px}
+.nt-acceso-nombre{font-size:25px;font-weight:600;letter-spacing:-1px}
+.nt-acceso-caption{margin:14px 0 0 4px;font-size:10px;letter-spacing:1.8px;color:#aeb4a6}
+.nt-acceso-lema{margin:auto 0;padding:48px 0}
+.nt-acceso-lema h2{margin:0 0 28px;font-size:32px;line-height:1.15;font-weight:500;letter-spacing:-1px;color:#f3efe6}
+.nt-acceso-lema ul{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.nt-acceso-lema li{display:flex;align-items:flex-start;gap:12px;font-size:14px;line-height:1.4;color:#d4d8cc}
+.nt-acceso-lema li svg{flex:none;color:#c7d3b7;margin-top:-1px}
+.nt-acceso-pie{margin:0;padding-top:18px;border-top:1px solid #4b5146;font-size:12px;color:#aeb4a6}
+
+/* Área principal con el sello grande de fondo */
+.nt-acceso-principal{position:relative;display:grid;place-items:center start;padding:48px 32px 48px clamp(32px,6vw,96px);overflow:hidden;isolation:isolate}
+.nt-acceso-fondo{position:absolute;z-index:-1;top:50%;left:50%;width:min(118vh,1040px);height:min(118vh,1040px);left:68%;transform:translate(-50%,-50%);color:var(--acceso-fondo);opacity:var(--acceso-fondo-opacidad);pointer-events:none}.nt-acceso-fondo svg{display:block;width:100%;height:100%}.nt-acceso-fondo ellipse{stroke-width:6px}
+
+.nt-acceso-caja{width:min(420px,100%);box-sizing:border-box;padding:36px 36px 30px;background:var(--acceso-caja);border:1px solid var(--nt-line,#d6d4c9);border-radius:16px;box-shadow:0 24px 60px rgba(23,42,61,.10)}
+.nt-acceso-eyebrow{display:block;font-size:10px;font-weight:600;letter-spacing:1.8px;color:var(--nt-muted,#63685f)}
+.nt-acceso-caja h1{margin:10px 0 8px;font-size:34px;line-height:1.1;font-weight:500;letter-spacing:-1.2px;color:var(--nt-ink,#252724)}
+.nt-acceso-sub{margin:0 0 26px;color:var(--nt-muted,#63685f);font-size:14px;line-height:1.45}
+.nt-acceso-caja label{display:block;font-size:13px;font-weight:600;margin:16px 0 7px}
+.nt-acceso-caja input{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:10px;border:1px solid var(--nt-line,#c9c3b4);background:var(--input-bg,#fffdf8);color:inherit;font:inherit;font-size:15px}
+.nt-acceso-caja input::placeholder{color:var(--nt-muted,#63685f);opacity:.75}
+.nt-acceso-caja input:focus-visible{outline:2px solid var(--area-action,#172a3d);outline-offset:2px;border-color:transparent}
+.nt-acceso-caja button.primary{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:24px;padding:14px;border-radius:10px;border:0;background:var(--area-action,#172a3d);color:var(--action-ink,#f3efe6);font:600 15px/1 inherit;font-family:inherit;cursor:pointer;transition:filter .15s}
+.nt-acceso-caja button.primary:hover{filter:brightness(1.12)}
+.nt-acceso-caja button.primary:focus-visible{outline:2px solid var(--area-action,#172a3d);outline-offset:3px}
 .nt-acceso-caja button.primary:disabled{opacity:.6;cursor:wait}
-.nt-acceso-links{display:flex;justify-content:space-between;gap:12px;margin-top:16px;flex-wrap:wrap}
-.nt-acceso-links button{background:none;border:0;padding:4px 0;color:var(--nt-ink,#14233a);text-decoration:underline;font:inherit;font-size:14px;cursor:pointer}
-.nt-acceso-aviso{min-height:20px;margin:16px 0 0;font-size:14px;color:var(--nt-ink,#14233a)}
-.nt-acceso-aviso.error{color:var(--nt-danger,#a3261b)}
-.nt-acceso-legal{margin:20px 0 0;font-size:12px;color:var(--nt-muted,#56617a)}
-.nt-web-cuenta{font-size:13px;color:var(--nt-muted,#56617a)}
+.nt-acceso-links{display:flex;justify-content:space-between;gap:12px;margin-top:6px;flex-wrap:wrap}
+.nt-acceso-links button{background:none;border:0;padding:4px 0;color:var(--nt-ink,#252724);text-decoration:underline;text-underline-offset:3px;font:inherit;font-size:14px;cursor:pointer}
+.nt-acceso-links button:focus-visible{outline:2px solid var(--area-action,#172a3d);outline-offset:2px;border-radius:2px}
+.nt-acceso-aviso{min-height:20px;margin:14px 0 4px;font-size:14px;line-height:1.4;color:var(--nt-ink,#252724)}
+.nt-acceso-aviso:empty{min-height:0;margin:10px 0 0}
+.nt-acceso-aviso.error{color:var(--nt-danger,#994733)}
+.nt-acceso-legal{margin:18px 0 0;font-size:12px;line-height:1.45;color:var(--nt-muted,#63685f)}
+.nt-web-cuenta{font-size:13px;color:var(--nt-muted,#63685f)}
+
+@media(max-width:860px){
+ .nt-acceso-marco{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+ .nt-acceso-panel{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px}
+ .nt-acceso-sello{width:44px;height:44px}
+ .nt-acceso-nombre{font-size:21px}
+ .nt-acceso-caption{margin:0;font-size:9px;text-align:right}
+ .nt-acceso-lema,.nt-acceso-pie{display:none}
+ .nt-acceso-principal{place-items:start center;padding:32px 16px 40px}
+ .nt-acceso-fondo{left:50%;top:calc(100% - 44vw);width:124vw;height:124vw;transform:translate(-50%,-50%)}
+ .nt-acceso-principal{min-height:calc(100vh - 76px);box-sizing:border-box}
+ .nt-acceso-caja{padding:28px 22px 24px}
+ .nt-acceso-caja h1{font-size:30px}
+}
+@media(max-width:380px){.nt-acceso-caption{display:none}}
+@media(prefers-reduced-transparency:reduce){#nt-acceso{--acceso-caja:var(--nt-surface,#fbf8f1)}}

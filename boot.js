@@ -2,6 +2,7 @@
 // (Supabase Edge Function) llevando la sesión de la persona en cada pedido.
 import {CONFIG} from './config.js';
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.49.4';
+import {icon} from './icons.js';
 
 const root=document.documentElement;
 const sb=createClient(CONFIG.supabaseUrl,CONFIG.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
@@ -23,20 +24,42 @@ window.fetch=async function(input,init={}){
  return fetchOriginal(input,init);
 };
 
+// Sello oficial NuTraining (tres órbitas y el monograma), con el color del texto que lo rodea.
+const SELLO='<svg viewBox="0 0 1000 1000" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="5" vector-effect="non-scaling-stroke"><ellipse cx="462" cy="494" rx="430" ry="285" transform="rotate(40 462 494)"/><ellipse cx="482" cy="474" rx="360" ry="285" transform="rotate(75 482 474)"/><ellipse cx="582" cy="529" rx="395" ry="280" transform="rotate(50 582 529)"/></g><g fill="currentColor"><path d="M320 370H360L520 522V584L365 444V600H320Z"/><path d="M445 370H680L659 406H577V630H565L530 596V406H468Z"/></g></svg>';
 const caja=document.getElementById('nt-acceso');
 let modo='entrar';
 function pintarAcceso(aviso='',error=false){
- const titulos={entrar:['Entrar','Entra a tu consulta.'],crear:['Crear cuenta','Crea tu cuenta gratis. Tu consulta y tus datos quedan solo para ti.'],olvido:['Recuperar contraseña','Te enviamos un enlace a tu correo para crear una nueva.'],nueva:['Nueva contraseña','Escribe tu nueva contraseña.']};
- const [boton,sub]=titulos[modo];
- caja.innerHTML=`<form class="nt-acceso-caja" novalidate>
-  <p class="nt-acceso-marca">nu<span>training</span></p><p class="nt-acceso-sub">${sub}</p>
-  ${modo!=='nueva'?'<label for="nt-correo">Correo</label><input id="nt-correo" type="email" autocomplete="email" required>':''}
-  ${modo!=='olvido'?`<label for="nt-clave">Contraseña</label><input id="nt-clave" type="password" minlength="8" autocomplete="${modo==='entrar'?'current-password':'new-password'}" required>`:''}
-  <button class="primary" type="submit">${boton}</button>
-  <p class="nt-acceso-aviso${error?' error':''}" role="status">${aviso}</p>
-  <div class="nt-acceso-links">${modo==='entrar'?'<button type="button" data-modo="crear">Crear cuenta</button><button type="button" data-modo="olvido">Olvidé mi contraseña</button>':modo==='nueva'?'':'<button type="button" data-modo="entrar">Ya tengo cuenta</button>'}</div>
-  ${modo==='crear'?'<p class="nt-acceso-legal">Al crear tu cuenta aceptas que NuTraining guarde los datos de tus pacientes para prestarte el servicio. Tú eres responsable de contar con su consentimiento.</p>':''}
- </form>`;
+ // [texto del botón, título, bajada]
+ const titulos={entrar:['Entrar','Entrar a tu consulta','Usa el correo y la contraseña de tu cuenta.'],crear:['Crear cuenta','Crear cuenta','Tu consulta y los datos de tus pacientes quedan solo para ti.'],olvido:['Enviar enlace','Recuperar contraseña','Te enviamos un enlace a tu correo para crear una nueva.'],nueva:['Guardar contraseña','Nueva contraseña','Escribe tu nueva contraseña, de al menos 8 caracteres.']};
+ const [boton,titulo,sub]=titulos[modo];
+ caja.innerHTML=`<div class="nt-acceso-marco">
+  <aside class="nt-acceso-panel">
+   <div class="nt-acceso-logo"><span class="nt-acceso-sello">${SELLO}</span><span class="nt-acceso-nombre">NuTraining</span></div>
+   <p class="nt-acceso-caption">NUTRICIÓN + ENTRENAMIENTO</p>
+   <div class="nt-acceso-lema">
+    <h2>La consulta completa de cada paciente, en un solo lugar.</h2>
+    <ul>
+     <li>${icon('clipboard-list',{size:20})}Evaluación antropométrica y pauta de alimentación</li>
+     <li>${icon('dumbbell',{size:20})}Programas de entrenamiento y seguimiento</li>
+     <li>${icon('lock',{size:20})}Datos privados de cada profesional</li>
+    </ul>
+   </div>
+   <p class="nt-acceso-pie">NuTraining · nutraining.cl</p>
+  </aside>
+  <div class="nt-acceso-principal" role="main">
+   <span class="nt-acceso-fondo" aria-hidden="true">${SELLO}</span>
+   <form class="nt-acceso-caja" novalidate>
+    <span class="nt-acceso-eyebrow">ACCESO PROFESIONAL</span>
+    <h1>${titulo}</h1><p class="nt-acceso-sub">${sub}</p>
+    ${modo!=='nueva'?'<label for="nt-correo">Correo</label><input id="nt-correo" type="email" autocomplete="email" placeholder="nombre@correo.cl" required>':''}
+    ${modo!=='olvido'?`<label for="nt-clave">Contraseña</label><input id="nt-clave" type="password" minlength="8" autocomplete="${modo==='entrar'?'current-password':'new-password'}" required>`:''}
+    <button class="primary" type="submit">${boton}${icon('arrow-right',{size:16})}</button>
+    <p class="nt-acceso-aviso${error?' error':''}" role="status">${aviso}</p>
+    <div class="nt-acceso-links">${modo==='entrar'?'<button type="button" data-modo="crear">Crear cuenta</button><button type="button" data-modo="olvido">Olvidé mi contraseña</button>':modo==='nueva'?'':'<button type="button" data-modo="entrar">Ya tengo cuenta</button>'}</div>
+    ${modo==='crear'?'<p class="nt-acceso-legal">Al crear tu cuenta aceptas que NuTraining guarde los datos de tus pacientes para prestarte el servicio. Tú eres responsable de contar con su consentimiento.</p>':''}
+   </form>
+  </div>
+ </div>`;
  caja.querySelector('input')?.focus();
 }
 caja.addEventListener('click',e=>{const b=e.target.closest('[data-modo]');if(!b)return;modo=b.dataset.modo;pintarAcceso();});
