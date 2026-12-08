@@ -321,3 +321,4 @@ a{color:inherit}
 /* Barra: enlaces en una sola línea; en pantallas medianas «Contacto» queda solo en el pie */
 .barra-nav a{white-space:nowrap}
 @media(max-width:1360px){.barra-nav a{padding:8px 9px;font-size:14.5px}.barra-nav a[href^="mailto:"]{display:none}}
+.final p a{display:inline-block;padding:11px 0;margin:-11px 0;color:inherit;text-underline-offset:3px}
