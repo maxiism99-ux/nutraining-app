@@ -1,37 +1,309 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NuTraining</title><meta name="description" content="Nutrición y entrenamiento personalizados. Tu entrenamiento de cada día, siempre a mano."><meta name="theme-color" content="#142747"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="consultation.css"><link rel="stylesheet" href="program-studio.css"><link rel="stylesheet" href="portion-balance.css"><link id="nt-light-theme" rel="stylesheet" href="official-theme.css"><link rel="stylesheet" href="pdf-preview.css"><link rel="stylesheet" href="brand-system.css"><link rel="stylesheet" href="acceso.css"><script src="brand-boot.js"></script><link rel="icon" type="image/svg+xml" href="brand/nt.svg"></head>
-<body><aside class="office-rail"><a class="office-wordmark" href="#" aria-label="NuTraining, inicio">nu<span>training</span><i>®</i></a><span class="rail-caption">NUTRICIÓN / CONSULTA</span><nav aria-label="Secciones del programa"><button class="tab" data-tab="patients"><span class="nav-icon" data-icon="contact"></span>Pacientes</button><button class="tab active" data-tab="planner"><span class="nav-icon" data-icon="clipboard-list"></span>Evaluación y plan</button><button class="tab" data-tab="meals"><span class="nav-icon" data-icon="clock"></span>Horarios y pauta</button><button class="tab" data-tab="catalog"><span class="nav-icon" data-icon="book-open"></span>Equivalencias</button></nav><div class="rail-end"><p>Seguimiento real.<br>Planes personales.</p><span class="rail-private"><span data-icon="lock" data-size="16"></span> Espacio privado</span></div></aside><header><a class="brand" href="#"><span class="brandmark"></span>Nu<span>Training</span></a><span class="header-note">CONSULTA NUTRICIONAL</span><div class="actions"><button id="print" class="quiet">Imprimir</button><button id="pdf-client" class="quiet">PDF cliente</button><button id="excel" class="primary"><span data-icon="file-spreadsheet" data-size="16"></span>Excel</button></div></header>
-<main><div class="program-context"><div><span class="eyebrow" id="program-patient-code">PACIENTE NUEVO</span><h1 id="program-patient-title">Nueva evaluación</h1></div><div class="program-context-actions"><span id="program-save-status" role="status" aria-live="polite"></span><button id="program-history-toggle" class="quiet">Planes anteriores</button><button id="program-details" class="quiet">Datos y control</button><button id="program-new" class="quiet"><span data-icon="plus" data-size="16"></span>Nuevo plan</button><button id="program-save" class="primary">Guardar plan</button></div></div>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NuTraining · Nutrición y entrenamiento en una sola consulta</title>
+<meta name="description" content="NuTraining reúne antropometría ISAK, datos de InBody, pauta de alimentación por porciones y planificación del entrenamiento con más de 1.600 ejercicios en video. Tú planificas con método; tu paciente recibe un plan claro.">
+<link rel="canonical" href="https://nutraining.cl/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_CL">
+<meta property="og:site_name" content="NuTraining">
+<meta property="og:title" content="NuTraining · Nutrición y entrenamiento en una sola consulta">
+<meta property="og:description" content="Evalúa, planifica y entrega: antropometría ISAK, InBody, pauta por porciones y entrenamiento con más de 1.600 ejercicios en video.">
+<meta property="og:url" content="https://nutraining.cl/">
+<meta property="og:image" content="https://nutraining.cl/img/inicio.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#252724">
+<link rel="icon" type="image/svg+xml" href="nt.svg">
+<script src="tema.js"></script>
+<link rel="stylesheet" href="inicio.css">
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
 
-<div class="plan-metadata"><label class="field">Nombre del plan<input id="plan-title" maxlength="120" value="Evaluación inicial"></label><label class="field">Fecha del plan<input id="plan-date" type="date"></label><label class="field">Estado del plan<select id="plan-status"><option value="draft">Borrador</option><option value="active">Vigente</option><option value="archived">Archivado</option></select></label></div>
-<details id="plan-history" class="plan-history" hidden><summary>Historial de planes <span id="plan-history-count">0 planes guardados</span></summary><p class="small">Abre cualquier plan para consultar o editar sus cuatro pasos. Un nuevo plan conserva los anteriores.</p><div id="plan-history-list"></div></details>
-<div id="notice" role="status" aria-live="polite"></div><div id="validation" role="alert"></div>
-<section id="planner" class="view"><div class="consultation-steps" aria-label="Pasos de la evaluación"><button data-flow="intake"><span>1</span> Datos y hábitos</button><button data-flow="anthro"><span>2</span> Antropometría</button><button data-flow="energy"><span>3</span> Actividad y objetivo</button><button data-flow="exchanges"><span>4</span> Porciones y pauta</button></div>
-<div id="profile-overview" class="profile-overview"></div>
-<div class="flow-panel" data-flow-panel="intake"><div class="intake-grid"><div><article class="card"><div class="card-heading"><h2>Ficha del paciente</h2><span class="step">01</span></div><p class="small">Datos iniciales de la consulta. Peso y talla se utilizan también en antropometría.</p><div id="patient-fields" class="form-grid"></div></article></div><div id="survey-form"></div></div></div>
-<div id="anthropometry" class="flow-panel" data-flow-panel="anthro" hidden>
-<div class="section-top"><div><span class="eyebrow">SEGUIMIENTO DEL PACIENTE</span><h2>Antropometría y evolución</h2><p>Una ficha de medición. Resultados en tiempo real y controles por fecha.</p></div><div class="actions"><a class="anthro-jump" href="#anthro-cards">Ver resultados</a><a class="anthro-jump" href="#anthro-evolution">Ver evolución</a><button id="anthro-new-control" class="primary">Nuevo control</button></div></div>
-<div class="card anthro-patient-bar" hidden><label class="field">Pacientes guardados<select id="anthro-patient-select"></select></label><label class="field">Nombre del paciente<input id="anthro-patient-name" maxlength="150" placeholder="Nombre completo"></label><label class="field">Código interno · opcional<input id="anthro-patient-code" maxlength="80" placeholder="Identificador de tu consulta"></label><button class="quiet" id="anthro-retry">Cargar pacientes</button></div>
-<div id="anthro-status" class="anthro-status" role="status" aria-live="polite">Abre esta sección para cargar los controles guardados.</div>
-<div class="measurement-brief" id="anthro-protocol"></div><article class="measurement-guide" id="anthro-measurement-guide" aria-labelledby="measurement-guide-title"><h3 id="measurement-guide-title">Qué medir y para qué</h3><div class="table-scroll"><table><thead><tr><th>Resultado</th><th>Medidas utilizadas</th></tr></thead><tbody><tr><th>Grasa · Carter</th><td>6 de tus 8 pliegues: tríceps, subescapular, supraespinal, abdominal, muslo anterior y pantorrilla medial.</td></tr><tr><th>Músculo · Lee</th><td>Perímetros de brazo relajado, muslo medio y pantorrilla máxima, corregidos con sus pliegues: tríceps, muslo anterior y pantorrilla medial. También utiliza talla, edad, sexo y categoría poblacional.</td></tr><tr><th>Seguimiento · ISAK</th><td>Los 8 pliegues completos: los 6 anteriores + bíceps y cresta ilíaca. Peso, cintura y cadera complementan la evolución.</td></tr></tbody></table></div><p>Los cálculos se actualizan al ingresar las medidas y confirmar el perfil. Los porcentajes son estimaciones; la sumatoria de 8 pliegues permite seguir los cambios entre controles.</p></article><div class="anthro-workspace"><div class="anthro-inputs"><article class="card"><div class="card-heading"><h2>Datos de la toma</h2><span id="anthro-mode" class="step">Nuevo control</span></div><div class="form-grid" id="anthro-basics"></div><button id="anthro-use-ficha" class="quiet">Usar datos de la ficha nutricional</button></article>
-<article class="card"><h2>Perfil de la medición</h2><div class="form-grid" id="anthro-methods"></div></article>
-<article class="card"><h2 id="anthro-fold-title">Pliegues ISAK · 8 sitios</h2><p class="small" id="anthro-fold-instructions"></p><div id="anthro-measure-progress" class="measure-progress" role="status"></div><div class="table-scroll"><table id="anthro-skinfolds"></table></div></article>
-<article class="card"><h2>Perímetros · centímetros</h2><p class="small">Brazo, muslo y pantorrilla participan en Lee. Cintura y cadera se usan para el seguimiento corporal.</p><div class="form-grid" id="anthro-girths"></div><p class="small">Registra el lado y los puntos anatómicos de forma consistente entre controles.</p></article>
-<article class="card"><label class="field">Notas del control<textarea id="anthro-notes" rows="3" maxlength="2000" placeholder="Condiciones de la toma, cambios y observaciones…"></textarea></label><button id="anthro-save" class="primary">Guardar control</button><p class="small">Los controles se guardan por paciente y fecha. Para corregir una toma, pulsa su fecha en el historial.</p></article></div>
-<div class="anthro-results"><div id="anthro-tracking" class="anthro-tracking"></div><div id="anthro-cards" class="anthro-metrics"></div><article id="anthro-composition" class="composition-card"></article><p class="small" id="anthro-comparison-label"></p><article class="card"><h2>Otros parámetros</h2><table id="anthro-parameters"></table><button id="anthro-use-weight" class="quiet">Aplicar peso y talla a mi plan</button></article><article class="card anthro-method-note"><h2>Lectura de los resultados</h2><div id="anthro-estimate-info"></div><details><summary>Método, límites y referencias</summary><p>ISAK estandariza cómo medir; no es una fórmula de porcentaje de grasa. Esta ficha registra ocho pliegues ISAK. Seis participan en Carter para deportistas adultos; bíceps y cresta ilíaca completan la sumatoria de ocho sitios para seguimiento. No constituye el perfil restringido ISAK completo.</p><p>Carter: suma de tríceps, subescapular, supraespinal, abdominal, muslo anterior y pantorrilla medial. % grasa = 2,585 + 0,1051 × suma (masculina), o 3,580 + 0,1548 × suma (femenina). Requiere revisar su pertinencia y confirmar el perfil deportivo adulto. Practicar CrossFit por sí solo no garantiza que la ecuación sea adecuada. No se aplica automáticamente a población general ni situaciones clínicas especiales.</p><p>Masa grasa = peso × % grasa / 100. Masa libre de grasa = peso − masa grasa. La masa libre de grasa incluye agua, músculo, órganos y huesos.</p><p>Músculo: Lee (2000), con perímetros corregidos de brazo, muslo y pantorrilla, talla, edad y constantes del modelo. Se limita a 20–81 años, IMC &lt;30 y sin situación clínica especial. Es una estimación independiente del porcentaje de grasa. % músculo = masa muscular estimada / peso × 100.</p><p>Dos tomas por pliegue; una tercera cuando la diferencia supera el 5 % respecto de su media. Con tres tomas se usa la mediana. Una sola toma produce un resultado preliminar. Mantén el mismo protocolo e instrumento para comparar.</p><p>Los controles anteriores mantienen su método. No se unen ni comparan porcentajes calculados con métodos distintos.</p><a href="https://isak.global/FormationSystem/AccreditationScheme" target="_blank" rel="noopener">ISAK<span data-icon="external-link" data-size="16"></span></a> · <a href="https://worldrowing.com/wp-content/uploads/2020/12/Level3%EA%9E%89Chapter5%EA%9E%89RowingMedicine_English.pdf" target="_blank" rel="noopener">Carter / World Rowing<span data-icon="external-link" data-size="16"></span></a> · <a href="https://pubmed.ncbi.nlm.nih.gov/10966902/" target="_blank" rel="noopener">Lee 2000<span data-icon="external-link" data-size="16"></span></a></details></article></div></div>
-<article class="card anthro-evolution" id="anthro-evolution"><div class="card-heading"><div><h2>Evolución entre controles</h2><p id="anthro-history-count" class="small"></p></div><div class="anthro-chart-controls"><label class="field">Métrica<select id="anthro-chart-metric"></select></label><label class="field">Comparar con<select id="anthro-compare"><option value="previous">Control anterior</option><option value="first">Primer control</option></select></label></div></div><div id="anthro-chart"></div><p class="small">Cada punto representa una fecha de control. Los cambios de porcentaje se muestran en puntos porcentuales (pp). Métodos distintos no se comparan ni se unen en el gráfico.</p><div class="table-scroll"><table id="anthro-history"></table></div></article></div>
-<div class="flow-panel" data-flow-panel="energy" hidden><div class="energy-workspace"><div><article class="card"><div class="card-heading"><h2>Actividad y objetivo</h2><span class="step">03</span></div><div id="activity-fields" class="form-grid"></div><p class="small">Gasto = reposo × NAF. Evalúa trabajo, desplazamientos, tiempo sentado y ejercicio durante el día completo.</p><details><summary>Guía de niveles y rangos NAF</summary><p>Ligera / sedentaria: 1,40–1,69. Moderada / activa: 1,70–1,99. Intensa / vigorosa: 2,00–2,40. Son rangos orientativos del estilo de vida habitual; la intensidad de una sesión aislada no determina el NAF.</p><a href="https://www.fao.org/4/y5686e/y5686e07.htm" target="_blank" rel="noopener">Fuente: FAO/OMS/UNU</a></details><details><summary>Fórmula y alcance</summary><p>Estimación de reposo: Mifflin–St Jeor, 10 × peso (kg) + 6,25 × talla (cm) − 5 × edad + constante (5 o −161). Cálculo automático para adultos. En menores, embarazo, lactancia o situaciones clínicas especiales, ingresa un objetivo energético definido por el profesional.</p><a href="https://pubmed.ncbi.nlm.nih.gov/2305711/" target="_blank" rel="noopener">Referencia de la ecuación<span data-icon="external-link" data-size="16"></span></a></details></article></div><div class="result-column"><article class="energy-card"><span class="eyebrow">OBJETIVO ENERGÉTICO</span><div><strong id="target-value">—</strong><span>kcal / día</span></div><div class="energy-breakdown" id="energy-breakdown"></div></article><article class="card"><div class="card-heading"><h2>Distribución de macronutrientes</h2><span class="step">03</span></div><div id="macro-fields" class="macro-fields"></div><div id="macro-balance" class="macro-balance" role="status" aria-live="polite" aria-atomic="true"></div><div id="macro-bar" class="macro-bar"></div><div id="macro-targets"></div><button id="generate-table" class="primary generate-table">Generar tabla con mis macros</button><p class="small">Los porcentajes deben sumar 100 %. Los aportes del plan son estimaciones por intercambio hasta validar la composición del catálogo.</p></article></div></div></div>
-<div class="flow-panel" data-flow-panel="exchanges" hidden><article class="card"><div class="card-heading"><h2>Porciones del día</h2><button id="generate" class="primary">Ajustar porciones diarias</button></div><p class="small">Las verduras cuantificables, frutas y lácteos comienzan fijos según tu pauta. Las verduras de libre consumo se comen a gusto, sin conteo. Puedes cambiar o liberar esas porciones. El ajuste usa pasos de ½ porción. Extras: 1 P = 100 kcal; comienza en 0 y queda fijo para que tú decidas su cantidad. Se incluye dentro del objetivo energético.</p><div class="table-scroll"><table id="exchanges"></table></div><div id="plan-check" class="plan-check"></div><button class="text-button" data-open="meals">Organizar tabla de horarios</button></article><div class="card program-ready"><div><h2>Organiza las porciones por horario</h2><p>Con los macros definidos, genera la tabla y ajusta cada comida.</p></div><button class="primary" id="generate-empty-profile">Generar mi pauta</button></div></div>
-<div class="flow-footer"><button id="flow-previous" class="quiet">Anterior</button><span id="flow-description"></span><button id="flow-next" class="primary">Continuar</button></div></section>
-<section id="meals" class="view"><div class="section-top"><div><h2>Pauta de alimentación personalizada</h2><p id="pauta-subtitle"></p></div><div class="actions"><button id="distribute" class="quiet">Redistribuir porciones</button><button id="add-meal" class="primary"><span data-icon="plus" data-size="16"></span>Tiempo de comida</button></div></div><div class="card preferences"><label for="criteria">Criterios, preferencias e indicaciones del paciente</label><textarea id="criteria" rows="2" maxlength="4000" placeholder="Horarios, alimentos preferidos, preparación, indicaciones del profesional…"></textarea><p class="small">Edita las porciones en las columnas de la tabla por horario. P significa porción de intercambio. Escribe las preparaciones e indicaciones según el paciente.</p></div><div id="table-status" class="table-status" role="status"></div><div id="meal-empty" class="card empty-table"><h2>Tu tabla de intercambios por horario</h2><p>Define los porcentajes en «Actividad y objetivo» y genera la tabla cuando estén listos.</p><button id="generate-empty" class="primary">Generar tabla con mis macros</button></div><div id="meal-table-wrap" class="card table-scroll" hidden><table id="meal-table"></table></div><div class="card daily-summary"><h2>Control de porciones del día</h2><p class="small">Asignadas en horarios / porciones diarias. Ajusta los intercambios hasta completar cada grupo.</p><div id="daily-check" class="table-scroll"></div></div><div class="card daily-summary table-scroll"><h2>Distribución calórica</h2><table id="distribution-summary"></table><p class="small">El objetivo corresponde a tus macros; el aporte de la tabla depende de los intercambios y de su composición estimada.</p></div><div class="card"><h2>Equivalencias de la pauta</h2><p class="small">Alternativas del mismo grupo. Las calorías pueden variar: revisa el aporte al cambiar de alimento.</p><div id="pauta-equivalences"></div></div></section>
-<section id="catalog" class="view"><div class="section-top"><div><h2>Tu base de intercambios</h2><p>Gramos, medidas y calorías conservados de la pauta que compartiste.</p></div><label class="search"><span class="sr-only">Buscar alimentos</span><input id="search" type="search" placeholder="Buscar alimento o grupo…"></label></div><div class="source-note"><strong>Composición pendiente de validación.</strong> CHO, proteínas y grasas son aproximaciones internas por grupo, ajustadas proporcionalmente a las kcal de cada alimento. Edita estos valores con tu tabla o el etiquetado y marca «Validado». Se conservan las kcal originales aunque difieran de 4/4/9. Las legumbres se mantienen como un grupo propio; su cereal acompañante se agrega por separado si corresponde.</div><div class="table-scroll card"><table id="catalog-table"></table></div></section>
-<section id="patients" class="view">
-<div class="nt-heading nt-page-heading"><div><span class="nt-eyebrow">NUTRICIÓN</span><h1>Pacientes</h1><p>Fichas, evaluaciones y planes de cada paciente.</p></div><div class="nt-actions"><button id="patient-create" class="primary"><span data-icon="plus" data-size="16"></span>Añadir paciente</button></div></div>
-<div class="patient-stats"><div><span>Total de pacientes</span><strong id="patients-total">0</strong></div><div><span>En seguimiento</span><strong id="patients-active">0</strong></div><div><span>Controles agendados</span><strong id="patients-scheduled">0</strong></div><div><span>Controles pendientes</span><strong id="patients-due">0</strong></div></div>
-<div class="patient-database"><div class="database-heading"><div><h2>Directorio de pacientes</h2><p>Abre un nombre para entrar a su evaluación completa y sus planes.</p></div><div class="directory-tools"><button id="patient-new-plan" class="primary"><span data-icon="plus" data-size="16"></span>Nuevo plan</button><button id="backup-export" class="quiet"><span data-icon="download" data-size="16"></span>Respaldo</button><button id="patients-trash" class="quiet">Papelera</button></div></div><div class="patient-toolbar"><div class="patient-segment"><button data-patient-view="board" class="selected" aria-pressed="true">Tablero</button><button data-patient-view="table" aria-pressed="false">Tabla</button></div><label class="sr-only" for="patients-search">Buscar paciente o código</label><input id="patients-search" type="search" placeholder="Buscar paciente o código…"><label class="sr-only" for="patients-filter">Filtrar por estado</label><select id="patients-filter"><option value="">Todos los estados</option><option value="new">Nuevo</option><option value="active">En seguimiento</option><option value="paused">En pausa</option><option value="discharged">Alta</option></select><label class="sr-only" for="patients-sort">Orden de pacientes</label><select id="patients-sort"><option value="name">Ordenar por nombre</option><option value="next">Ordenar por próximo control</option></select><button id="patients-refresh" class="quiet">Actualizar</button></div><div class="database-caption"><span id="patients-count">0 pacientes</span><span>Estado y próximo control se guardan al editarlos.</span></div><div id="patients-message" class="patients-message" role="status" aria-live="polite"></div><div id="patients-empty" class="patient-empty"></div><div id="patients-no-results" class="patient-empty" hidden>No hay pacientes con esta búsqueda o filtro.</div><div id="patients-board" class="patient-board"></div><div id="patients-table-wrap" class="table-scroll" hidden><table id="patients-table"></table></div></div>
+<header class="barra">
+ <div class="barra-dentro">
+  <a class="marca" href="#" aria-label="NuTraining, inicio de la página">
+   <span class="marca-sello"><svg viewBox="0 0 1000 1000" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="5" vector-effect="non-scaling-stroke"><ellipse cx="462" cy="494" rx="430" ry="285" transform="rotate(40 462 494)"/><ellipse cx="482" cy="474" rx="360" ry="285" transform="rotate(75 482 474)"/><ellipse cx="582" cy="529" rx="395" ry="280" transform="rotate(50 582 529)"/></g><g fill="currentColor"><path d="M320 370H360L520 522V584L365 444V600H320Z"/><path d="M445 370H680L659 406H577V630H565L530 596V406H468Z"/></g></svg></span><span class="marca-nombre">NuTraining</span>
+  </a>
+  <nav class="barra-nav" aria-label="Secciones">
+   <a href="#como-funciona">Cómo funciona</a>
+   <a href="#nutricion">Nutrición</a>
+   <a href="#entrenamiento">Entrenamiento</a>
+   <a href="#pacientes">Para pacientes</a>
+   <a href="#preguntas">Preguntas</a>
+  </nav>
+  <div class="barra-acciones">
+   <button class="tema" type="button" aria-label="Cambiar a modo oscuro" data-tema><span class="tema-sol"><svg class="nt-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></span><span class="tema-luna"><svg class="nt-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span></button>
+   <a class="boton boton-suave" href="app/">Entrar</a>
+   <a class="boton boton-primario barra-crear" href="app/#crear">Crear cuenta</a>
+  </div>
+ </div>
+</header>
+
+<main id="contenido">
+
+<section class="portada" aria-labelledby="portada-titulo">
+ <span class="sello-fondo portada-sello" aria-hidden="true"><svg viewBox="0 0 1000 1000" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="5" vector-effect="non-scaling-stroke"><ellipse cx="462" cy="494" rx="430" ry="285" transform="rotate(40 462 494)"/><ellipse cx="482" cy="474" rx="360" ry="285" transform="rotate(75 482 474)"/><ellipse cx="582" cy="529" rx="395" ry="280" transform="rotate(50 582 529)"/></g><g fill="currentColor"><path d="M320 370H360L520 522V584L365 444V600H320Z"/><path d="M445 370H680L659 406H577V630H565L530 596V406H468Z"/></g></svg></span>
+ <div class="contenedor portada-dentro">
+  <div class="portada-texto">
+   <p class="ceja">Nutrición + entrenamiento</p>
+   <h1 id="portada-titulo">Evalúa, planifica y entrega. <em>Todo en una sola consulta.</em></h1>
+   <p class="portada-sub">NuTraining es el espacio de trabajo para nutricionistas, entrenadores y profesionales de la salud que acompañan a sus pacientes en la mesa y en el entrenamiento. Antropometría ISAK, datos de InBody, pauta por porciones y planificación con más de 1.600 ejercicios en video, conectados en la ficha de cada persona.</p>
+   <div class="portada-acciones">
+    <a class="boton boton-primario boton-grande" href="app/#crear">Crear mi cuenta <svg class="nt-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+    <a class="boton boton-suave boton-grande" href="#como-funciona">Ver cómo funciona</a>
+   </div>
+   <ul class="portada-nota"><li><svg class="nt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Funciona en el navegador, sin instalar nada</li><li><svg class="nt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Tu paciente no necesita cuenta</li></ul>
+  </div>
+  <figure class="captura portada-captura">
+   <div class="captura-barra" aria-hidden="true"><span></span><span></span><span></span><b>nutraining.cl/app</b></div>
+   <img src="img/inicio.jpg" srcset="img/inicio-800.jpg 800w, img/inicio.jpg 1600w" sizes="(max-width: 980px) 92vw, 640px" width="1600" height="1000" alt="Pantalla de inicio de NuTraining: personas registradas, sesiones de la semana, próximas sesiones de entrenamiento y controles pendientes de seguimiento." fetchpriority="high">
+  </figure>
+ </div>
+ <ul class="contenedor cifras" aria-label="NuTraining en cifras">
+  <li><strong>1.600+</strong><span>ejercicios, cada uno con su video</span></li>
+  <li><strong>8</strong><span>pliegues ISAK y perímetros por control</span></li>
+  <li><strong>10</strong><span>datos de InBody comparados con el control anterior</span></li>
+  <li><strong>1</strong><span>ficha por paciente, con nutrición y entrenamiento juntos</span></li>
+ </ul>
 </section>
-<dialog id="patient-editor"><form id="patient-editor-form"><div class="card-heading"><div><span class="eyebrow">BASE DE PACIENTES</span><h2 id="patient-editor-title">Nuevo paciente</h2></div><button type="button" id="patient-editor-cancel" class="quiet">Cerrar</button></div><div class="form-grid"><label class="field wide">Nombre del paciente<input name="name" required maxlength="150" autocomplete="off"></label><label class="field">Código / identificador<input name="code" maxlength="80" autocomplete="off" placeholder="Opcional"></label><label class="field">Estado<select name="status" aria-label="Estado"><option value="new">Nuevo</option><option value="active">En seguimiento</option><option value="paused">En pausa</option><option value="discharged">Alta</option></select></label><label class="field">Fecha de ingreso<input name="started" type="date"></label><label class="field">Próximo control<input name="nextControl" type="date"></label><label class="field wide">Notas del paciente<textarea name="notes" rows="5" maxlength="2000" placeholder="Objetivos, preferencias y temas para el próximo control…"></textarea></label></div><p id="patient-editor-info" class="small"></p><p id="patient-editor-message" role="status" aria-live="polite"></p><div class="patient-editor-actions"><button type="button" id="patient-editor-delete" class="quiet danger" hidden>Eliminar cliente</button><button type="button" id="patient-editor-history" class="quiet" hidden>Ver historial</button><button type="button" id="patient-editor-plan" class="primary" hidden>Abrir programa completo</button><button type="submit" id="patient-editor-save" class="primary">Guardar paciente</button></div></form></dialog>
 
-<dialog id="new-plan-dialog"><form id="new-plan-form"><div class="card-heading"><div><span class="eyebrow">UNA NUEVA ETAPA</span><h2>Iniciar un plan</h2></div><button id="new-plan-cancel" type="button" class="quiet">Cerrar</button></div><p>Elige a quién acompañar. Sus planes anteriores seguirán en el historial.</p><div class="form-grid"><label class="field wide">Paciente<select id="new-plan-patient"></select></label><label class="field wide">Nombre del plan<input id="new-plan-title" required maxlength="120" placeholder="Ej.: Control de noviembre"></label><label class="field wide">Fecha<input id="new-plan-date" type="date" required></label><label class="copy-plan wide"><input id="new-plan-copy" type="checkbox"> Continuar hábitos, macros y porciones del último plan<small>Los pliegues y perímetros comienzan vacíos para registrar una nueva toma.</small></label></div><p id="new-plan-error" role="alert"></p><div class="patient-editor-actions"><button id="new-plan-start" class="primary">Comenzar evaluación</button></div></form></dialog>
-<dialog id="program-conflict"><h2>Hay otra versión del programa</h2><p>Este paciente se modificó en otra ventana. Tus cambios siguen en esta ficha.</p><p>Al cargar la versión guardada se reemplazarán los cambios de esta ventana. Puedes descargar una copia antes.</p><div class="patient-editor-actions"><button id="conflict-cancel" class="quiet">Seguir revisando mi ficha</button><button id="conflict-backup" class="quiet">Descargar mis cambios</button><button id="conflict-load" class="primary">Cargar versión guardada</button></div></dialog>
-<dialog id="patient-delete-dialog"><h2>Quitar de nutrición</h2><p id="patient-delete-name"></p><p>Se quita solo de nutrición: si también entrena, sigue en entrenamiento. Su ficha y controles quedan en la papelera de pacientes para restaurarlos cuando quieras.</p><div class="actions"><button id="patient-delete-cancel" class="quiet">Cancelar</button><button id="patient-delete-confirm" class="primary">Quitar de nutrición</button></div></dialog><footer><span>NuTraining · NUTRICIÓN / EVALUACIÓN / SEGUIMIENTO</span><span>Evaluación, encuesta, programa y controles guardados por paciente.</span></footer></main><div id="print-area"></div><div id="nt-acceso" hidden></div><script type="module" src="boot.js"></script></body></html>
+<section class="problema" aria-labelledby="problema-titulo">
+ <div class="contenedor problema-dentro">
+  <div>
+   <p class="ceja">Si hoy trabajas así</p>
+   <h2 id="problema-titulo">Tu consulta está repartida en cinco lugares distintos.</h2>
+   <p class="problema-cierre">Cada dato suelto es tiempo que pierdes armando, copiando y buscando. Y cuando un control no se compara con el anterior, el avance no se nota. <strong>Lo que el paciente no ve, lo deja.</strong></p>
+  </div>
+  <ol class="dolores">
+   <li><span class="dolor-n">01</span><p><strong>Los pliegues, en un cuaderno.</strong> Y el cálculo, en una planilla que nadie más entiende.</p></li>
+   <li><span class="dolor-n">02</span><p><strong>El InBody, en una foto del celular.</strong> Imposible de comparar con el control de hace dos meses.</p></li>
+   <li><span class="dolor-n">03</span><p><strong>La pauta, en un documento que se ajusta a mano.</strong> Cada cambio de porciones es volver a empezar.</p></li>
+   <li><span class="dolor-n">04</span><p><strong>La rutina, en una tabla. Los videos, en links sueltos.</strong> Buscados uno por uno, cada semana.</p></li>
+   <li><span class="dolor-n">05</span><p><strong>Y el paciente, preguntando por mensaje qué le tocaba hoy.</strong></p></li>
+  </ol>
+ </div>
+</section>
+
+<section class="pasos" id="como-funciona" aria-labelledby="pasos-titulo">
+ <div class="contenedor">
+  <p class="ceja">Cómo funciona</p>
+  <h2 id="pasos-titulo">De la evaluación a la entrega, en cuatro pasos.</h2>
+  <p class="seccion-sub">Cada paso usa lo que ingresaste en el anterior. Nada se copia dos veces.</p>
+  <ol class="pasos-lista">
+   <li><span class="paso-n">01</span><span class="paso-icono"><svg class="nt-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></svg></span><h3>Evalúa</h3><p>Ficha del paciente, antropometría ISAK con dos tomas por pliegue, o los resultados de tu InBody. O ambos, en el mismo control.</p></li>
+   <li><span class="paso-n">02</span><span class="paso-icono"><svg class="nt-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span><h3>Calcula</h3><p>Requerimiento energético según peso, talla, edad y nivel de actividad, y distribución de macronutrientes que siempre suma 100 %.</p></li>
+   <li><span class="paso-n">03</span><span class="paso-icono"><svg class="nt-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/></svg></span><h3>Planifica</h3><p>Pauta por porciones repartidas en cada comida, y programa de entrenamiento por sesiones en un calendario semanal.</p></li>
+   <li><span class="paso-n">04</span><span class="paso-icono"><svg class="nt-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg></span><h3>Entrega</h3><p>PDF de la pauta, plan semanal de entrenamiento con el video de cada ejercicio, y la pauta en Excel si la necesitas.</p></li>
+  </ol>
+ </div>
+</section>
+
+<section class="funcion" aria-labelledby="composicion-titulo">
+ <div class="contenedor funcion-dentro">
+  <div class="funcion-texto">
+   <p class="ceja"><svg class="nt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/></svg> Composición corporal</p>
+   <h2 id="composicion-titulo">Antropometría ISAK que se explica sola.</h2>
+   <p>Registra los ocho pliegues ISAK y los perímetros, y NuTraining calcula la composición corporal al instante. Cada resultado indica su método, para que sepas exactamente qué estás comparando.</p>
+   <ul class="lista-check">
+    <li><svg class="nt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Grasa corporal con Carter para deportistas y masa muscular con Lee (2000).</li>
+    <li><svg class="nt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Dos tomas por pliegue, y una tercera cuando la diferencia supera el 5 %.</li>
+    <li><svg class="nt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Cada control se compara con el anterior: porcentaje de grasa, músculo y sumatoria de pliegues.</li>
+    <li><svg class="nt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Historial de controles con la evolución de cada persona.</li>
+   </ul>
+  </div>
+  <figure class="captura captura-vertical">
+   <img src="img/composicion.jpg" srcset="img/composicion-600.jpg 600w, img/composicion.jpg 986w" sizes="(max-width: 980px) 92vw, 460px" width="986" height="1160" loading="lazy" alt="Resultado de composición corporal: 16,8 % de grasa y 39,3 % de músculo esquelético, con 2,04 puntos menos de grasa y 2,98 puntos más de músculo desde el control anterior.">
+  </figure>
+ </div>
+</section>
+
+<section class="funcion funcion-invertida inbody" id="inbody" aria-labelledby="inbody-titulo">
+ <div class="contenedor funcion-dentro">
+  <div class="funcion-texto">
+   <p class="ceja"><svg class="nt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></svg> InBody · bioimpedancia</p>
+   <h2 id="inbody-titulo">¿Trabajas con InBody? Anota el informe en el mismo control.</h2>
+   <p>Deja de guardar fotos del informe. Ingresa sus resultados en la ficha del paciente y NuTraining te muestra cuánto cambió cada dato desde la medición anterior.</p>
+   <ul class="lista-check">
+    <li><svg class="nt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Peso, masa músculo esquelética, masa grasa, porcentaje de grasa, agua corporal total, grasa visceral, metabolismo basal, relación cintura-cadera, puntaje InBody y ángulo de fase.</li>
+    <li><svg class="nt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Con un clic, usa la grasa y el músculo de InBody en el análisis de composición.</li>
+    <li><svg class="nt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Valida cada valor para evitar errores de tipeo.</li>
+   </ul>
+  </div>
+  <div class="ficha" role="img" aria-label="Ejemplo del registro de InBody: masa músculo esquelética 25,4 kg, 0,8 kg más que el control anterior; porcentaje de grasa 25,8 %, 3,6 puntos menos; grasa visceral nivel 5, uno menos.">
+   <div class="ficha-cabeza">
+    <div><span class="ficha-ceja">Control · 07-12-2026</span><strong>InBody · bioimpedancia</strong></div>
+    <span class="ficha-equipo">InBody 570</span>
+   </div>
+   <dl class="ficha-datos">
+    <div><dt>Peso</dt><dd>62,5 <small>kg</small></dd><span class="cambio baja">−1,7 kg</span></div>
+    <div><dt>Masa músculo esquelética</dt><dd>25,4 <small>kg</small></dd><span class="cambio sube">+0,8 kg</span></div>
+    <div><dt>Masa grasa corporal</dt><dd>16,1 <small>kg</small></dd><span class="cambio baja">−2,8 kg</span></div>
+    <div><dt>Grasa corporal</dt><dd>25,8 <small>%</small></dd><span class="cambio baja">−3,6 pp</span></div>
+    <div><dt>Agua corporal total</dt><dd>33,9 <small>L</small></dd><span class="cambio sube">+0,8 L</span></div>
+    <div><dt>Grasa visceral</dt><dd>5 <small>nivel</small></dd><span class="cambio baja">−1</span></div>
+    <div><dt>Metabolismo basal</dt><dd>1.388 <small>kcal</small></dd><span class="cambio sube">+26 kcal</span></div>
+    <div><dt>Puntaje InBody</dt><dd>77 <small>pts</small></dd><span class="cambio sube">+5 pts</span></div>
+   </dl>
+   <div class="ficha-pie"><svg class="nt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg> Grasa y músculo de InBody aplicados al análisis</div>
+  </div>
+ </div>
+</section>
+
+<section class="funcion" id="nutricion" aria-labelledby="nutricion-titulo">
+ <div class="contenedor funcion-dentro">
+  <div class="funcion-texto">
+   <p class="ceja"><svg class="nt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg> Nutrición</p>
+   <h2 id="nutricion-titulo">Una pauta por porciones, comida por comida.</h2>
+   <p>Del requerimiento energético a la pauta que el paciente se lleva, sin rehacer cálculos. Ajusta una porción y todo el plan se actualiza en el momento.</p>
+   <ul class="lista-check">
+    <li><svg class="nt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Requerimiento energético y macronutrientes con su método y referencia.</li>
+    <li><svg class="nt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Porciones por grupo de alimentos, repartidas entre desayuno, colaciones, almuerzo y cena u once.</li>
+    <li><svg class="nt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Catálogo de alimentos con medidas caseras: ½ marraqueta, ¾ taza de arroz, 6 cucharadas de avena.</li>
+    <li><svg class="nt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Tabla de equivalencias, verduras de libre consumo y PDF listo para entregar.</li>
+   </ul>
+  </div>
+  <figure class="captura">
+   <div class="captura-barra" aria-hidden="true"><span></span><span></span><span></span><b>Horarios y pauta</b></div>
+   <img src="img/porciones.jpg" srcset="img/porciones-800.jpg 800w, img/porciones.jpg 1600w" sizes="(max-width: 980px) 92vw, 600px" width="1600" height="1469" loading="lazy" alt="Reparto de porciones: nueve grupos de alimentos completos y las porciones de cereal distribuidas entre desayuno, colaciones, almuerzo y cena.">
+  </figure>
+ </div>
+</section>
+
+<section class="funcion funcion-invertida" id="entrenamiento" aria-labelledby="entrenamiento-titulo">
+ <div class="contenedor funcion-dentro">
+  <div class="funcion-texto">
+   <p class="ceja"><svg class="nt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.4 14.4 9.6 9.6"/><path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z"/><path d="m21.5 21.5-1.4-1.4"/><path d="M3.9 3.9 2.5 2.5"/><path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z"/></svg> Entrenamiento</p>
+   <h2 id="entrenamiento-titulo">Planifica la semana de cada persona en un calendario.</h2>
+   <p>Arma programas por sesiones y bloques, y ubícalos en la semana. Ve de un vistazo qué está publicado, qué falta y qué ya se completó.</p>
+   <ul class="lista-check">
+    <li><svg class="nt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Series, repeticiones, carga y descanso por ejercicio.</li>
+    <li><svg class="nt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Arrastra sesiones a otro día, cópialas o guárdalas como plantilla.</li>
+    <li><svg class="nt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Registra el resultado de cada sesión para ajustar la siguiente.</li>
+    <li><svg class="nt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Plan semanal en PDF con el video de cada ejercicio.</li>
+   </ul>
+  </div>
+  <figure class="captura">
+   <div class="captura-barra" aria-hidden="true"><span></span><span></span><span></span><b>Planificación</b></div>
+   <img src="img/calendario.jpg" srcset="img/calendario-800.jpg 800w, img/calendario.jpg 1600w" sizes="(max-width: 980px) 92vw, 640px" width="1600" height="1019" loading="lazy" alt="Calendario semanal de entrenamiento con sesiones de tren inferior, tren superior, posterior y core, y acondicionamiento, cada una con sus ejercicios, series y repeticiones.">
+  </figure>
+ </div>
+</section>
+
+<section class="biblioteca" id="ejercicios" aria-labelledby="biblioteca-titulo">
+ <div class="contenedor">
+  <div class="biblioteca-cabeza">
+   <div>
+    <p class="ceja"><svg class="nt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg> Base de ejercicios</p>
+    <h2 id="biblioteca-titulo">Más de 1.600 ejercicios, cada uno con su video.</h2>
+   </div>
+   <p>Busca por nombre, patrón de movimiento o implemento, y agrégalo a la sesión. Tu paciente abre el video desde su plan y entrena con la técnica correcta aunque no estés ahí. ¿Usas tus propios ejercicios? Súmalos con tu video.</p>
+  </div>
+  <ul class="patrones" aria-label="Ejercicios por patrón de movimiento">
+   <li><strong>325</strong> Empuje</li>
+   <li><strong>281</strong> Zancada y unilateral</li>
+   <li><strong>225</strong> Tracción</li>
+   <li><strong>191</strong> Bisagra de cadera</li>
+   <li><strong>157</strong> Movilidad</li>
+   <li><strong>127</strong> Sentadilla</li>
+   <li><strong>103</strong> Halterofilia</li>
+   <li><strong>86</strong> Core</li>
+   <li><strong>77</strong> Acondicionamiento</li>
+   <li><strong>75</strong> Gimnasia</li>
+   <li><strong>34</strong> Transportes</li>
+   <li><strong>8</strong> Evaluación</li>
+  </ul>
+  <figure class="captura captura-ancha">
+   <div class="captura-barra" aria-hidden="true"><span></span><span></span><span></span><b>Ejercicios</b></div>
+   <img src="img/biblioteca.jpg" srcset="img/biblioteca-800.jpg 800w, img/biblioteca.jpg 1600w" sizes="(max-width: 1180px) 92vw, 1100px" width="1600" height="817" loading="lazy" alt="Biblioteca de ejercicios con buscador, filtros por tipo de trabajo e implemento, y tarjetas con el botón Ver video.">
+  </figure>
+ </div>
+</section>
+
+<section class="pacientes" id="pacientes" aria-labelledby="pacientes-titulo">
+ <div class="contenedor">
+  <p class="ceja">Para pacientes y atletas</p>
+  <h2 id="pacientes-titulo">Lo que recibes: un plan que se entiende y se sigue.</h2>
+  <p class="seccion-sub">Si te atiendes o entrenas con un profesional que usa NuTraining, no necesitas descargar nada ni crear una cuenta. Esto es lo que te llega:</p>
+  <div class="pacientes-dentro">
+   <ul class="recibe">
+    <li><span class="recibe-icono"><svg class="nt-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg></span><div><h3>Tu pauta, comida por comida</h3><p>Horarios, porciones y alternativas con medidas caseras. Sabes qué comer en el desayuno y en la once sin calcular nada.</p></div></li>
+    <li><span class="recibe-icono"><svg class="nt-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polygon points="6 3 20 12 6 21 6 3"/></svg></span><div><h3>Tu semana de entrenamiento, con videos</h3><p>Cada sesión con series, repeticiones y descanso, y el video de cada ejercicio a un toque. Entrenas con seguridad aunque estés solo.</p></div></li>
+    <li><span class="recibe-icono"><svg class="nt-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/></svg></span><div><h3>Tu progreso, en números claros</h3><p>Grasa, músculo y los datos de tu InBody comparados control a control. Ver el avance es la mejor razón para seguir.</p></div></li>
+    <li><span class="recibe-icono"><svg class="nt-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg></span><div><h3>Todo en tu celular</h3><p>Lo recibes en PDF por el canal que ya usas con tu profesional. Sin apps, sin contraseñas.</p></div></li>
+   </ul>
+   <div class="telefono-zona">
+   <span class="sello-fondo pacientes-sello" aria-hidden="true"><svg viewBox="0 0 1000 1000" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="5" vector-effect="non-scaling-stroke"><ellipse cx="462" cy="494" rx="430" ry="285" transform="rotate(40 462 494)"/><ellipse cx="482" cy="474" rx="360" ry="285" transform="rotate(75 482 474)"/><ellipse cx="582" cy="529" rx="395" ry="280" transform="rotate(50 582 529)"/></g><g fill="currentColor"><path d="M320 370H360L520 522V584L365 444V600H320Z"/><path d="M445 370H680L659 406H577V630H565L530 596V406H468Z"/></g></svg></span>
+   <div class="telefono" role="img" aria-label="Ejemplo del plan de entrenamiento en el celular: sesión de tren superior del martes con cuatro ejercicios, cada uno con su enlace al video.">
+    <div class="telefono-pantalla">
+     <div class="pdf-cabeza"><span class="pdf-sello"><svg viewBox="0 0 1000 1000" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="5" vector-effect="non-scaling-stroke"><ellipse cx="462" cy="494" rx="430" ry="285" transform="rotate(40 462 494)"/><ellipse cx="482" cy="474" rx="360" ry="285" transform="rotate(75 482 474)"/><ellipse cx="582" cy="529" rx="395" ry="280" transform="rotate(50 582 529)"/></g><g fill="currentColor"><path d="M320 370H360L520 522V584L365 444V600H320Z"/><path d="M445 370H680L659 406H577V630H565L530 596V406H468Z"/></g></svg></span><div><b>Plan de entrenamiento</b><small>Camila Rojas · 7 al 13 de diciembre</small></div></div>
+     <div class="pdf-sesion"><small>Martes 9 · Fuerza · 60 min</small><b>Tren superior</b></div>
+     <ol class="pdf-ejercicios">
+      <li><span><b>Wide Grip Bench Press</b><small>4 × 8 · descanso 2 min</small></span><span class="pdf-video"><svg class="nt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polygon points="6 3 20 12 6 21 6 3"/></svg>Video</span></li>
+      <li><span><b>Seated Sled Row</b><small>3 × 12 · descanso 90 s</small></span><span class="pdf-video"><svg class="nt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polygon points="6 3 20 12 6 21 6 3"/></svg>Video</span></li>
+      <li><span><b>Farmers Carry</b><small>4 × 30 m · descanso 90 s</small></span><span class="pdf-video"><svg class="nt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polygon points="6 3 20 12 6 21 6 3"/></svg>Video</span></li>
+      <li><span><b>Front Plank</b><small>3 × 40 s · descanso 60 s</small></span><span class="pdf-video"><svg class="nt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polygon points="6 3 20 12 6 21 6 3"/></svg>Video</span></li>
+     </ol>
+     <div class="pdf-pauta"><small>Desayuno · 09:00</small><p>2 porciones de cereal: 1 marraqueta, o 12 cucharadas de avena.</p></div>
+    </div>
+   </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="confianza" aria-labelledby="confianza-titulo">
+ <div class="contenedor">
+  <p class="ceja">Criterio clínico y tus datos seguros</p>
+  <h2 id="confianza-titulo">Hecho para profesionales que necesitan justificar cada número.</h2>
+  <ul class="confianza-lista">
+   <li><svg class="nt-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg><h3>Métodos con referencia</h3><p>ISAK, Carter, Lee (2000), Mifflin-St Jeor y los rangos de actividad de FAO/OMS/UNU. Cada cálculo muestra su fórmula, sus límites y su fuente.</p></li>
+   <li><svg class="nt-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg><h3>Tus pacientes son solo tuyos</h3><p>Cada cuenta ve únicamente a sus pacientes. La conexión va cifrada y puedes descargar un respaldo completo cuando quieras.</p></li>
+   <li><svg class="nt-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><h3>Tu consulta, ordenada</h3><p>Pacientes por estado, fecha del próximo control, aviso de controles pendientes y una papelera para recuperar lo que borras por error.</p></li>
+  </ul>
+ </div>
+</section>
+
+<section class="preguntas" id="preguntas" aria-labelledby="preguntas-titulo">
+ <div class="contenedor preguntas-dentro">
+  <div>
+   <p class="ceja">Preguntas frecuentes</p>
+   <h2 id="preguntas-titulo">Lo que suelen preguntar antes de empezar.</h2>
+  </div>
+  <div class="preguntas-lista">
+   <details><summary>¿Necesito instalar algo?<svg class="nt-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary><p>No. NuTraining funciona en el navegador de tu computador o tablet. Entras con tu correo y tu contraseña, y tus datos te esperan donde los dejaste.</p></details>
+   <details><summary>¿Mis pacientes necesitan una cuenta?<svg class="nt-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary><p>No. Reciben su pauta y su plan de entrenamiento en PDF, con los videos a un toque, por el canal que ya usas con ellos.</p></details>
+   <details><summary>¿Sirve si no tengo InBody?<svg class="nt-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary><p>Sí. Puedes evaluar con antropometría ISAK, con InBody o con ambos en el mismo control. Si usas InBody, el registro es opcional.</p></details>
+   <details><summary>¿Puedo usarlo solo para nutrición o solo para entrenamiento?<svg class="nt-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary><p>Sí. Cada parte funciona por sí sola. Cuando usas las dos, se conectan en la ficha de cada paciente.</p></details>
+   <details><summary>¿Puedo agregar mis propios ejercicios?<svg class="nt-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary><p>Sí. Agrega ejercicios con su nombre, tipo de trabajo, implemento y tu propio enlace de video, y úsalos igual que los de la base.</p></details>
+   <details><summary>¿Quién puede ver los datos de mis pacientes?<svg class="nt-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary><p>Solo tú, con tu cuenta. Al crearla, te comprometes a contar con el consentimiento de tus pacientes para guardar sus datos.</p></details>
+  </div>
+ </div>
+</section>
+
+<section class="final" aria-labelledby="final-titulo">
+ <span class="sello-fondo final-sello" aria-hidden="true"><svg viewBox="0 0 1000 1000" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="5" vector-effect="non-scaling-stroke"><ellipse cx="462" cy="494" rx="430" ry="285" transform="rotate(40 462 494)"/><ellipse cx="482" cy="474" rx="360" ry="285" transform="rotate(75 482 474)"/><ellipse cx="582" cy="529" rx="395" ry="280" transform="rotate(50 582 529)"/></g><g fill="currentColor"><path d="M320 370H360L520 522V584L365 444V600H320Z"/><path d="M445 370H680L659 406H577V630H565L530 596V406H468Z"/></g></svg></span>
+ <div class="contenedor final-dentro">
+  <h2 id="final-titulo">Tu próxima consulta puede empezar ordenada.</h2>
+  <p>Crea tu cuenta con tu correo y empieza con tu primer paciente hoy.</p>
+  <div class="portada-acciones">
+   <a class="boton boton-claro boton-grande" href="app/#crear">Crear mi cuenta <svg class="nt-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+   <a class="boton boton-borde-claro boton-grande" href="app/">Ya tengo cuenta</a>
+  </div>
+ </div>
+</section>
+
+</main>
+
+<footer class="pie">
+ <div class="contenedor pie-dentro">
+  <a class="marca" href="#" aria-label="NuTraining, inicio de la página"><span class="marca-sello"><svg viewBox="0 0 1000 1000" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="5" vector-effect="non-scaling-stroke"><ellipse cx="462" cy="494" rx="430" ry="285" transform="rotate(40 462 494)"/><ellipse cx="482" cy="474" rx="360" ry="285" transform="rotate(75 482 474)"/><ellipse cx="582" cy="529" rx="395" ry="280" transform="rotate(50 582 529)"/></g><g fill="currentColor"><path d="M320 370H360L520 522V584L365 444V600H320Z"/><path d="M445 370H680L659 406H577V630H565L530 596V406H468Z"/></g></svg></span><span class="marca-nombre">NuTraining</span></a>
+  <p>Nutrición + entrenamiento · nutraining.cl</p>
+  <nav aria-label="Accesos"><a href="app/">Entrar</a><a href="app/#crear">Crear cuenta</a><a href="#preguntas">Preguntas</a></nav>
+ </div>
+</footer>
+<script src="inicio.js" defer></script>
+</body>
+</html>

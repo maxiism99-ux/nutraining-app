@@ -27,7 +27,9 @@ window.fetch=async function(input,init={}){
 // Sello oficial NuTraining (tres órbitas y el monograma), con el color del texto que lo rodea.
 const SELLO='<svg viewBox="0 0 1000 1000" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="5" vector-effect="non-scaling-stroke"><ellipse cx="462" cy="494" rx="430" ry="285" transform="rotate(40 462 494)"/><ellipse cx="482" cy="474" rx="360" ry="285" transform="rotate(75 482 474)"/><ellipse cx="582" cy="529" rx="395" ry="280" transform="rotate(50 582 529)"/></g><g fill="currentColor"><path d="M320 370H360L520 522V584L365 444V600H320Z"/><path d="M445 370H680L659 406H577V630H565L530 596V406H468Z"/></g></svg>';
 const caja=document.getElementById('nt-acceso');
-let modo='entrar';
+// nutraining.cl/app/#crear abre directo el formulario de cuenta nueva (lo usa la página de inicio).
+let modo=location.hash==='#crear'?'crear':'entrar';
+if(modo==='crear')history.replaceState(null,'',location.pathname+location.search);
 function pintarAcceso(aviso='',error=false){
  // [texto del botón, título, bajada]
  const titulos={entrar:['Entrar','Entrar a tu consulta','Usa el correo y la contraseña de tu cuenta.'],crear:['Crear cuenta','Crear cuenta','Tu consulta y los datos de tus pacientes quedan solo para ti.'],olvido:['Enviar enlace','Recuperar contraseña','Te enviamos un enlace a tu correo para crear una nueva.'],nueva:['Guardar contraseña','Nueva contraseña','Escribe tu nueva contraseña, de al menos 8 caracteres.']};
@@ -44,7 +46,7 @@ function pintarAcceso(aviso='',error=false){
      <li>${icon('lock',{size:20})}Datos privados de cada profesional</li>
     </ul>
    </div>
-   <p class="nt-acceso-pie">NuTraining · nutraining.cl</p>
+   <p class="nt-acceso-pie"><a href="../">Conoce NuTraining · nutraining.cl</a></p>
   </aside>
   <div class="nt-acceso-principal" role="main">
    <span class="nt-acceso-fondo" aria-hidden="true">${SELLO}</span>
