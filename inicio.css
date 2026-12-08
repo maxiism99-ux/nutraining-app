@@ -318,3 +318,6 @@ a{color:inherit}
 .no-encontrada-dentro{position:relative;padding-block:72px;max-width:720px}
 .no-encontrada h1{margin:.2em 0 .4em}
 .pagina-404 .barra-acciones{margin-left:auto}
+/* Barra: enlaces en una sola línea; en pantallas medianas «Contacto» queda solo en el pie */
+.barra-nav a{white-space:nowrap}
+@media(max-width:1360px){.barra-nav a{padding:8px 9px;font-size:14.5px}.barra-nav a[href^="mailto:"]{display:none}}

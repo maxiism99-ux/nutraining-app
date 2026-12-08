@@ -104,6 +104,7 @@ function cuerpo(){
  const proxima=d.sesiones.find(s=>s.date>dias[6]);
  return h('div',{},
   h('p',{class:'al-cuenta'},deLaSemana.length?`${deLaSemana.length} sesi${deLaSemana.length===1?'ón':'ones'} esta semana · ${hechas} hecha${hechas===1?'':'s'}`:'Sin sesiones publicadas esta semana'),
+  deLaSemana.length?h('div',{class:'al-progreso',role:'progressbar','aria-label':'Sesiones hechas esta semana','aria-valuemin':'0','aria-valuemax':String(deLaSemana.length),'aria-valuenow':String(hechas)},h('span',{style:'width:'+Math.round(hechas/deLaSemana.length*100)+'%'})):null,
   h('ol',{class:'al-dias'},dias.map(dia=>{
    const delDia=deLaSemana.filter(s=>s.date===dia);
    return h('li',{class:'al-dia al-entra'+(dia===t?' es-hoy':'')+(delDia.length?'':' sin-sesion')+(dia<t?' es-pasado':''),style:'--i:'+dias.indexOf(dia)},
@@ -170,7 +171,7 @@ function pintar(){
    h('div',{class:'al-saludo'},
     h('p',{class:'al-hola'},d?.nombre?'Hola, '+d.nombre.split(' ')[0]:'Tu entrenamiento'),
     h('h1',{},estado.vista==='nutricion'?'Tu alimentación':inicio===actual?'Tu semana':inicio<actual?'Semana anterior':'Próxima semana'),
-    d?.entrenadores?.length?h('p',{class:'al-entrenador'},'Plan de '+d.entrenadores.join(' y ')):null),
+    d?.entrenadores?.length?h('p',{class:'al-entrenador'},'Tu plan con '+d.entrenadores.join(' y ')):null),
    estado.error&&estado.datos?h('p',{class:'al-sin-red',role:'status'},'Sin conexión: ves lo último que se cargó. Se pondrá al día sola cuando vuelva internet.'):null,
    pestanas(),
    estado.vista==='nutricion'?h('div',{class:'al-contenido',id:'al-panel',role:'tabpanel','aria-labelledby':'al-tab-nutricion'},nutricion()):null,

@@ -1,5 +1,5 @@
 // Brand presentation only. Patient data, session state and calculations remain in their own modules.
-const labels={workspace:'NUTRAINING / ESPACIO PROFESIONAL',training:'NUTRAINING PROGRAM / ENTRENAMIENTO',nutrition:'NUTRAINING NUTRICIÓN / CONSULTA'};
+const labels={workspace:'NUTRAINING / ESPACIO PROFESIONAL',training:'NUTRAINING / ENTRENAMIENTO',nutrition:'NUTRAINING / NUTRICIÓN'};
 function syncBrand(){
  const area=document.body.classList.contains('nt-mode')?(document.body.dataset.brandArea||'workspace'):'nutrition';
  if(document.body.dataset.brandArea!==area)document.body.dataset.brandArea=area;

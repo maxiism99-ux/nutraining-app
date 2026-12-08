@@ -243,3 +243,7 @@ html.nt-alumno body{margin:0;background:var(--al-fondo,#f3efe6)}
 
 /* Aviso sin conexión (se mantiene lo último cargado) */
 .al-sin-red{margin:0 0 14px;padding:10px 14px;border-radius:12px;border:1px solid var(--al-linea,#d6d4c9);font-size:14px;line-height:1.45;color:var(--al-tinta,#252724);background:var(--al-sup)}
+
+/* Avance de la semana */
+.al-progreso{height:6px;margin:-4px 0 18px;border-radius:999px;background:var(--al-elev);overflow:hidden}
+.al-progreso span{display:block;height:100%;border-radius:inherit;background:var(--al-acento);transition:width .4s ease}

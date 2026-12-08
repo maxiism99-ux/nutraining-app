@@ -1,0 +1,76 @@
+/* Versión web: ajustes del panel profesional (misma paleta: hueso, grafito, azul marino y oliva). */
+
+/* Barra de cuenta compacta */
+.nt-barra-cuenta{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:10px 0 14px;border-bottom:1px solid var(--nt-line)}
+.nt-alumnos-boton{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:1px solid var(--nt-line);border-radius:999px;background:var(--nt-surface);color:var(--nt-ink);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.nt-alumnos-boton:hover{background:var(--nt-raised)}
+.nt-alumnos-pendientes{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--brand-navy,#172a3d);color:#f3efe6;font-size:11.5px;font-weight:700}
+:root[data-theme=dark] .nt-alumnos-pendientes{background:#f3efe6;color:#202321}
+.nt-cuenta-menu{position:relative}
+.nt-cuenta-menu>summary{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 10px 0 4px;border:1px solid var(--nt-line);border-radius:999px;background:var(--nt-surface);color:var(--nt-ink);font-size:13px;cursor:pointer;list-style:none}
+.nt-cuenta-menu>summary::-webkit-details-marker{display:none}
+.nt-cuenta-menu>summary:hover{background:var(--nt-raised)}
+.nt-cuenta-inicial{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--brand-graphite,#252724);color:#f3efe6;font-weight:600;font-size:13px}
+:root[data-theme=dark] .nt-cuenta-inicial{background:#f3efe6;color:#202321}
+.nt-cuenta-correo{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--nt-muted)}
+.nt-cuenta-menu[open]>summary svg{transform:rotate(180deg)}
+.nt-cuenta-lista{position:absolute;right:0;top:calc(100% + 8px);z-index:60;min-width:250px;padding:8px;border:1px solid var(--nt-line);border-radius:12px;background:var(--nt-surface);box-shadow:0 18px 40px rgba(20,22,20,.16)}
+.nt-cuenta-lista p{margin:4px 8px 8px;font-size:12px;color:var(--nt-muted)}
+.nt-cuenta-lista p b{display:block;margin-top:2px;font-size:13px;font-weight:600;color:var(--nt-ink);word-break:break-all}
+.nt-cuenta-lista button{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:0 10px;border:0;border-radius:8px;background:none;color:var(--nt-ink);font:inherit;font-size:13.5px;text-align:left;cursor:pointer}
+.nt-cuenta-lista button:hover,.nt-cuenta-lista button:focus-visible{background:var(--nt-raised)}
+.nt-cuenta-lista .nt-cuenta-salir{margin-top:4px;border-top:1px solid var(--nt-line);border-radius:0 0 8px 8px;color:var(--nt-danger)}
+@media(max-width:680px){.nt-cuenta-correo{display:none}}
+
+.nt-barra-cuenta .nt-theme-switch{position:static;inset:auto;min-height:40px;border-radius:999px;box-shadow:none}
+/* En pantallas anchas la barra sube a la franja superior: una fila menos antes del contenido */
+@media(min-width:1100px){
+ .nt-barra-cuenta{position:fixed;top:14px;right:24px;z-index:45;padding:0;border:0}
+ body>header{padding-right:min(560px,40vw)!important}
+}
+
+/* Nombre de la consulta, dentro del menú de la cuenta */
+.nt-consulta-nombre{margin:0 0 6px;padding:8px 8px 10px;border-top:1px solid var(--nt-line);border-bottom:1px solid var(--nt-line)}
+.nt-consulta-nombre label{display:block;margin-bottom:6px;font-size:12.5px;font-weight:600;color:var(--nt-ink)}
+.nt-consulta-nombre label small{font-weight:400;color:var(--nt-muted)}
+.nt-consulta-nombre>div{display:flex;gap:6px}
+.nt-consulta-nombre input{flex:1;min-width:0;min-height:36px;padding:0 10px;border:1px solid var(--nt-line);border-radius:8px;background:var(--nt-bg);color:var(--nt-ink);font:inherit;font-size:13px}
+.nt-cuenta-lista .nt-consulta-nombre button{width:auto;min-height:36px;padding:0 12px;background:var(--brand-navy,#172a3d);color:#f3efe6;font-weight:600}
+:root[data-theme=dark] .nt-cuenta-lista .nt-consulta-nombre button{background:#f3efe6!important;color:#202321!important}
+.nt-cuenta-lista .nt-consulta-nombre button:hover{opacity:.88}
+.nt-consulta-aviso{display:block;margin-top:6px;font-size:12px;color:var(--nt-muted)}.nt-consulta-aviso:empty{display:none}
+.nt-consulta-aviso.es-error{color:var(--nt-danger)}
+.nt-cuenta-lista{min-width:300px}
+
+/* Inicio: resumen de alumnos */
+.nt-alumnos-inicio{display:flex;align-items:center;gap:16px;margin:0 0 24px;padding:16px 20px;border:1px solid var(--nt-line);border-radius:4px;background:var(--nt-surface)}
+.nt-alumnos-inicio h2{margin:0;font-size:16px;font-weight:600;color:var(--nt-ink)}
+.nt-alumnos-inicio p{margin:3px 0 0;font-size:13.5px;color:var(--nt-muted)}
+.nt-alumnos-inicio>div{flex:1}
+.nt-alumnos-inicio-icono{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--area-soft,#e5e8dd);color:var(--area-text,#48533d)}
+
+/* Seguimiento sin pendientes: tono neutro, no de alerta */
+.nt-attention-panel.is-clear{background:var(--nt-surface);border-color:var(--nt-line)}
+.nt-attention-panel.is-clear .nt-eyebrow,.nt-attention-panel.is-clear h2,.nt-attention-panel.is-clear .nt-button.text,.nt-attention-panel.is-clear .nt-attention-row>strong{color:var(--nt-ink)}
+#patients-due.is-zero{color:var(--nt-ink)!important}
+
+/* Personas: servicios como etiquetas y «Quitar» en tono de cuidado */
+.nt-service{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;line-height:1.4;white-space:nowrap;border:0}
+.nt-service.is-nutrition{background:#e5e8dd;color:#3f4936}
+.nt-service.is-training{background:#dfe6ee;color:#172a3d}
+.nt-service.is-both{background:#e9e5dc;color:#252724}
+:root[data-theme=dark] .nt-service.is-nutrition{background:#343d2f;color:#d5dfc6}
+:root[data-theme=dark] .nt-service.is-training{background:#243445;color:#cfe0ef}
+:root[data-theme=dark] .nt-service.is-both{background:#31362f;color:#f3efe6}
+.nt-actions .nt-button.text.nt-quitar{color:var(--nt-danger)}
+
+/* Un solo selector de persona: si están las fichas rápidas, se oculta la lista desplegable repetida */
+main:has(.nt-quickpick) label:has(>select[data-nt-filter="client"]){display:none}
+
+/* Pacientes: el respaldo ya está en el menú de la cuenta */
+#backup-export{display:none}
+
+/* Pie de la barra lateral: guardado y copia del borrador sin desbordar */
+.rail-end{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.rail-end .nt-rail-avatar{flex-basis:100%}
+.rail-end [data-nt="download-draft"]{min-height:0;padding:0;border:0;background:none!important;color:#aeb4a6!important;font-size:12px;text-decoration:underline;text-underline-offset:3px;box-shadow:none}
