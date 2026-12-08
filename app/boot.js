@@ -64,7 +64,10 @@ function pintarAcceso(aviso='',error=false){
    </form>
   </div>
  </div>`;
- caja.querySelector('input')?.focus();
+ // Correo que el alumno escribió en la página de inicio (se pasa por sessionStorage, nunca en la dirección).
+ let previo='';try{previo=sessionStorage.getItem('nt-correo-alumno')||'';sessionStorage.removeItem('nt-correo-alumno');}catch{}
+ const campo=caja.querySelector('#nt-correo');
+ if(previo&&campo&&!campo.value){campo.value=previo;caja.querySelector('#nt-clave')?.focus();}else caja.querySelector('input')?.focus();
 }
 caja.addEventListener('click',e=>{const p=e.target.closest('[data-publico]');if(p){publico=p.dataset.publico;modo='entrar';pintarAcceso();return;}const b=e.target.closest('[data-modo]');if(!b)return;modo=b.dataset.modo;pintarAcceso();});
 caja.addEventListener('submit',async e=>{

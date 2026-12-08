@@ -1,0 +1,33 @@
+/* Versión web: movimiento suave en el espacio profesional y en el inicio de sesión.
+   Corto (menos de medio segundo), nunca bloquea un clic y se apaga con "reducir movimiento". */
+@keyframes nt-a-subir{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes nt-a-aparecer{from{opacity:0}to{opacity:1}}
+@keyframes nt-a-dialogo{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes nt-a-sello{from{opacity:0;transform:scale(.96) rotate(-4deg)}to{opacity:var(--nt-a-sello,1);transform:none}}
+@media(prefers-reduced-motion:no-preference){
+ /* Inicio de sesión */
+ .nt-acceso-marco{animation:nt-a-subir .5s cubic-bezier(.2,.7,.2,1) both}
+ /* Inicio del espacio: cifras y paneles entran en cascada al abrir la sección */
+ .nt-stat-strip>*{animation:nt-a-subir .45s cubic-bezier(.2,.7,.2,1) both}
+ .nt-stat-strip>:nth-child(2){animation-delay:.05s}
+ .nt-stat-strip>:nth-child(3){animation-delay:.1s}
+ .nt-stat-strip>:nth-child(4){animation-delay:.15s}
+ .nt-studio .nt-panel{animation:nt-a-subir .5s .12s cubic-bezier(.2,.7,.2,1) both}
+ .nt-studio .nt-panel+.nt-panel{animation-delay:.2s}
+ /* Tarjetas: se levantan un poco al pasar el mouse */
+ .nt-program-card,.nt-exercise-card,.nt-session{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+ .nt-program-card:hover,.nt-exercise-card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(23,42,61,.1)}
+ /* Botones: respuesta al presionar */
+ .nt-button,button.primary,button.quiet,.office-rail nav button{transition:background-color .18s,color .18s,border-color .18s,transform .12s,box-shadow .18s}
+ .nt-button:active,button.primary:active,button.quiet:active{transform:scale(.98)}
+ .office-rail nav button:hover{transform:translateX(2px)}
+ /* Ventanas y avisos */
+ dialog[open]{animation:nt-a-dialogo .25s cubic-bezier(.2,.7,.2,1) both}
+ dialog[open]::backdrop{animation:nt-a-aparecer .25s ease-out both}
+ #notice:not(:empty),#validation:not(:empty){animation:nt-a-subir .3s ease-out both}
+ .nt-toast{transition:opacity .25s ease,transform .3s cubic-bezier(.2,.7,.2,1)}
+ /* Botón Alumnos de la barra */
+ #nt-alumnos-abrir .nt-icon{transition:transform .2s}
+ #nt-alumnos-abrir:hover .nt-icon{transform:scale(1.1)}
+ .nt-alumnos tbody tr{animation:nt-a-subir .3s ease-out both}
+}

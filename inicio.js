@@ -22,10 +22,20 @@
  function sombra(){if(barra)barra.classList.toggle('con-sombra',window.scrollY>8);}
  sombra();window.addEventListener('scroll',sombra,{passive:true});
 
+ // Acceso alumnos: lleva el correo a la app sin ponerlo en la dirección (sessionStorage del mismo sitio).
+ var form=document.querySelector('[data-alumnos-form]');
+ function guardarCorreo(){var c=form.querySelector('input[type=email]');try{sessionStorage.setItem('nt-correo-alumno',c.value.trim());}catch(e){}}
+ if(form){
+  form.addEventListener('submit',function(e){e.preventDefault();var c=form.querySelector('input[type=email]'),err=form.querySelector('.alumnos-error');
+   if(!c.checkValidity()||!c.value.trim()){if(!err){err=document.createElement('p');err.className='alumnos-error';err.setAttribute('role','alert');c.insertAdjacentElement('afterend',err);}err.textContent='Escribe el correo que le diste a tu profesional.';c.setAttribute('aria-invalid','true');c.focus();return;}
+   guardarCorreo();location.href='app/?alumno';});
+  var crear=form.querySelector('[data-alumnos-crear]');if(crear)crear.addEventListener('click',guardarCorreo);
+ }
+
  if(quieto||!('IntersectionObserver' in window))return;
 
  // Aparición al bajar: títulos, textos, fotos y tarjetas entran con un leve desplazamiento, en cascada.
- var grupos=['.problema-dentro > *','.pasos-lista > li','.funcion .contenedor > *','.biblioteca .contenedor > *','.pacientes .contenedor > *','.confianza .contenedor > *','.preguntas .contenedor > *','.final .contenedor > *','section > .contenedor > header > *','section h2','.cifras > li'];
+ var grupos=['.problema-dentro > *','.pasos-lista > li','.funcion .contenedor > *','.biblioteca .contenedor > *','.pacientes .contenedor > *','.confianza .contenedor > *','.alumnos-dentro > *','.preguntas .contenedor > *','.final .contenedor > *','section > .contenedor > header > *','section h2','.cifras > li'];
  var vistos=[];
  grupos.forEach(function(sel){[].forEach.call(document.querySelectorAll(sel),function(el){
   if(el.closest('.portada-dentro')||vistos.indexOf(el)>=0||vistos.some(function(v){return v.contains(el);}))return;vistos.push(el);});});
