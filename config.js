@@ -1,0 +1,2 @@
+// Generado por scripts/armar.mjs. Datos públicos: la dirección de Supabase y su clave pública.
+export const CONFIG={"supabaseUrl":"https://sgmpbndllpfnmmqwkgnj.supabase.co","anonKey":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNnbXBibmRsbHBmbm1tcXdrZ25qIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2OTQwMzQsImV4cCI6MjExMjI3MDAzNH0.-ZVPuaNSl6Xo3vC7W5-RvzU1hSHqwA_RYMpdNB2wxXo","api":"https://sgmpbndllpfnmmqwkgnj.supabase.co/functions/v1/api"};

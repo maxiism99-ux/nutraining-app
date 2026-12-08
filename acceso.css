@@ -1,0 +1,20 @@
+/* Versión web: pantalla de inicio de sesión. La app queda oculta hasta que hay sesión. */
+html.nt-booting body{visibility:hidden}
+body.nt-sin-sesion>.office-rail,body.nt-sin-sesion>header,body.nt-sin-sesion>main,body.nt-sin-sesion>#print-area,body.nt-sin-sesion>.nt-theme-switch{display:none!important}
+#nt-acceso{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--nt-bg,#f4f1ea);color:var(--nt-ink,#14233a)}
+#nt-acceso[hidden]{display:none}
+.nt-acceso-caja{width:min(420px,100%);background:var(--nt-surface,#fff);border:1px solid var(--nt-line,#d9d4c7);border-radius:20px;padding:32px;box-shadow:0 18px 50px rgba(20,35,58,.08)}
+.nt-acceso-marca{font:600 28px/1 Georgia,serif;letter-spacing:-.02em;margin:0 0 6px}
+.nt-acceso-marca span{font-style:italic}
+.nt-acceso-sub{margin:0 0 24px;color:var(--nt-muted,#56617a);font-size:15px}
+.nt-acceso-caja label{display:block;font-size:13px;font-weight:600;margin:14px 0 6px}
+.nt-acceso-caja input{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1px solid var(--nt-line,#c9c3b4);background:var(--nt-raised,#fff);color:inherit;font:inherit}
+.nt-acceso-caja input:focus-visible{outline:2px solid var(--nt-blue,#2f5b9a);outline-offset:2px}
+.nt-acceso-caja button.primary{width:100%;margin-top:20px;padding:13px;border-radius:12px;border:0;background:var(--nt-ink,#14233a);color:var(--nt-bg,#fff);font:600 15px/1 inherit;cursor:pointer}
+.nt-acceso-caja button.primary:disabled{opacity:.6;cursor:wait}
+.nt-acceso-links{display:flex;justify-content:space-between;gap:12px;margin-top:16px;flex-wrap:wrap}
+.nt-acceso-links button{background:none;border:0;padding:4px 0;color:var(--nt-ink,#14233a);text-decoration:underline;font:inherit;font-size:14px;cursor:pointer}
+.nt-acceso-aviso{min-height:20px;margin:16px 0 0;font-size:14px;color:var(--nt-ink,#14233a)}
+.nt-acceso-aviso.error{color:var(--nt-danger,#a3261b)}
+.nt-acceso-legal{margin:20px 0 0;font-size:12px;color:var(--nt-muted,#56617a)}
+.nt-web-cuenta{font-size:13px;color:var(--nt-muted,#56617a)}
