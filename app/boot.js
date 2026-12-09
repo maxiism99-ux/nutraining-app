@@ -109,13 +109,23 @@ caja.addEventListener('submit',async e=>{
  if((modo==='nueva'||modo==='temporal')&&clave!==caja.querySelector('#nt-clave2')?.value)return aviso('Las dos contraseñas no coinciden.');
  boton.disabled=true;
  try{
-  if(modo==='entrar'){const {error}=await sb.auth.signInWithPassword({email:correo,password:clave});if(error)throw error;}
+  if(modo==='entrar'){let {error}=await sb.auth.signInWithPassword({email:correo,password:clave});
+   if(error&&/email not confirmed/i.test(String(error.message||''))&&(await activar(correo)).ok)({error}=await sb.auth.signInWithPassword({email:correo,password:clave}));
+   if(error)throw error;}
+  if(modo==='crear'&&publico==='alumno'){const r=await activar(correo,clave);
+   if(r.accion==='creada'){const {error}=await sb.auth.signInWithPassword({email:correo,password:clave});if(error)throw error;return;}
+   if(r.error==='ya-existe'){modo='entrar';pintarAcceso('Ese correo ya tiene cuenta. Entra con tu contraseña o toca «Olvidé mi contraseña».',false,correo);return;}}
   if(modo==='crear'){const {data,error}=await sb.auth.signUp({email:correo,password:clave,options:{emailRedirectTo:volverA(),data:publico==='alumno'?{rol:'alumno'}:{}}});if(error)throw error;if(!data.session){modo='entrar';pintarAcceso('Te enviamos un correo a '+correo+'. Ábrelo y toca «Confirmar»: entrarás directo.',false,correo);return;}}
   if(modo==='olvido'){const {error}=await sb.auth.resetPasswordForEmail(correo,{redirectTo:location.origin+location.pathname});if(error)throw error;modo='entrar';pintarAcceso('Si ese correo tiene cuenta, te llegará un enlace para crear una nueva contraseña.',false);return;}
   if(modo==='nueva'||modo==='temporal'){const {error}=await sb.auth.updateUser({password:clave,data:{clave_temporal:false}});if(error)throw error;modo='entrar';const {data:{session}}=await sb.auth.getSession();if(session)abrirApp(session);}
  }catch(err){if(/email not confirmed/i.test(String(err?.message||''))){pintarAcceso(traducir(err),true,correo);return;}aviso(traducir(err));}
  finally{boton.disabled=false;}
 });
+// Alumnos invitados por su profesional: su cuenta se activa sin esperar el correo de confirmación.
+async function activar(email,clave){
+ try{const r=await fetchOriginal(CONFIG.api+'/api/publico/alumno-activar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(clave?{email,clave}:{email})});
+  const d=await r.json().catch(()=>({}));return {...d,ok:r.ok};}catch{return {ok:false};}
+}
 function traducir(err){
  const m=String(err?.message||'');
  if(/invalid login credentials/i.test(m))return 'Correo o contraseña incorrectos.';

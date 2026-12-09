@@ -223,3 +223,10 @@ main:has(.nt-quickpick) label:has(>select[data-nt-filter="client"]){display:none
 .nt-cuenta-menu>summary .nt-cuenta-inicial{width:40px;height:40px;font-size:14px;transition:transform .15s}
 .nt-cuenta-menu>summary:hover .nt-cuenta-inicial{transform:scale(1.05)}
 .nt-cuenta-menu>summary:focus-visible{outline:2px solid var(--area-action,#172a3d);outline-offset:2px;border-radius:50%}
+@media(min-width:761px){
+ .office-rail nav{flex-direction:column!important;flex-wrap:nowrap!important}
+ .office-rail nav>button,.office-rail nav>.nt-nav-caption{width:100%!important;flex:none}
+}
+.nt-cuenta-inicial{display:inline-grid!important;place-items:center;border-radius:50%;background:var(--nt-ink,#172a3d);color:var(--nt-surface,#fbf8f1);font-weight:700}
+:root[data-theme=dark] .nt-cuenta-inicial{background:#f3efe6;color:#202321}
+@media(max-width:760px){.nt-cuenta-inicial{background:#f3efe6!important;color:#202321!important}}

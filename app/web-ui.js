@@ -96,7 +96,10 @@ archivo.addEventListener('change',async()=>{const f=archivo.files[0];if(!f)retur
  notice(`Importado: ${data.imported} persona(s). Actualizando…`);setTimeout(()=>location.reload(),800);
 }catch(e){notice(e.message);}});
 document.querySelector('#nt-salir').addEventListener('click',async()=>{try{await flush();}catch{}await window.ntSupabase.auth.signOut();});
-async function abrirDialogo(){const {abrirAlumnos}=await import('./alumnos-ui.js');await abrirAlumnos();const d=document.getElementById('nt-alumnos');if(d&&!d.dataset.escucha){d.dataset.escucha='1';d.addEventListener('close',()=>{document.querySelector('.nt-alumnos-inicio')?.remove();cargarAlumnos();});}}
+// «Alumnos» es una sección propia del menú (centro de accesos); el botón de arriba y la tarjeta de Inicio llevan a ella.
+const alumnosMod=import('./alumnos-ui.js');
+async function abrirDialogo(){(await alumnosMod).abrirAlumnos();}
+document.addEventListener('nt-alumnos-cambio',()=>cargarAlumnos());
 document.querySelector('#nt-alumnos-abrir').addEventListener('click',abrirDialogo);
 async function abrirMensajesDialogo(){if(!mensajesMod)await cargarMensajesMod();await mensajesMod.abrirMensajes();}
 document.querySelector('#nt-mensajes-abrir').addEventListener('click',abrirMensajesDialogo);

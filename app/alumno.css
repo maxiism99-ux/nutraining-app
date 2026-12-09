@@ -315,3 +315,71 @@ html.nt-alumno body{margin:0;background:var(--al-fondo,#f3efe6)}
 .al-msj::placeholder{color:var(--al-suave)}
 .al-feedback-pie{display:flex;justify-content:flex-end;margin-top:10px}
 @media(max-width:520px){.al-feedback-pie .al-boton{width:100%}}
+
+/* ── Alumnos como sección propia (centro de accesos) ─────────────────────────────────────── */
+html[data-nt-hub] main>*:not(.nt-barra-cuenta):not(#nt-alumnos){display:none!important}
+html[data-nt-hub] body>header{display:none!important}
+.nt-hub.nt-alumnos{display:block;width:auto;max-width:1240px;max-height:none;margin:0;padding:40px 44px 64px;border:0;border-radius:0;background:none;box-shadow:none}
+.nt-hub[hidden]{display:none!important}
+.nt-hub-cab{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding-bottom:22px;border-bottom:1px solid var(--nt-line,#d6d4c9)}
+.nt-hub-cab h1{margin:6px 0 0;font-size:44px;font-weight:400;letter-spacing:-.02em;line-height:1.05;color:var(--nt-ink,#252724)}
+.nt-hub-cab .nt-alumnos-sub{margin:10px 0 0;max-width:62ch}
+.nt-hub .nt-hub-nuevo{display:inline-flex;align-items:center;gap:8px;min-height:44px;white-space:nowrap}
+.nt-hub-resumen{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:24px 0}
+.nt-hub .nt-hub-dato{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;min-height:76px;padding:14px 16px;border:1px solid var(--nt-line,#d6d4c9);border-radius:12px;background:var(--nt-surface,#fbf8f1);color:var(--nt-ink,#252724);text-align:left;cursor:pointer;font:inherit;transition:border-color .15s,box-shadow .15s,transform .15s}
+.nt-hub .nt-hub-dato:hover{box-shadow:0 8px 22px rgba(20,22,20,.07);transform:translateY(-1px)}
+.nt-hub .nt-hub-dato.es-activo{border-color:var(--area-action,#172a3d);box-shadow:inset 0 0 0 1px var(--area-action,#172a3d)}
+.nt-hub-dato-icono{grid-row:1/3;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--area-soft,#e5e8dd);color:var(--area-text,#48533d)}
+.nt-hub-dato strong{font-size:24px;font-weight:600;line-height:1.1}
+.nt-hub-dato>span:last-child{font-size:12.5px;color:var(--nt-muted,#63685f)}
+.nt-hub-cuerpo{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+.nt-hub-herramientas{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.nt-hub-buscar{position:relative;flex:1 1 240px;display:flex;align-items:center}
+.nt-hub-buscar svg{position:absolute;left:12px;color:var(--nt-muted,#63685f);pointer-events:none}
+.nt-hub-buscar input{width:100%;min-height:44px;padding:0 12px 0 36px;border:1px solid var(--nt-line,#d6d4c9);border-radius:10px;background:var(--nt-surface,#fbf8f1);color:var(--nt-ink,#252724);font:inherit;font-size:14px}
+.nt-hub-filtros{display:flex;flex-wrap:wrap;gap:6px}
+.nt-hub .nt-hub-chip{min-height:36px;padding:0 12px;border:1px solid var(--nt-line,#d6d4c9);border-radius:999px;background:transparent;color:var(--nt-ink,#252724);font:inherit;font-size:13px;cursor:pointer;transition:background-color .15s,color .15s}
+.nt-hub .nt-hub-chip[aria-pressed=true]{background:var(--nt-ink,#252724);border-color:var(--nt-ink,#252724);color:var(--nt-surface,#fbf8f1)}
+.nt-hub .nt-alumnos-aviso{margin:10px 0 4px}
+.nt-hub-alumno{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)!important}
+.nt-hub-alumno.es-pendiente{border-style:dashed}
+.nt-hub-alumno-cab{display:flex;align-items:flex-start;gap:12px;min-width:0}
+.nt-hub-email{display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:13.5px;color:var(--nt-muted,#63685f);overflow-wrap:anywhere}
+.nt-hub .nt-hub-editar{min-height:28px;padding:0 8px;border:0;border-radius:6px;background:none;color:var(--area-action,#172a3d);font:inherit;font-size:12.5px;font-weight:600;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.nt-hub-correo{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.nt-hub-correo input{flex:1 1 180px;min-height:40px;padding:0 10px;border:1px solid var(--nt-line,#d6d4c9);border-radius:8px;background:var(--nt-surface,#fbf8f1);color:var(--nt-ink,#252724);font:inherit;font-size:14px}
+.nt-hub-correo button{min-height:40px}
+.nt-hub .nt-hub-msj{margin-left:auto;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border:1px solid var(--nt-line,#d6d4c9);border-radius:999px;background:none;color:var(--nt-ink,#252724);font:inherit;font-size:12.5px;font-weight:600;white-space:nowrap;cursor:pointer}
+.nt-hub .nt-hub-msj.es-nuevo{background:var(--brand-navy,#172a3d);border-color:var(--brand-navy,#172a3d);color:#f3efe6}
+:root[data-theme=dark] .nt-hub .nt-hub-msj.es-nuevo{background:#f3efe6;border-color:#f3efe6;color:#202321}
+.nt-hub-lado{position:sticky;top:84px;display:grid;gap:16px}
+.nt-hub-panel{padding:18px;border:1px solid var(--nt-line,#d6d4c9);border-radius:14px;background:var(--nt-surface,#fbf8f1)}
+.nt-hub-panel h2{margin:0 0 14px;font-size:16px;font-weight:600;color:var(--nt-ink,#252724)}
+.nt-hub .nt-hub-panel .nt-alumnos-form{grid-template-columns:1fr}
+.nt-hub .nt-hub-panel .nt-alumnos-form button{justify-content:center}
+.nt-hub-sin-lista ul{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.nt-hub-sin-lista li{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--nt-ink,#252724)}
+.nt-hub-sin-lista li>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column}
+.nt-hub-sin-lista small{font-size:12px;color:var(--nt-muted,#63685f);overflow-wrap:anywhere}
+.nt-hub-sin-lista .nt-mensaje-avatar{width:34px;height:34px;font-size:12px}
+@media(max-width:1180px){.nt-hub-resumen{grid-template-columns:repeat(3,minmax(0,1fr))}.nt-hub-cuerpo{grid-template-columns:1fr}.nt-hub-lado{position:static;grid-template-columns:1fr 1fr;order:-1}}
+@media(max-width:760px){
+ .nt-hub.nt-alumnos{padding:22px 16px 48px;height:auto;max-width:100%}
+ .nt-hub-cab{flex-direction:column;align-items:stretch}.nt-hub-cab h1{font-size:34px}
+ .nt-hub-resumen{grid-template-columns:1fr 1fr}.nt-hub-resumen .nt-hub-dato:first-child{grid-column:1/-1}
+ .nt-hub-lado{grid-template-columns:1fr}
+ .nt-hub-alumno{grid-template-columns:1fr!important}
+ .nt-hub-filtros{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+ .nt-hub .nt-hub-chip{flex:none;min-height:40px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .nt-hub:not([hidden]) .nt-hub-dato,.nt-hub:not([hidden]) .nt-hub-panel{animation:nt-sube .35s cubic-bezier(.2,.7,.2,1) both}
+ .nt-hub-dato:nth-child(2){animation-delay:.04s}.nt-hub-dato:nth-child(3){animation-delay:.08s}.nt-hub-dato:nth-child(4){animation-delay:.12s}.nt-hub-dato:nth-child(5){animation-delay:.16s}
+}
+.nt-hub-email{flex-wrap:nowrap!important;align-items:flex-start!important}
+.nt-hub-email>svg{flex:none;margin-top:3px}
+.nt-hub-email>span{min-width:0;overflow-wrap:anywhere}
+.nt-hub-alumno .nt-alumnos-quien{flex:1}
+.nt-hub-cuerpo>*{min-width:0}
+.nt-hub .nt-hub-editar{white-space:nowrap;flex:none}
+@media(max-width:760px){.nt-hub-lado{order:1!important}}
