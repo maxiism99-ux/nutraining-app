@@ -57,7 +57,7 @@ function ejercicio(b){
  if(corto(b.load))linea.push(corto(b.load));
  if(corto(b.rest))linea.push('descanso '+corto(b.rest));
  if(corto(b.tempo))linea.push('tempo '+corto(b.tempo));
- if(corto(b.rpe))linea.push('esfuerzo '+corto(b.rpe));
+ if(corto(b.rpe))linea.push('esfuerzo '+corto(b.rpe)+(/^\d+(?:[.,]\d+)?$/.test(corto(b.rpe))?'/10':''));
  const largos=[['Carga',b.load],['Descanso',b.rest],['Tempo',b.tempo],['Esfuerzo',b.rpe]].filter(([,v])=>String(v||'').trim()&&!corto(v));
  const extra=[...largos.map(([k,v])=>h('p',{class:'al-texto'},h('strong',{},k+': '),v)),b.body?h('p',{class:'al-texto'},rico(b.body,b.mentions)):null,b.scaling?h('p',{class:'al-texto'},h('strong',{},'Si te cuesta: '),rico(b.scaling,b.mentions)):null].filter(Boolean);
  return h('li',{class:'al-bloque al-ejercicio'},
@@ -101,16 +101,16 @@ function feedback(s,lista=hecha(s.id)){
  return h('section',{class:'al-feedback','aria-labelledby':'al-fb-'+s.id},
   h('h4',{id:'al-fb-'+s.id},lista?ico('circle-check',18):ico('flag',18),lista?'Sesión hecha':'¿Terminaste?'),
   h('button',{type:'button',class:'al-hecha-boton'+(lista?' es-hecha':''),'aria-pressed':lista?'true':'false',onclick:()=>{marcar(s.id,!lista);pintar();if(!lista)setTimeout(()=>document.getElementById('al-msj-'+s.id)?.focus({preventScroll:true}),60);}},ico(lista?'check':'circle',18),lista?'Marcada como hecha':'Marcar como hecha'),
-  h('p',{class:'al-cierre-sub'},'¿Cómo te fue? Tu entrenador lo verá en su bandeja.'),
+  h('p',{class:'al-cierre-sub'},lista?'Quedó marcada en este teléfono. Para que tu profesional lo sepa, cuéntale cómo te fue:':'¿Cómo te fue? Tu profesional lo verá en su bandeja.'),
   previos.length?h('ol',{class:'al-mensajes'},previos.map(m=>h('li',{class:'al-mensaje'},
    m.sensacion?h('span',{class:'al-sensacion es-'+m.sensacion},nombreSensacion(m.sensacion)):null,
    h('p',{},m.texto),
    h('small',{},cuando(m.fecha)+' · ',m.leido?h('span',{class:'al-visto'},ico('check',14),'Visto'):'Enviado'),
-   m.respuesta?h('div',{class:'al-respuesta'},h('span',{class:'al-meta'},'Tu entrenador'+(m.respondido?' · '+cuando(m.respondido):'')),h('p',{},m.respuesta)):null))):null,
+   m.respuesta?h('div',{class:'al-respuesta'},h('span',{class:'al-meta'},'Tu profesional'+(m.respondido?' · '+cuando(m.respondido):'')),h('p',{},m.respuesta)):null))):null,
   h('div',{class:'al-sensaciones',role:'group','aria-label':'¿Cómo te fue?'},SENSACIONES.map(([v,t])=>h('button',{type:'button',class:'al-chip-sens es-'+v,'aria-pressed':b.sensacion===v?'true':'false',onclick:()=>{b.sensacion=b.sensacion===v?'':v;estado.borradores.set(s.id,b);pintar();}},t))),
-  h('label',{class:'al-oculto',for:'al-msj-'+s.id},'Mensaje para tu entrenador'),
+  h('label',{class:'al-oculto',for:'al-msj-'+s.id},'Mensaje para tu profesional'),
   area,
-  h('div',{class:'al-feedback-pie'},h('button',{type:'button',class:'al-boton al-enviar','data-enviar':s.id,onclick:e=>enviarMensaje(s,e.currentTarget)},ico('send',16),'Enviar a mi entrenador')));
+  h('div',{class:'al-feedback-pie'},h('button',{type:'button',class:'al-boton al-enviar','data-enviar':s.id,onclick:e=>enviarMensaje(s,e.currentTarget)},ico('send',16),'Enviar a mi profesional')));
 }
 async function enviarMensaje(s,boton){
  const b=estado.borradores.get(s.id)||{texto:'',sensacion:''},texto=(document.getElementById('al-msj-'+s.id)?.value||b.texto).trim();
@@ -118,7 +118,7 @@ async function enviarMensaje(s,boton){
  boton.disabled=true;
  try{const r=await fetch('/api/alumno/mensajes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId:s.id,texto,sensacion:b.sensacion})}),d=await r.json().catch(()=>({}));
   if(!r.ok)throw new Error(d.error||'No se pudo enviar. Intenta de nuevo.');
-  estado.datos.mensajes=[d.mensaje,...(estado.datos.mensajes||[])];estado.borradores.delete(s.id);pintar();avisar('Mensaje enviado. Tu entrenador lo verá en su bandeja.');}
+  estado.datos.mensajes=[d.mensaje,...(estado.datos.mensajes||[])];estado.borradores.delete(s.id);pintar();avisar('Mensaje enviado. Tu profesional lo verá en su bandeja.');}
  catch(e){boton.disabled=false;avisar(e.message||'No se pudo enviar.');}
 }
 
@@ -160,7 +160,7 @@ function cuerpo(){
  const d=estado.datos;
  if(estado.error&&!d)return h('div',{class:'al-vacio'},h('h2',{},'No pudimos cargar tu entrenamiento'),h('p',{},estado.error),h('button',{class:'al-boton',type:'button',onclick:()=>cargar()},'Intentar de nuevo'));
  if(!estado.cargado)return h('p',{class:'al-cargando',role:'status'},'Cargando tu semana…');
- if(!d.vinculado)return h('div',{class:'al-vacio'},h('h2',{},'Tu cuenta aún no está conectada'),h('p',{},'Pídele a tu entrenador que te dé acceso en NuTraining con este correo:'),h('p',{class:'al-correo'},window.ntCuenta?.email||''),h('p',{},'Cuando lo haga, tu plan aparecerá aquí solo, sin que tengas que hacer nada.'));
+ if(!d.vinculado)return h('div',{class:'al-vacio'},h('h2',{},'Tu cuenta aún no está conectada'),h('p',{},'Pídele a tu profesional que te dé acceso en NuTraining con este correo:'),h('p',{class:'al-correo'},window.ntCuenta?.email||''),h('p',{},'Cuando lo haga, tu plan aparecerá aquí solo, sin que tengas que hacer nada.'));
  const inicio=estado.semana,dias=Array.from({length:7},(_,i)=>mover(inicio,i)),t=hoy();
  const deLaSemana=d.sesiones.filter(s=>s.date>=dias[0]&&s.date<=dias[6]);
  const hechas=deLaSemana.filter(s=>hecha(s.id)).length;
@@ -225,7 +225,7 @@ function pintar(){
  app.replaceChildren(h('div',{class:'al-marco'+(animar?' al-animar':'')},
   h('header',{class:'al-barra'},
    h('div',{class:'al-marca'},sello('al-sello'),h('span',{},'NuTraining')),
-   h('span',{class:'al-vivo'+(estado.vivo?' esta-vivo':''),title:estado.vivo?'Conectado: los cambios de tu entrenador aparecen al instante.':'Revisando cambios cada minuto.'},h('span',{class:'al-punto','aria-hidden':'true'}),estado.vivo?'Al día':'Conectando…'),
+   h('span',{class:'al-vivo'+(estado.vivo?' esta-vivo':''),title:estado.vivo?'Conectado: los cambios de tu profesional aparecen al instante.':'Revisando cambios cada minuto.'},h('span',{class:'al-punto','aria-hidden':'true'}),estado.vivo?'Al día':'Conectando…'),
    h('button',{class:'al-icono',type:'button','aria-label':tema?'Cambiar a modo claro':'Cambiar a modo oscuro',onclick:cambiarTema},ico(tema?'sun':'moon')),
    menuCuenta()),
   h('main',{class:'al-principal',id:'al-principal'},
@@ -291,7 +291,7 @@ async function cargar(){
     const cambiadas=[...nuevas].filter(([id,f])=>firmas.get(id)!==f).map(([id])=>id);
     const quitadas=[...firmas.keys()].filter(id=>!nuevas.has(id));
     for(const id of cambiadas)estado.cambiadas.add(id);
-    if(cambiadas.length||quitadas.length)avisar('Tu entrenador actualizó tu entrenamiento.');
+    if(cambiadas.length||quitadas.length)avisar('Tu profesional actualizó tu entrenamiento.');
    }else{
     const t=hoy();for(const s of datos.sesiones)if(s.date===t)estado.abiertas.add(s.id);
    }

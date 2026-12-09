@@ -16,7 +16,7 @@
  .nt-studio .nt-panel+.nt-panel{animation-delay:.2s}
  /* Tarjetas: se levantan un poco al pasar el mouse */
  .nt-program-card,.nt-exercise-card,.nt-session{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
- .nt-program-card:hover,.nt-exercise-card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(23,42,61,.1)}
+ .nt-program-card:hover,.nt-exercise-card:hover{transform:translateY(-2px);box-shadow:none}
  /* Botones: respuesta al presionar */
  .nt-button,button.primary,button.quiet,.office-rail nav button{transition:background-color .18s,color .18s,border-color .18s,transform .12s,box-shadow .18s}
  .nt-button:active,button.primary:active,button.quiet:active{transform:scale(.98)}

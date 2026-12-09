@@ -130,6 +130,7 @@ if(accionesNut&&!accionesNut.querySelector('.nt-exportar')){
  menuExp.innerHTML=`<summary class="nt-alumnos-boton">${icon('download',{size:16})}<span>Exportar</span>${icon('chevron-down',{size:16})}</summary><div class="nt-exportar-lista"></div>`;
  const lista=menuExp.querySelector('.nt-exportar-lista');
  for(const b of botones){b.classList.remove('primary','quiet');lista.append(b);}
+ const pista=document.createElement('p');pista.id='export-hint';pista.className='export-hint';pista.setAttribute('role','status');lista.prepend(pista);for(const b of botones)b.setAttribute('aria-describedby','export-hint');
  accionesNut.append(menuExp);
  lista.addEventListener('click',e=>{if(e.target.closest('button'))menuExp.open=false;});
  document.addEventListener('click',e=>{if(menuExp.open&&!menuExp.contains(e.target))menuExp.open=false;});
@@ -137,7 +138,7 @@ if(accionesNut&&!accionesNut.querySelector('.nt-exportar')){
 // Planificación: los filtros (programa, estado, tipo) quedan detrás de un botón; la persona sigue a la vista.
 let filtrosAbiertos=false;
 function botonFiltros(){
- const caja=document.querySelector('.nt-calendar-filters'),fila=document.querySelector('.nt-calendar-context ~ .nt-quickpick, main .view.active .nt-quickpick[aria-label="Elegir persona"]')||caja;if(!caja||fila.querySelector('.nt-filtros-boton'))return;
+ const caja=document.querySelector('.nt-calendar-filters'),fila=document.querySelector('.nt-calendar-context ~ .nt-quickpick, main .view.active .nt-quickpick[aria-label="Elegir paciente"]')||caja;if(!caja||fila.querySelector('.nt-filtros-boton'))return;
  const activos=[...caja.querySelectorAll('select[data-nt-filter]:not([data-nt-filter="client"])')].filter(s=>s.value).length;
  const b=document.createElement('button');b.type='button';b.className='nt-alumnos-boton nt-filtros-boton';b.setAttribute('aria-expanded',String(filtrosAbiertos));
  b.innerHTML=`${icon('sliders-horizontal',{size:16})}<span>Filtros${activos?` · ${activos}`:''}</span>`;

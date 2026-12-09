@@ -2,7 +2,7 @@
 @media screen{
 :root{--brand-bone:#f3efe6;--brand-graphite:#252724;--brand-navy:#172a3d;--brand-olive:#56604b;--brand-terracotta:#9a5d47;--nt-bg:#f3efe6;--nt-surface:#fbf8f1;--nt-raised:#e9e5dc;--nt-line:#d6d4c9;--nt-ink:#252724;--nt-muted:#63685f;--nt-blue:#172a3d;--nt-action:#172a3d;--nt-mint:#56604b;--nt-warm:#9a5d47;--nt-danger:#994733;--area:#172a3d;--area-soft:#e1e7e8;--area-text:#172a3d;--area-action:#172a3d;--action-ink:#f3efe6;--warn-soft:#f1e3da;--warn-ink:#854a37;--input-bg:#fffdf8;--ink:var(--nt-ink);--green:var(--area);--accent:var(--area);--muted:var(--nt-muted);--line:var(--nt-line);--border:var(--nt-line);--surface:var(--nt-surface);--bg:var(--nt-bg);--navy:#172a3d;--cho:#41657b;--pro:#56604b;--fat:#9a5d47;color-scheme:light}
 body[data-brand-area=nutrition]{--area:#56604b;--area-soft:#e5e8dd;--area-text:#48533d;--area-action:#56604b;--nt-blue:#56604b;--nt-action:#56604b}
-:root[data-theme=dark]{--nt-bg:#202321;--nt-surface:#282c28;--nt-raised:#31362f;--nt-line:#464c43;--nt-ink:#f3efe6;--nt-muted:#bdc2b5;--area-soft:#2a3b47;--area-text:#bbd3e5;--area-action:#b6d5f4;--action-ink:#172a3d;--warn-soft:#422f28;--warn-ink:#e5b49c;--input-bg:#222721;--nt-danger:#e2a28e;color-scheme:dark}
+:root[data-theme=dark]{--nt-bg:#202321;--nt-surface:#282c28;--nt-raised:#31362f;--nt-line:#464c43;--nt-ink:#f3efe6;--nt-muted:#bdc2b5;--area-soft:#353a34;--area-text:#e3e0d6;--area-action:#f3efe6;--action-ink:#252724;--warn-soft:#422f28;--warn-ink:#e5b49c;--input-bg:#222721;--nt-danger:#e2a28e;color-scheme:dark}
 :root[data-theme=dark] body[data-brand-area=nutrition]{--area-soft:#343d2f;--area-text:#c7d3b7;--area-action:#c7d3b7;--action-ink:#263021}
 body{background:var(--nt-bg);color:var(--nt-ink);font-family:'Avenir Next',Avenir,'Trebuchet MS',sans-serif;font-size:14px;-webkit-font-smoothing:antialiased}
 body>main,body[data-view=patients]>main{padding:32px clamp(22px,3.1vw,58px) 36px;margin-left:236px;max-width:none;width:auto}
@@ -10,7 +10,7 @@ body>header{margin-left:236px;background:var(--nt-bg);color:var(--nt-muted);bord
 .header-note{color:var(--nt-muted);letter-spacing:1.7px;font-size:9px}body>main>footer{color:var(--nt-muted);border-color:var(--nt-line)}
 h1,h2,h3,.nt-studio h1,.nt-studio h2,.nt-studio h3,.nt-modal h2,.nt-editor h2,.nt-editor h3{color:var(--nt-ink);font-weight:500}h1{letter-spacing:-1.8px}.nt-studio h1 em{font-family:'Avenir Next',Avenir,sans-serif;font-style:normal;color:var(--area-text)}
 p,.small,.nt-muted,.nt-studio p{color:var(--nt-muted)}a,summary,.text-button{color:var(--area-text)}
-.office-rail{width:236px;padding:28px 18px 20px;background:#252724;border:0;box-shadow:none}.office-wordmark{justify-content:flex-start!important;margin:0 6px!important;gap:7px;line-height:1}.office-wordmark .nt-official-name{font-size:22px!important;letter-spacing:-1px;color:#f3efe6!important}.nt-official-rail{width:57px;height:57px;margin:0;filter:brightness(0) invert(1)}.rail-caption{color:#aeb4a6!important;font-size:8px;letter-spacing:1.2px;text-align:left;margin:12px 12px 28px}.office-rail nav{gap:3px}.office-rail nav button{min-height:41px;padding:10px 12px;font-size:12px;border-radius:4px;color:#c7cbbf;background:none;box-shadow:none}.office-rail nav button:hover{background:#353a33;color:#fff}.office-rail nav button.active{background:#43505a;color:#f3efe6;box-shadow:inset 3px 0 #b6d5f4}.office-rail nav [data-tab].active{background:#56604b;color:#f3efe6;box-shadow:inset 3px 0 #c7d3b7}.office-rail nav [data-nt-page=home].active,.office-rail nav [data-nt-page=people].active{background:#41463d;box-shadow:inset 3px 0 #f3efe6}.nt-nav-caption{color:#aeb4a6!important;font-size:8px;letter-spacing:1.8px;padding-top:23px}.rail-end{border-top:1px solid #4b5146;margin-top:24px;padding:20px 10px 0}.nt-rail-avatar span{color:#f3efe6!important}.nt-rail-avatar small{color:#bdc2b5!important}.rail-end .nt-button.text{color:#c9cfc0;font-size:10px}.office-rail .nt-save-state{color:#c7d3b7}.nt-save-state,.nt-save-state:before{color:var(--area-text)}.nt-save-state.error{color:var(--warn-ink)}
+.office-rail{width:236px;padding:28px 18px 20px;background:#252724;border:0;box-shadow:none}.office-wordmark{justify-content:flex-start!important;margin:0 6px!important;gap:7px;line-height:1}.office-wordmark .nt-official-name{font-size:22px!important;letter-spacing:-1px;color:#f3efe6!important}.nt-official-rail{width:57px;height:57px;margin:0;filter:brightness(0) invert(1)}.rail-caption{color:#aeb4a6!important;font-size:8px;letter-spacing:1.2px;text-align:left;margin:12px 12px 28px}.office-rail nav{gap:3px}.office-rail nav button{min-height:41px;padding:10px 12px;font-size:12px;border-radius:4px;color:#c7cbbf;background:none;box-shadow:none}.office-rail nav button:hover{background:#353a33;color:#fff}.office-rail nav button.active{background:#3a3f39;color:#f3efe6;box-shadow:inset 3px 0 #f3efe6}.office-rail nav [data-tab].active{background:#56604b;color:#f3efe6;box-shadow:inset 3px 0 #c7d3b7}.office-rail nav [data-nt-page=home].active,.office-rail nav [data-nt-page=people].active{background:#41463d;box-shadow:inset 3px 0 #f3efe6}.nt-nav-caption{color:#aeb4a6!important;font-size:8px;letter-spacing:1.8px;padding-top:23px}.rail-end{border-top:1px solid #4b5146;margin-top:24px;padding:20px 10px 0}.nt-rail-avatar span{color:#f3efe6!important}.nt-rail-avatar small{color:#bdc2b5!important}.rail-end .nt-button.text{color:#c9cfc0;font-size:10px}.office-rail .nt-save-state{color:#c7d3b7}.nt-save-state,.nt-save-state:before{color:var(--area-text)}.nt-save-state.error{color:var(--warn-ink)}
 .nt-theme-switch{border-radius:4px;box-shadow:none;background:var(--nt-surface);border-color:var(--nt-line);color:var(--nt-ink)}
 .nt-button,button{border-radius:4px;font-weight:500;transition:background .16s,border-color .16s,transform .16s;box-shadow:none}.nt-button{color:var(--nt-ink)}.nt-button.accent,button.primary,.primary,.patient-segment button.selected{background:var(--area-action)!important;border-color:var(--area-action)!important;color:var(--action-ink)!important}.nt-button.accent:hover,button.primary:hover{filter:brightness(1.08);transform:translateY(-1px)}.nt-button.subtle,button.quiet,.quiet{background:var(--nt-surface);color:var(--nt-ink);border:1px solid var(--nt-line)}.nt-button:hover,button.quiet:hover{background:var(--area-soft);color:var(--area-text)}.nt-button.text{color:var(--area-text)}.nt-button.selected{background:var(--area-soft);color:var(--area-text)}.nt-button.nt-danger,.danger,.nt-session-tools>.nt-danger{color:var(--nt-danger)}button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--area-text);outline-offset:4px}
 input,textarea,select{background:var(--input-bg)!important;color:var(--nt-ink)!important;border:1px solid var(--nt-line)!important;border-radius:4px;box-shadow:none;font-size:13px}input::placeholder,textarea::placeholder{color:var(--nt-muted)!important;opacity:.8}input:focus,textarea:focus,select:focus{border-color:var(--area-text)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--area-text) 15%,transparent);outline:none}input[type=checkbox],input[type=radio]{accent-color:var(--area-action)}.field,.nt-field,.survey-frequency label,.survey-text-grid label{color:var(--nt-muted)}.nt-title-input{color:var(--nt-ink)!important}
@@ -46,8 +46,8 @@ dialog.nt-modal,dialog.nt-editor,dialog:not(.nt-modal):not(.nt-editor){backgroun
 }
 /* Program uses blue surfaces. Olive remains exclusive to the nutrition area. */
 @media screen{
-body[data-brand-area=training]{--nt-surface:#f9fbfd;--nt-raised:#e5edf3;--nt-line:#cad5df;--nt-ink:#172a3d;--nt-muted:#52677c;--area-soft:#dfeaf3;--calendar-cell:#f5f8fc;--calendar-outside:#e8eef5;--calendar-today:#dae7f3;--calendar-line:#c3d1df}
-:root[data-theme=dark] body[data-brand-area=training]{--nt-bg:#101c29;--nt-surface:#172638;--nt-raised:#203247;--nt-line:#34495e;--nt-ink:#f3efe6;--nt-muted:#b2c2d1;--input-bg:#122131;--area-soft:#243e56;--area-text:#bdd7ef;--calendar-cell:#142435;--calendar-outside:#1b2c40;--calendar-today:#1d3851;--calendar-line:#344b62}
+body[data-brand-area=training]{--area-soft:#e1e7e8;--calendar-cell:var(--nt-surface);--calendar-outside:#ece8de;--calendar-today:#e1e7e8;--calendar-line:var(--nt-line)}
+:root[data-theme=dark] body[data-brand-area=training]{--area-soft:#353a34;--area-text:#e3e0d6;--calendar-cell:var(--nt-surface);--calendar-outside:#242824;--calendar-today:#353a34;--calendar-line:var(--nt-line)}
 body[data-brand-area=training] .nt-calendar-scroll,body[data-brand-area=training] .nt-calendar,body[data-brand-area=training] .nt-day{background:var(--calendar-cell);border-color:var(--calendar-line)}
 body[data-brand-area=training] .nt-weekday{background:var(--nt-raised);color:var(--area-text);border-color:var(--calendar-line)}
 body[data-brand-area=training] .nt-day.today{background:var(--calendar-today)}
@@ -124,3 +124,147 @@ a[target="_blank"]>svg.nt-icon{margin-left:4px}
 /* Pacientes: encabezado sobrio, igual al del resto de las secciones. */
 #patients .nt-page-heading{margin:8px 0 28px}
 .nt-heading+.nt-stat-strip{border-top:0}
+
+/* Semana completa a 1440 (el domingo ya no se corta). */
+@media(min-width:1200px){.nt-calendar{grid-template-columns:repeat(7,minmax(0,1fr))}.nt-calendar.month{grid-template-columns:repeat(7,minmax(0,1fr))}}
+.nt-day.today .nt-weekday,.nt-day.today small,.nt-day.today [class*=today-label]{color:var(--area-text)}
+
+/* Pulido 7–13 + auditoría Impeccable (9 dic 2026). */
+@media screen{
+/* Espacio de trabajo en oscuro: hueso sobre grafito; el celeste queda solo para Entrenamiento. */
+:root[data-theme=dark] body[data-brand-area=workspace]{--area-action:#f3efe6;--action-ink:#252724}
+
+/* Fugas del tema claro en Evaluación y plan. */
+.program-context .quiet{background:var(--nt-surface)!important;color:var(--nt-ink)!important;border:1px solid var(--nt-line)!important}
+.program-context .quiet:hover:not(:disabled){background:var(--area-soft)!important;color:var(--area-text)!important}
+.survey-badge{background:var(--area-soft);color:var(--area-text)}
+.program-context-actions #program-save-status,.program-context-actions [role=status]{color:var(--nt-muted)}
+
+/* Desactivado: legible, sin opacidad, con borde punteado. */
+button:disabled,.nt-button:disabled,button.primary:disabled,button.quiet:disabled,.program-context .quiet:disabled{opacity:1;cursor:not-allowed;background:transparent!important;color:var(--nt-muted)!important;border:1px dashed var(--nt-line)!important;transform:none;filter:none}
+
+/* Pista de exportación (pendiente 9). */
+.export-hint{font-size:11px;color:var(--nt-muted);margin-right:4px;max-width:260px;text-align:right;line-height:1.4}
+.export-hint:empty{display:none}
+
+/* Sin sombras: las capas flotantes se separan con línea y fondo atenuado. */
+dialog,dialog.nt-modal,dialog.nt-editor,#patient-editor,#program-conflict,.nt-picker,.nt-toast,#notice{box-shadow:none!important}
+dialog::backdrop{background:rgb(37 39 36 / .55)}
+.nt-picker{border:1px solid var(--nt-line)}
+
+/* Placeholders con contraste AA. */
+input::placeholder,textarea::placeholder{opacity:1}
+
+/* Piso tipográfico (pendiente 11): 10px para etiquetas en mayúscula, 11px para texto funcional. */
+.rail-caption,.nt-nav-caption,.header-note,.nt-edition span,.nt-brand-art-label,.nt-brand-art-foot,.nt-path-index,.nt-weekday,.nt-day-label>small,.nt-session-type,.month .nt-session-type,.nt-exercise-category,.nt-program-number span,.nt-table th,.eyebrow,.nt-eyebrow,.portion-kicker,.manifesto-top,.manifesto-bottom,.manifesto-bottom span{font-size:11px!important;letter-spacing:1.2px}
+.nt-edition{font-size:11px!important}
+.rail-caption{letter-spacing:.7px!important;white-space:nowrap}
+.nt-save-state,.rail-end .nt-button.text,.office-rail #claude-status,.nt-badge,.month .nt-badge,.nt-stat-strip small,.nt-stat-strip>div>span,#program-save-status,.program-context-actions #program-save-status,.survey-badge,.nt-session-tools .nt-button,.nt-agenda-date small,.nt-agenda-row small,.nt-calendar-bottom,.nt-calendar-bottom .nt-button,.nt-session-open>small,.nt-session-exercises small,.nt-person-link small,.nt-program-person small,.nt-result-row small,.nt-result-row>span:last-child,.nt-exercise-card p,.nt-exercise-card .nt-button,.due-label,.nt-note-steps span,.nt-add-day,.nt-calendar-guide{font-size:11px!important}
+
+/* Planificación: filtros (pendiente 7). */
+.nt-calendar-filters>.nt-button{min-height:43px;align-self:flex-end;flex:none}
+
+/* Ejercicios: "Retirar" atenuado y con confirmación (pendiente 12). */
+.nt-exercise-card .nt-retire{margin-left:auto;color:var(--nt-muted)}
+.nt-exercise-card .nt-retire[data-armed]{color:var(--nt-danger);border:1px solid currentColor}
+
+@media(max-width:680px){
+ /* Encabezado móvil: el botón del menú no tapa el logotipo. */
+ .nt-official-rail{width:40px;height:40px}
+ .office-wordmark .nt-official-name{font-size:20px!important}
+ .nt-menu-toggle{max-width:132px;padding:0 12px}
+ .nt-menu-toggle>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+ /* "• Guardado" en su propia fila (pendiente 13). */
+ .nt-calendar-context .nt-actions>.nt-save-state{flex-basis:100%}
+ .nt-calendar-filters>.nt-button{grid-column:1/-1;min-height:44px}
+ .export-hint{flex-basis:100%;max-width:none;text-align:left;order:-1}
+}
+}
+
+/* Pacientes: métricas con tokens y acciones del directorio que no se salen en celular (auditoría). */
+@media screen{
+.patient-stats>div,.patient-stats>div:last-child{border-color:var(--nt-line)}
+.patient-stats span{color:var(--nt-muted);font-size:11px}
+.directory-tools{flex-wrap:wrap}
+.directory-tools button{font-size:11px}
+@media(max-width:680px){.directory-tools{flex-shrink:1;min-width:0;width:100%}}
+}
+
+/* Ronda 2 hacia 20/20 (9 dic 2026): piso de 11px, contraste AA y restos de la paleta azul. */
+@media screen{
+.office-rail nav .tab{color:#c7cbbf}
+.office-rail nav .tab:hover{background:#353a33;color:#fff}
+.office-rail nav [data-tab].active{color:#f3efe6}
+.patient-stats span{color:var(--nt-muted)!important}
+.card-heading .step{color:var(--nt-muted)}
+.card-heading .eyebrow,.consultation-intro .eyebrow{color:var(--area-text)}
+.nt-day-label .nt-button,.nt-day-label .nt-button.icon{color:var(--area-text)}
+.nt-calendar-guide,.nt-calendar-guide>span:last-child{color:var(--nt-muted)}
+.office-rail .desktop-bar .nt-data-panel button.primary{background:none!important;border:0!important;color:#e8e6df!important}
+.office-rail .desktop-bar .nt-data-panel button.primary:hover{background:#41463d!important;color:#fff!important}
+.rail-caption{letter-spacing:.4px!important}
+.nt-edition{font-size:12px!important}
+.nt-rail-avatar small,#patients-count,.database-caption span,body>main>footer span,.profile-overview>div>span,table th,.nt-table th,.consultation-steps button span{font-size:11px!important}
+.field{font-size:12px!important}
+.nt-field,.macro-fields .field,.anthro-inputs .field small{font-size:11px!important}
+.consultation-steps button{font-size:12px!important}
+}
+
+/* Ronda 2: celular con áreas táctiles de 44px reales y texto de botones de 12px. */
+@media screen and (max-width:680px){
+ main button:not(td button),main select,main .nt-button,main a.nt-button,main input:not([type=checkbox]):not([type=radio]):not(td input){min-height:44px!important}
+ main .nt-button.icon{min-width:44px!important}
+ main .nt-button,.program-context-actions button,.directory-tools button,.patient-toolbar button,main .patient-segment button{font-size:12px!important}
+ body>header .actions button{min-height:44px!important;font-size:12px!important}
+}
+
+/* Ronda 2: barra de porciones con los colores de la marca. */
+@media screen{
+.portion-meter{background:var(--nt-line)}
+.portion-meter i{background:var(--area-text)}
+.portion-group.complete .portion-meter i{background:var(--area)}
+:root[data-theme=dark] .portion-group.complete .portion-meter i{background:var(--area-action)}
+.portion-group.excess .portion-meter i{background:var(--brand-terracotta)}
+}
+
+/* Ronda 2: restos de la paleta azul en tablas, estados vacíos y avisos. */
+@media screen{
+.nt-table td{background:var(--nt-surface);color:var(--nt-ink)}
+.nt-empty>span{background:var(--area-soft);color:var(--area-text)}
+.table-status:empty{display:none!important}
+}
+
+/* Ronda 3: métricas de Inicio a 12px, sin palabras sueltas y textos ocultos al cargar con piso de 11px. */
+@media screen{
+.nt-stat-strip>div>span,.nt-stat-strip small{font-size:12px!important}
+main p,.nt-attention-row p{text-wrap:pretty}
+#plan-history-count,.anthro-inputs small,.anthro-tracking small,.rail-private{font-size:11px!important}
+}
+
+/* Análisis 9 dic 2026: selector rápido con radios de marca (4px), no píldoras. */
+@media screen{
+.nt-quickpick button.nt-pick,.nt-quickpick .nt-quickpick-search{border-radius:4px}
+}
+/* "Guardado" solo aparece después de un guardado real. */
+.nt-save-state:empty,button.nt-theme:has(>.nt-save-state:empty){display:none!important}
+.nt-toast .nt-toast-deshacer{margin-left:10px;min-height:32px;padding:4px 12px;border:1px solid currentColor;border-radius:4px;background:none;color:inherit;font:inherit;font-weight:600;cursor:pointer}
+.nt-toast{border-radius:4px;box-shadow:none;background:var(--nt-ink);color:var(--nt-surface);border-color:var(--nt-ink)}
+.nt-toast.visible{pointer-events:auto}
+/* Semana: un solo "Añadir sesión" por día (el "+" queda para la vista de mes). */
+.nt-calendar:not(.month) .nt-day-label .nt-button.icon[data-nt=new-session]{display:none}
+.nt-guia-tactil{display:none}
+@media(hover:none),(max-width:680px){.nt-guia-escritorio{display:none}.nt-guia-tactil{display:inline}}
+/* Repartidor de porciones: sin azul marino heredado ni cursiva serif; números legibles en ambos modos. */
+.portion-balance{border-radius:4px}
+.portion-group-tabs{background:var(--nt-raised);border-bottom:1px solid var(--nt-line)}
+.portion-group{border-radius:4px}
+.portion-stepper{background:var(--nt-surface);border-color:var(--nt-line);border-radius:4px}
+.portion-stepper button,.portion-target-stepper button{border-radius:4px}
+.portion-completion>div{background:var(--nt-surface)}
+.portion-head h2 em{font-family:inherit;font-style:normal;font-weight:500;color:var(--area-text)}
+.portion-free{background:var(--nt-raised);color:var(--nt-muted);border-color:var(--nt-line)}
+.portion-selected.complete h3,.portion-group.complete .portion-status{color:var(--area-text)}
+.portion-completion.done{background:var(--area)}
+.portion-group.selected{box-shadow:inset 0 -2px var(--area-text);border-color:var(--area-text)}
+:root:not([data-theme=dark]) #notice:not(:empty){background:var(--nt-ink);color:var(--nt-surface);border-radius:4px}
+.nt-day.today .nt-day-label>span{background:var(--nt-ink);color:var(--nt-surface)}
