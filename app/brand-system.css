@@ -268,3 +268,9 @@ main p,.nt-attention-row p{text-wrap:pretty}
 .portion-group.selected{box-shadow:inset 0 -2px var(--area-text);border-color:var(--area-text)}
 :root:not([data-theme=dark]) #notice:not(:empty){background:var(--nt-ink);color:var(--nt-surface);border-radius:4px}
 .nt-day.today .nt-day-label>span{background:var(--nt-ink);color:var(--nt-surface)}
+/* Composición corporal: barra y etiquetas con la marca (la barra trae colores en línea desde anthro-ui.js). */
+.composition-bar{background:rgba(243,239,230,.25)!important;border-radius:4px!important}
+.composition-bar>span:first-child,.composition-legend span:first-child i{background:#252724!important}
+.composition-bar>span:nth-child(2),.composition-legend span:last-child i{background:#e0e6d5!important}
+.result-state.state-estimated{background:var(--area-soft);border-color:var(--nt-line);color:var(--area-text)}
+.result-state.state-preliminary,.result-state.state-review{background:var(--warn-soft);border-color:var(--nt-line);color:var(--warn-ink)}
