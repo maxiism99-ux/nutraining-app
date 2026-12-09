@@ -92,8 +92,10 @@ function pintar(){
  <aside class="nt-hub-lado">${formulario()}</aside></div>`;
  if(guardado){for(const [id,v] of Object.entries(guardado)){const i=raiz.querySelector('#'+CSS.escape(id));if(!i)continue;if(i.type==='checkbox')i.checked=v;else i.value=v;}raiz.querySelector('.nt-pago-medio').hidden=!raiz.querySelector('#nt-pago-ya').checked;}
  if(foco)raiz.querySelector('#'+CSS.escape(foco))?.focus();
+ const av=raiz.querySelector('.nt-pago-aviso');if(av){av.textContent=ultimoAviso[0];av.classList.toggle('es-error',ultimoAviso[1]);}
 }
-const aviso=(t,error=false)=>{const p=raiz.querySelector('.nt-pago-aviso');if(p){p.textContent=t;p.classList.toggle('es-error',error);}};
+let ultimoAviso=['',false];
+const aviso=(t,error=false)=>{ultimoAviso=[t,error];const p=raiz.querySelector('.nt-pago-aviso');if(p){p.textContent=t;p.classList.toggle('es-error',error);}};
 
 export async function cargarPagos(){try{pagos=(await pedir('/api/pagos')).pagos;}catch{pagos=[];}return pagos;}
 export async function pintarPagos(contenedor,lasFichas,cambio){
