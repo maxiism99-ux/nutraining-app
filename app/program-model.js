@@ -9,7 +9,7 @@ export const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'
 export function youtube(value){try{const u=new URL(value);if(u.protocol!=='https:')return '';let id='';if(['youtu.be','www.youtu.be'].includes(u.hostname))id=u.pathname.split('/')[1];else if(['youtube.com','www.youtube.com','m.youtube.com','www.youtube-nocookie.com'].includes(u.hostname))id=u.pathname==='/watch'?u.searchParams.get('v'):['shorts','embed','live'].includes(u.pathname.split('/')[1])?u.pathname.split('/')[2]:'';return /^[a-zA-Z0-9_-]{11}$/.test(id||'')?'https://www.youtube.com/watch?v='+id:'';}catch{return '';}}
 export const kinds=['profiles','programs','sessions','exercises','requirements','logs','templates','deliveries'];
 export const emptyData=()=>Object.fromEntries(kinds.map(k=>[k,[]]));
-export const stateNames={draft:'Guardada',approved:'Aprobada',published:'Publicada',completed:'Completada',cancelled:'Cancelada'};
+export const stateNames={draft:'Borrador',approved:'Aprobada',published:'Publicada',completed:'Completada',cancelled:'Cancelada'};
 export const phases=['Calentamiento general','Calentamiento específico','Aproximación','Trabajo principal','Acondicionamiento','Vuelta a la calma'];
 export function exerciseLibrary(base,overrides){const m=new Map(base.map(e=>[e.id,e]));overrides.forEach(e=>m.set(e.id,e));return [...m.values()];}
 const translations=[[/sentadillas?/g,'squat'],[/peso muerto/g,'deadlift'],[/remo/g,'row'],[/dominadas?/g,'pull up'],[/flexiones?/g,'push up'],[/mancuernas?/g,'dumbbell'],[/barra/g,'barbell'],[/estocadas?|zancadas?/g,'lunge'],[/planchas?/g,'plank'],[/cadera/g,'hip'],[/hombros?/g,'shoulder'],[/movilidad/g,'mobility'],[/\b(con|de|del|la|el)\b/g,' ']];
