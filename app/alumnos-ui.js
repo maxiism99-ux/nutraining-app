@@ -18,7 +18,13 @@ const mensajeClave=(nombre,email,clave)=>`Hola ${nombreCorto(nombre)}. Ya tienes
 const hub=document.createElement('section');hub.id='nt-alumnos';hub.className='nt-alumnos nt-hub';hub.hidden=true;hub.setAttribute('aria-labelledby','nt-alumnos-titulo');
 hub.innerHTML=`<div class="nt-hub-cab"><div><span class="nt-alumnos-ceja">Espacio de trabajo</span><h1 id="nt-alumnos-titulo">Alumnos</h1>
  <p class="nt-alumnos-sub">Accesos, correos y lo que cada alumno ve hoy en su celular. Solo ven lo <b>publicado</b> y su pauta <b>vigente</b>.</p></div>
- <button type="button" class="primary nt-hub-nuevo" data-nuevo>${icon('plus',{size:16})}Nuevo acceso</button></div>
+ <button type="button" class="primary nt-hub-nuevo" data-nuevo>${icon('plus',{size:16})}<span>Nuevo acceso</span></button></div>
+<div class="nt-hub-pestanas" role="tablist" aria-label="Apartados de alumnos">
+ <button type="button" role="tab" id="nt-tab-accesos" aria-controls="nt-vista-accesos" aria-selected="true" data-vista="accesos">${icon('users',{size:16})}Accesos</button>
+ <button type="button" role="tab" id="nt-tab-pagos" aria-controls="nt-vista-pagos" aria-selected="false" tabindex="-1" data-vista="pagos">${icon('wallet',{size:16})}Pagos y cobros</button>
+</div>
+<div id="nt-vista-pagos" class="nt-hub-vista" role="tabpanel" aria-labelledby="nt-tab-pagos" hidden></div>
+<div id="nt-vista-accesos" class="nt-hub-vista" role="tabpanel" aria-labelledby="nt-tab-accesos">
 <div class="nt-hub-resumen" aria-live="polite"></div>
 <div class="nt-hub-cuerpo">
  <div class="nt-hub-principal">
@@ -40,9 +46,10 @@ hub.innerHTML=`<div class="nt-hub-cab"><div><span class="nt-alumnos-ceja">Espaci
    </form></section>
   <section class="nt-hub-panel nt-hub-sin" aria-labelledby="nt-hub-sin-titulo"><h2 id="nt-hub-sin-titulo">Fichas sin acceso</h2><div class="nt-hub-sin-lista"></div></section>
  </aside>
-</div>`;
+</div></div>`;
 const $=s=>hub.querySelector(s);
 const aviso=(t,error=false)=>{const p=$('.nt-alumnos-aviso');p.textContent=t;p.classList.toggle('es-error',error);};
+let pagosMod=null,cobros=new Map(),vista='accesos';
 let alumnos=[],fichas=[],correos=new Map(),porAlumno=new Map(),filtro='todos',busqueda='',editando=null;
 const botonCrear=()=>{$('.nt-alumnos-form button[type=submit] span').textContent=$('#nt-alumno-crear').checked?'Crear cuenta y acceso':'Dar acceso';};
 const avisarCambio=()=>document.dispatchEvent(new CustomEvent('nt-alumnos-cambio'));
@@ -89,6 +96,7 @@ function tarjeta(a){
    ${m?.total?`<button type="button" class="nt-hub-msj${m.noLeidos?' es-nuevo':''}" data-mensajes aria-label="Mensajes de ${esc(a.nombre)}: ${m.noLeidos} sin leer">${icon('message-circle',{size:16})}${m.noLeidos?m.noLeidos+' nuevo'+(m.noLeidos===1?'':'s'):m.total}</button>`:''}
   </div>
   ${estadoAreas(a)}
+  ${(()=>{const c=cobros.get(a.patientId);return c?`<button type="button" class="nt-hub-cobro es-${c.estado}" data-ver-pagos="${esc(a.patientId)}">${icon(c.estado==='vencido'?'clock':'calendar-days',{size:14})}${c.estado==='vencido'?'Pago vencido':'Próximo pago'}: ${esc(new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0}).format(c.monto))} · ${esc(fecha(c.vence))}</button>`:'';})()}
   <div class="nt-alumnos-acciones">${a.activo?'':`<button type="button" class="quiet" data-copiar="${esc(a.id)}">${icon('copy',{size:16})}Copiar invitación</button>`}<button type="button" class="quiet" data-clave="${esc(a.id)}">${icon('key-round',{size:16})}<span>${a.activo?'Nueva contraseña temporal':'Crearle la cuenta'}</span></button><button type="button" class="nt-alumnos-quitar" data-quitar="${esc(a.id)}">Quitar acceso</button></div></li>`;
 }
 
@@ -116,9 +124,12 @@ async function cargar(){
   alumnos=a.alumnos;fichas=patients||[];
   // Correo guardado en su perfil de entrenamiento: se completa solo al elegir la ficha.
   correos=new Map((entreno?.data?.profiles||[]).filter(p=>p.email).map(p=>[p.id,p.email]));
+  pagosMod??=await import('./pagos-ui.js');const pg=await pagosMod.cargarPagos();
+  cobros=new Map();for(const x of pg){if(x.pagado)continue;const e=pagosMod.estadoDe(x),c=cobros.get(x.patientId);if(!c||(e==='vencido'&&c.estado!=='vencido')||(e===c.estado&&x.vence<c.vence))cobros.set(x.patientId,{estado:e,vence:x.vence,monto:x.monto});}
   porAlumno=new Map();for(const m of msj.mensajes||[]){const x=porAlumno.get(m.patientId)||{total:0,noLeidos:0};x.total++;if(!m.leido)x.noLeidos++;porAlumno.set(m.patientId,x);}
  }catch(e){aviso(e.message,true);}
  pintarLista();pintarSinAcceso();
+ if(vista==='pagos'&&pagosMod)await pagosMod.pintarPagos($('#nt-vista-pagos'),fichas);
 }
 
 // La sección vive dentro de <main>: al abrirla se ocultan las demás vistas; al tocar otra sección se cierra.
@@ -131,6 +142,8 @@ function montar(){
  if(personas)personas.after(boton);else nav?.prepend(boton);
  boton.addEventListener('click',()=>abrirAlumnos());
  nav?.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b!==boton)cerrar();},true);
+ // Si otra sección se vuelve a pintar mientras Alumnos está abierta, solo Alumnos queda marcada.
+ if(nav)new MutationObserver(()=>{if(hub.hidden)return;nav.querySelectorAll('button.active').forEach(b=>{if(b!==boton){b.classList.remove('active');b.dataset.ntAntes='1';}});}).observe(nav,{subtree:true,attributes:true,attributeFilter:['class']});
 }
 function cerrar(){if(hub.hidden)return;hub.hidden=true;delete document.documentElement.dataset.ntHub;boton?.classList.remove('active');boton?.removeAttribute('aria-current');document.querySelectorAll('.office-rail nav button[data-nt-antes]').forEach(b=>{b.classList.add('active');delete b.dataset.ntAntes;});}
 export async function abrirAlumnos(){
@@ -182,10 +195,21 @@ async function ir(area,patientId){
  for(let i=0;i<30;i++){const p=document.querySelector(selector);if(p){if(p.getAttribute('aria-pressed')!=='true')p.click();return;}await new Promise(r=>setTimeout(r,100));}
 }
 
+async function mostrarVista(v){
+ vista=v;for(const b of hub.querySelectorAll('[data-vista]')){const si=b.dataset.vista===v;b.setAttribute('aria-selected',String(si));b.tabIndex=si?0:-1;}
+ const cambiar=()=>{$('#nt-vista-accesos').hidden=v!=='accesos';$('#nt-vista-pagos').hidden=v!=='pagos';
+  $('.nt-hub-nuevo span').textContent=v==='pagos'?'Nuevo cobro':'Nuevo acceso';};
+ if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.startViewTransition(cambiar);else cambiar();
+ if(v==='pagos'){pagosMod??=await import('./pagos-ui.js');await pagosMod.pintarPagos($('#nt-vista-pagos'),fichas,()=>cargar());}
+}
+hub.querySelector('.nt-hub-pestanas').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const t=[...hub.querySelectorAll('[data-vista]')],i=t.indexOf(document.activeElement);if(i<0)return;const n=t[(i+(e.key==='ArrowRight'?1:t.length-1))%t.length];n.focus();n.click();});
 hub.addEventListener('click',async e=>{
  const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.vista){await mostrarVista(t.dataset.vista);return;}
+ if(t.dataset.verPagos){await mostrarVista('pagos');const s=hub.querySelector('[data-alumno-pago]');if(s){s.value=t.dataset.verPagos;s.dispatchEvent(new Event('change',{bubbles:true}));}return;}
  if(t.dataset.filtro){filtro=t.dataset.filtro;pintarLista();return;}
- if(t.matches('[data-nuevo]')){$('.nt-hub-lado').scrollIntoView({behavior:'smooth',block:'start'});$('#nt-alumno-ficha').focus();return;}
+ if(t.matches('[data-nuevo]')&&vista==='pagos'){const f=hub.querySelector('#nt-pago-ficha');f?.closest('section')?.scrollIntoView({behavior:'smooth',block:'start'});f?.focus();return;}
+ if(t.matches('[data-nuevo]')){$('#nt-vista-accesos .nt-hub-lado').scrollIntoView({behavior:'smooth',block:'start'});$('#nt-alumno-ficha').focus();return;}
  if(t.matches('[data-dar]')){const sel=$('#nt-alumno-ficha');sel.value=t.dataset.dar;sel.dispatchEvent(new Event('change'));$('#nt-alumno-correo').focus();return;}
  if(t.matches('[data-mensajes]')){document.getElementById('nt-mensajes-abrir')?.click();return;}
  if(t.matches('[data-editar]')){editando=t.dataset.editar;pintarLista();const i=hub.querySelector(`#nt-correo-${CSS.escape(editando)}`);i?.focus();i?.select();return;}
