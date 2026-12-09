@@ -63,3 +63,18 @@ archivo.addEventListener('change',async()=>{const f=archivo.files[0];if(!f)retur
 document.querySelector('#nt-salir').addEventListener('click',async()=>{try{await flush();}catch{}await window.ntSupabase.auth.signOut();});
 async function abrirDialogo(){const {abrirAlumnos}=await import('./alumnos-ui.js');await abrirAlumnos();const d=document.getElementById('nt-alumnos');if(d&&!d.dataset.escucha){d.dataset.escucha='1';d.addEventListener('close',()=>{document.querySelector('.nt-alumnos-inicio')?.remove();cargarAlumnos();});}}
 document.querySelector('#nt-alumnos-abrir').addEventListener('click',abrirDialogo);
+// Celular: la sección abierta queda siempre a la vista en la franja de secciones.
+const franja=document.querySelector('.office-rail nav');
+if(franja){const centrar=()=>{if(innerWidth>760)return;const a=franja.querySelector('button.active,button[aria-current]');if(a)franja.scrollTo({left:a.offsetLeft-franja.clientWidth/2+a.offsetWidth/2,behavior:'smooth'});};
+ new MutationObserver(centrar).observe(franja,{subtree:true,attributes:true,attributeFilter:['class','aria-current']});setTimeout(centrar,300);}
+// Pauta de alimentación: un botón claro para que el alumno la vea (la deja Vigente y la guarda).
+const estadoPauta=document.querySelector('#plan-status');
+if(estadoPauta){
+ const caja=document.createElement('div');caja.className='nt-pauta-publicar';estadoPauta.closest('.plan-metadata')?.append(caja);
+ let visto='';
+ const pintar=()=>{const v=estadoPauta.value;if(v===visto)return;visto=v;
+  caja.innerHTML=v==='active'?`<span class="nt-pauta-vigente">${icon('circle-check',{size:16})}Vigente: tu alumno la ve</span>`
+   :`<button type="button" class="primary" data-publicar-pauta>${icon('send',{size:16})}Publicar para el alumno</button><small>${v==='archived'?'Está archivada: el alumno no la ve.':'Está en borrador: el alumno aún no la ve.'}</small>`;};
+ estadoPauta.addEventListener('change',pintar);setInterval(pintar,700);pintar();
+ caja.addEventListener('click',e=>{if(!e.target.closest('[data-publicar-pauta]'))return;estadoPauta.value='active';estadoPauta.dispatchEvent(new Event('change',{bubbles:true}));pintar();document.querySelector('#program-save')?.click();});
+}

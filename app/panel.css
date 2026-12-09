@@ -74,3 +74,32 @@ main:has(.nt-quickpick) label:has(>select[data-nt-filter="client"]){display:none
 .rail-end{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
 .rail-end .nt-rail-avatar{flex-basis:100%}
 .rail-end [data-nt="download-draft"]{min-height:0;padding:0;border:0;background:none!important;color:#aeb4a6!important;font-size:12px;text-decoration:underline;text-underline-offset:3px;box-shadow:none}
+
+/* Celular: la barra lateral pasa a ser una franja compacta arriba (logo, cuenta y secciones en una fila
+   deslizable). Antes ocupaba más de la mitad de la pantalla y las secciones quedaban cortadas. */
+@media(max-width:760px){
+ .office-rail{position:sticky!important;top:0;z-index:40;display:block!important;width:auto!important;height:auto!important;min-height:0!important;padding:8px 12px 4px!important;overflow:visible!important}
+ .office-rail .office-wordmark{display:flex!important;align-items:center;gap:8px;height:44px;margin:0!important;padding:0!important}
+ .office-rail .office-wordmark img{width:34px!important;height:34px!important}
+ .office-rail .nt-official-name{font-size:18px!important}
+ .office-rail nav{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:4px!important;margin:6px -12px 0!important;padding:0 12px 6px!important;overflow-x:auto!important;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+ .office-rail nav::-webkit-scrollbar{display:none}
+ .office-rail nav button{flex:0 0 auto!important;display:inline-flex!important;flex-direction:row!important;align-items:center;gap:6px!important;width:auto!important;min-width:0!important;min-height:44px!important;height:auto!important;margin:0!important;padding:0 12px!important;font-size:13.5px!important;white-space:nowrap;scroll-snap-align:start}
+ .office-rail nav button svg{width:18px!important;height:18px!important;margin:0!important}
+ .office-rail .rail-end,.office-rail .rail-caption{display:none!important}
+ .nt-barra-cuenta{position:fixed;top:10px;right:12px;z-index:45;gap:6px;padding:0;border:0}
+ .nt-alumnos-boton{padding:0 12px}
+ .nt-cuenta-menu>summary{padding:0 4px}
+ .nt-cuenta-menu>summary>svg{display:none}
+ .nt-barra-cuenta .nt-theme-switch{width:44px;min-width:44px;padding:0;justify-content:center}
+ .nt-cuenta-lista{position:fixed;left:12px;right:12px;top:64px;min-width:0}
+}
+@media(max-width:400px){.office-rail .nt-official-name{display:none!important}}
+
+/* Pauta: publicar para el alumno junto al estado del plan */
+.nt-pauta-publicar{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.nt-pauta-publicar button{display:inline-flex;align-items:center;gap:8px;min-height:44px;white-space:nowrap}
+.nt-pauta-publicar small{font-size:12.5px;color:var(--nt-muted)}
+.nt-pauta-vigente{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:13.5px;font-weight:600;color:var(--nt-ink)}
+.nt-pauta-vigente svg{color:var(--brand-olive,#56634a)}
+:root[data-theme=dark] .nt-pauta-vigente svg{color:#b9c9a4}
