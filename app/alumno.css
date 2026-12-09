@@ -247,3 +247,10 @@ html.nt-alumno body{margin:0;background:var(--al-fondo,#f3efe6)}
 /* Avance de la semana */
 .al-progreso{height:6px;margin:-4px 0 18px;border-radius:999px;background:var(--al-elev);overflow:hidden}
 .al-progreso span{display:block;height:100%;border-radius:inherit;background:var(--al-acento);transition:width .4s ease}
+/* Porciones del día: cada grupo lleva a sus alimentos */
+.al-porciones li:has(.al-porcion-ir){padding:0}
+.al-porcion-ir{display:grid;gap:2px;width:100%;min-height:44px;padding:12px;border:0;border-radius:12px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.al-porcion-ir small{margin-top:4px;font-size:12.5px;font-weight:600;color:var(--al-acento);text-decoration:underline;text-underline-offset:3px}
+.al-porcion-ir:hover{background:color-mix(in srgb,var(--al-acento) 8%,transparent)}
+.al-porcion-ir:focus-visible{outline:2px solid var(--al-acento);outline-offset:2px}
+.al-grupo{scroll-margin-top:84px}

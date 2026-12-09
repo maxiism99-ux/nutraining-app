@@ -128,8 +128,8 @@ function nutricion(){
    p.macros.length?h('ul',{class:'al-macros'},p.macros.map(m=>h('li',{},h('span',{},m.nombre),h('strong',{},m.gramos+' g'),m.porcentaje!=null?h('small',{},num(m.porcentaje,0)+' %'):null))):null,
    h('p',{class:'al-nut-fecha'},[p.titulo,p.fecha?'desde el '+fechaLarga(p.fecha):''].filter(Boolean).join(' · '))));
   partes.push(h('section',{class:'al-nut-bloque al-entra',...paso()},h('h2',{},'Porciones del día'),
-   h('ul',{class:'al-porciones'},p.grupos.map(g=>h('li',{class:g.libre?'es-libre':''},h('strong',{},g.libre?'A gusto':num(g.porciones,2)+' P'),h('span',{},g.nombre)))),
-   h('p',{class:'al-nota'},'P = porción de intercambio. Puedes cambiar un alimento por otro del mismo grupo; mira las equivalencias más abajo.')));
+   h('ul',{class:'al-porciones'},p.grupos.map(g=>h('li',{class:g.libre?'es-libre':''},g.alimentos.length?h('button',{type:'button',class:'al-porcion-ir','aria-label':'Ver alimentos de '+g.nombre,onclick:()=>{const d=document.getElementById('al-grupo-'+g.id);if(!d)return;d.open=true;d.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});}},h('strong',{},g.libre?'A gusto':num(g.porciones,2)+' P'),h('span',{},g.nombre),h('small',{},'Ver alimentos')):[h('strong',{},g.libre?'A gusto':num(g.porciones,2)+' P'),h('span',{},g.nombre)]))),
+   h('p',{class:'al-nota'},'P = porción de intercambio. Toca un grupo para ver qué alimentos puedes elegir y en qué cantidad.')));
   partes.push(h('section',{class:'al-nut-bloque al-entra',...paso()},h('h2',{},'Tus comidas'),
    h('ol',{class:'al-comidas'},p.comidas.map(m=>h('li',{class:'al-comida'},
     h('div',{class:'al-comida-cab'},h('h3',{},m.nombre),m.horario.trim()?h('span',{class:'al-fecha'},m.horario):null),
@@ -137,7 +137,7 @@ function nutricion(){
     m.ejemplo?h('p',{class:'al-texto'},m.ejemplo):null)))));
   if(p.indicaciones)partes.push(h('section',{class:'al-nut-bloque al-entra',...paso()},h('h2',{},'Indicaciones de tu profesional'),h('p',{class:'al-texto al-indicaciones'},p.indicaciones)));
   partes.push(h('section',{class:'al-nut-bloque al-entra',...paso()},h('h2',{},'Equivalencias'),h('p',{class:'al-nota'},'Cada alimento equivale a 1 P de su grupo. Son alternativas para elegir, no para comer todas juntas.'),
-   h('div',{class:'al-equivalencias'},p.grupos.filter(g=>g.alimentos.length).map(g=>h('details',{class:'al-grupo'},
+   h('div',{class:'al-equivalencias'},p.grupos.filter(g=>g.alimentos.length).map(g=>h('details',{class:'al-grupo',id:'al-grupo-'+g.id},
     h('summary',{},h('span',{},g.nombre),h('small',{},g.libre?'Libre consumo':num(g.porciones,2)+' P al día'),h('span',{class:'al-flecha'},ico('chevron-down'))),
     h('ul',{class:'al-alimentos'},g.alimentos.map(a=>h('li',{},h('span',{},a.nombre),h('small',{},g.libre?'A gusto':[a.medida,a.gramos?num(a.gramos,0)+' g':''].filter(Boolean).join(' · '))))))))));
  }
