@@ -32,20 +32,25 @@ const SELLO='<svg viewBox="0 0 1000 1000" aria-hidden="true" focusable="false"><
 const caja=document.getElementById('nt-acceso');
 // nutraining.cl/app/#crear abre directo el formulario de cuenta nueva (lo usa la página de inicio).
 // nutraining.cl/app/?alumno (o #alumno) abre el acceso de alumnos (lo usa la invitación del entrenador).
-let modo=location.hash==='#crear'?'crear':'entrar';
-let publico=/(^|[?&])alumno(=|&|$)/.test(location.search.slice(1))||location.hash==='#alumno'?'alumno':'profesional';
+// Sin indicación (y sin un acceso recordado en este equipo) se muestra primero «¿Cómo quieres entrar?».
+const pideAlumno=/(^|[?&])alumno(=|&|$)/.test(location.search.slice(1))||location.hash==='#alumno';
+let recordado='';try{recordado=localStorage.getItem('nt-acceso-perfil')||'';}catch{}
+let modo=location.hash==='#crear'?'crear':pideAlumno||recordado?'entrar':'elegir';
+let publico=pideAlumno||(location.hash!=='#crear'&&recordado==='alumno')?'alumno':'profesional';
 if(modo==='crear'||location.hash==='#alumno')history.replaceState(null,'',location.pathname+location.search);
 // reenviar: correo al que se puede volver a mandar la confirmación (después de registrarse o si falta confirmar).
 function pintarAcceso(aviso='',error=false,reenviar=''){
  const alumno=publico==='alumno';
  // [texto del botón, título, bajada]
  const titulos={entrar:['Entrar',alumno?'Entrar a mi entrenamiento':'Entrar a tu consulta',alumno?'Usa el correo que le diste a tu entrenador.':'Usa el correo y la contraseña de tu cuenta.'],crear:['Crear cuenta',alumno?'Crear mi cuenta':'Crear cuenta',alumno?'Usa el mismo correo que le diste a tu entrenador: así tu plan aparece solo.':'Tu consulta y los datos de tus pacientes quedan solo para ti.'],olvido:['Enviar enlace','Recuperar contraseña',alumno?'Te enviamos un enlace a tu correo. Si no te llega, pídele a tu entrenador una contraseña temporal: la cambias al entrar.':'Te enviamos un enlace a tu correo para crear una nueva.'],nueva:['Guardar contraseña','Nueva contraseña','Escribe tu nueva contraseña, de al menos 8 caracteres.'],temporal:['Guardar y entrar','Crea tu contraseña','Entraste con una contraseña temporal. Elige una propia que recuerdes, de al menos 8 caracteres.']};
- const [boton,titulo,sub]=titulos[modo];
- const lema=alumno?['Tu entrenamiento de cada semana, siempre al día.',[['calendar-days','Tus sesiones de la semana, día por día'],['play','El video de cada ejercicio'],['refresh-cw','Se actualiza sola cuando tu entrenador cambia algo']]]
+ const elegir=modo==='elegir';
+ const [boton,titulo,sub]=titulos[modo]||[];
+ caja.dataset.publico=elegir?'':publico;caja.dataset.modo=modo;
+ const lema=elegir?['Nutrición y entrenamiento, en un solo lugar.',[['users','Para alumnos y para profesionales'],['smartphone','Funciona en el celular y en el computador'],['lock','Cada persona ve solo lo suyo']]]:alumno?['Tu entrenamiento de cada semana, siempre al día.',[['calendar-days','Tus sesiones de la semana, día por día'],['play','El video de cada ejercicio'],['refresh-cw','Se actualiza sola cuando tu entrenador cambia algo']]]
   :['La consulta completa de cada paciente, en un solo lugar.',[['clipboard-list','Evaluación antropométrica y pauta de alimentación'],['dumbbell','Programas de entrenamiento y seguimiento'],['lock','Datos privados de cada profesional']]];
  caja.innerHTML=`<div class="nt-acceso-marco">
   <aside class="nt-acceso-panel">
-   <div class="nt-acceso-logo"><span class="nt-acceso-sello">${SELLO}</span><span class="nt-acceso-nombre">NuTraining</span></div>
+   <button type="button" class="nt-acceso-logo" data-elegir aria-label="NuTraining: elegir cómo entrar (alumno o profesional)"><span class="nt-acceso-sello">${SELLO}</span><span class="nt-acceso-nombre">NuTraining</span></button>
    <p class="nt-acceso-caption">NUTRICIÓN + ENTRENAMIENTO</p>
    <div class="nt-acceso-lema">
     <h2>${lema[0]}</h2>
@@ -55,8 +60,17 @@ function pintarAcceso(aviso='',error=false,reenviar=''){
   </aside>
   <div class="nt-acceso-principal" role="main">
    <span class="nt-acceso-fondo" aria-hidden="true">${SELLO}</span>
-   <form class="nt-acceso-caja" novalidate>
-    <span class="nt-acceso-eyebrow">${alumno?'ACCESO ALUMNOS':'ACCESO PROFESIONAL'}</span>
+   ${elegir?`<section class="nt-acceso-elegir" aria-labelledby="nt-elegir-titulo">
+    <span class="nt-acceso-eyebrow">BIENVENIDO A NUTRAINING</span>
+    <h1 id="nt-elegir-titulo">¿Cómo quieres entrar?</h1>
+    <p class="nt-acceso-sub">${aviso||'Elige tu acceso. Para cambiarlo después, toca el logo.'}</p>
+    <div class="nt-elegir-opciones">
+     <button type="button" class="nt-elegir es-alumno" data-publico="alumno"><span class="nt-elegir-icono">${icon('dumbbell',{size:26})}</span><span class="nt-elegir-texto"><b>Soy alumno</b><small>Veo mi entrenamiento y mi alimentación, y le escribo a mi entrenador.</small></span><span class="nt-elegir-flecha">${icon('arrow-right',{size:20})}</span></button>
+     <button type="button" class="nt-elegir es-pro" data-publico="profesional"><span class="nt-elegir-icono">${icon('clipboard-list',{size:26})}</span><span class="nt-elegir-texto"><b>Soy profesional</b><small>Entro a mi consulta: pacientes, pautas y programas.</small></span><span class="nt-elegir-flecha">${icon('arrow-right',{size:20})}</span></button>
+    </div>
+   </section>`:`<form class="nt-acceso-caja" novalidate>
+    ${modo==='entrar'||modo==='crear'||modo==='olvido'?`<button type="button" class="nt-acceso-cambiar" data-elegir>${icon('chevron-left',{size:16})}${alumno?'Acceso alumnos':'Acceso profesional'} · cambiar</button>`:''}
+    <span class="nt-acceso-eyebrow">${alumno?'TU PLAN · ALUMNOS':'ACCESO PROFESIONAL'}</span>
     <h1>${titulo}</h1><p class="nt-acceso-sub">${sub}</p>
     ${modo!=='nueva'&&modo!=='temporal'?'<label for="nt-correo">Correo</label><input id="nt-correo" type="email" autocomplete="email" placeholder="nombre@correo.cl" required>':''}
     ${modo!=='olvido'?`<label for="nt-clave">Contraseña</label><input id="nt-clave" type="password" minlength="8" autocomplete="${modo==='entrar'?'current-password':'new-password'}" required>`:''}
@@ -66,22 +80,26 @@ function pintarAcceso(aviso='',error=false,reenviar=''){
     ${reenviar?`<p class="nt-acceso-reenviar">¿No te llegó? Revisa spam o <button type="button" data-reenviar="${reenviar.replace(/[&<>"']/g,'')}">reenvía el correo</button>.</p>`:''}
     <div class="nt-acceso-links">${modo==='entrar'?'<button type="button" data-modo="crear">Crear cuenta</button><button type="button" data-modo="olvido">Olvidé mi contraseña</button>':modo==='nueva'?'':modo==='temporal'?'<button type="button" data-salir>Salir</button>':'<button type="button" data-modo="entrar">Ya tengo cuenta</button>'}</div>
     ${modo==='crear'?(alumno?'<p class="nt-acceso-legal">Tu entrenador verá que activaste tu cuenta. Tú ves solo tu propio plan.</p>':'<p class="nt-acceso-legal">Al crear tu cuenta aceptas que NuTraining guarde los datos de tus pacientes para prestarte el servicio. Tú eres responsable de contar con su consentimiento.</p>'):''}
-    ${modo==='entrar'||modo==='crear'?`<p class="nt-acceso-publico">${alumno?'¿Eres profesional?':'¿Eres alumno?'} <button type="button" data-publico="${alumno?'profesional':'alumno'}">${alumno?'Entra a tu consulta':'Entra a tu entrenamiento'}</button></p>`:''}
-   </form>
+   </form>`}
   </div>
  </div>`;
  // Correo que el alumno escribió en la página de inicio (se pasa por sessionStorage, nunca en la dirección).
  let previo=reenviar;if(!previo)try{previo=sessionStorage.getItem('nt-correo-alumno')||'';sessionStorage.removeItem('nt-correo-alumno');}catch{}
  const campo=caja.querySelector('#nt-correo');
- if(previo&&campo&&!campo.value){campo.value=previo;caja.querySelector('#nt-clave')?.focus();}else caja.querySelector('input')?.focus();
+ if(previo&&campo&&!campo.value){campo.value=previo;caja.querySelector('#nt-clave')?.focus();}else (caja.querySelector('input')||caja.querySelector('.nt-elegir'))?.focus({preventScroll:true});
 }
+// Cambio de pantalla con transición suave (si el navegador la tiene y la persona no pidió menos movimiento).
+const quieta=matchMedia('(prefers-reduced-motion: reduce)');
+function transicion(fn){if(document.startViewTransition&&!quieta.matches)document.startViewTransition(fn);else fn();}
 const volverA=()=>location.origin+location.pathname+(publico==='alumno'?'?alumno':'');
 caja.addEventListener('click',async e=>{
  const r=e.target.closest('[data-reenviar]');
  if(r){r.disabled=true;const {error}=await sb.auth.resend({type:'signup',email:r.dataset.reenviar,options:{emailRedirectTo:volverA()}});
   const p=caja.querySelector('.nt-acceso-aviso');p.textContent=error?traducir(error):'Listo: te reenviamos el correo a '+r.dataset.reenviar+'.';p.classList.toggle('error',!!error);r.disabled=false;return;}
  if(e.target.closest('[data-salir]')){await sb.auth.signOut();return;}
- const p=e.target.closest('[data-publico]');if(p){publico=p.dataset.publico;modo='entrar';pintarAcceso();return;}const b=e.target.closest('[data-modo]');if(!b)return;modo=b.dataset.modo;pintarAcceso();});
+ if(e.target.closest('[data-elegir]')){if(modo==='nueva'||modo==='temporal')return;modo='elegir';transicion(()=>pintarAcceso());return;}
+ const p=e.target.closest('[data-publico]');if(p){publico=p.dataset.publico;modo='entrar';try{localStorage.setItem('nt-acceso-perfil',publico);}catch{}transicion(()=>pintarAcceso());return;}
+ const b=e.target.closest('[data-modo]');if(!b)return;modo=b.dataset.modo;transicion(()=>pintarAcceso());});
 caja.addEventListener('submit',async e=>{
  e.preventDefault();
  const correo=caja.querySelector('#nt-correo')?.value.trim(),clave=caja.querySelector('#nt-clave')?.value||'',boton=caja.querySelector('button.primary');
@@ -134,6 +152,7 @@ async function abrirApp(session){
  try{const r=await fetch('/api/cuenta');if(r.ok){const c=await r.json();rol=c.rol||'profesional';
   // Cuenta creada por su entrenador con contraseña temporal: primero elige una propia.
   if(c.claveTemporal){abierta=false;modo='temporal';if(rol==='alumno')publico='alumno';mostrarAcceso();pintarAcceso();return;}}}catch(e){console.warn('Cuenta:',e);}
+ try{localStorage.setItem('nt-acceso-perfil',rol==='alumno'?'alumno':'profesional');}catch{}
  if(rol==='alumno'){
   root.classList.add('nt-alumno');
   try{const {iniciarAlumno}=await import('./alumno.js');await iniciarAlumno(session);}

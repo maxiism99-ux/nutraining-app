@@ -5,11 +5,13 @@ import {icon} from './icons.js';
 async function flush(){if(window.nuTrainingProgramFlush)await window.nuTrainingProgramFlush();if(programPatient()||document.querySelector('[data-key="name"]')?.value.trim())await saveProgram({quiet:true});}
 window.nuTrainingFlush=flush;
 const notice=t=>{const n=document.querySelector('#notice');if(n)n.textContent=t;};
-// Barra de cuenta compacta: «Alumnos» a la vista y lo demás (respaldo, importar, salir) en el menú de la cuenta.
+// Barra de cuenta: cuatro botones del mismo alto, en este orden: Mensajes, Alumnos, cuenta y tema.
+// Lo que no se usa siempre (respaldo, importar, nombre de la consulta, salir) queda dentro del menú de la cuenta.
 const correo=window.ntCuenta?.email||'',esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const bar=document.createElement('div');bar.className='desktop-bar nt-barra-cuenta';
-bar.innerHTML=`<button id="nt-alumnos-abrir" class="nt-alumnos-boton" type="button">${icon('users',{size:16})}Alumnos<span class="nt-alumnos-pendientes" hidden></span></button>
-<details class="nt-cuenta-menu"><summary aria-label="Tu cuenta: ${esc(correo)}"><span class="nt-cuenta-inicial" aria-hidden="true">${esc((correo[0]||'N').toUpperCase())}</span><span class="nt-cuenta-correo">${esc(correo)}</span>${icon('chevron-down',{size:16})}</summary>
+bar.innerHTML=`<button id="nt-mensajes-abrir" class="nt-alumnos-boton" type="button">${icon('message-circle',{size:16})}<span class="nt-barra-texto">Mensajes</span><span class="nt-alumnos-pendientes" hidden></span></button>
+<button id="nt-alumnos-abrir" class="nt-alumnos-boton" type="button">${icon('users',{size:16})}<span class="nt-barra-texto">Alumnos</span><span class="nt-alumnos-pendientes" hidden></span></button>
+<details class="nt-cuenta-menu"><summary aria-label="Tu cuenta: ${esc(correo)}" title="${esc(correo)}"><span class="nt-cuenta-inicial" aria-hidden="true">${esc((correo[0]||'N').toUpperCase())}</span></summary>
 <div class="nt-cuenta-lista"><p>Sesión iniciada como<b>${esc(correo)}</b></p>
 <form class="nt-consulta-nombre" novalidate><label for="nt-consulta-nombre">Nombre de tu consulta <small>(lo ven tus alumnos)</small></label><div><input id="nt-consulta-nombre" maxlength="80" autocomplete="organization" placeholder="Ej.: Nutrición y Movimiento"><button type="submit">Guardar</button></div><span class="nt-consulta-aviso" role="status"></span></form>
 <button id="desktop-backup" type="button">${icon('download',{size:16})}Crear respaldo</button>
@@ -22,21 +24,54 @@ const menu=bar.querySelector('.nt-cuenta-menu');
 document.addEventListener('click',e=>{if(menu.open&&!menu.contains(e.target))menu.open=false;});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;menu.querySelector('summary').focus();}});
 menu.addEventListener('click',e=>{if(e.target.closest('.nt-cuenta-lista button'))menu.open=false;});
+const insignia=(sel,n,texto)=>{const c=bar.querySelector(sel+' .nt-alumnos-pendientes');c.hidden=!n;c.textContent=n>99?'99+':n;const b=bar.querySelector(sel);b.title=n?texto:'';};
 
-// Resumen de alumnos: en el botón (invitaciones pendientes) y en el Inicio.
-let resumen=null;
-async function cargarAlumnos(){try{const r=await fetch('/api/alumnos');if(!r.ok)return;const {alumnos}=await r.json();
- resumen={total:alumnos.length,activos:alumnos.filter(a=>a.activo).length,sinNada:alumnos.filter(a=>a.ve&&!a.ve.sesiones&&!a.ve.pauta).length};
- const n=resumen.total-resumen.activos,c=bar.querySelector('.nt-alumnos-pendientes');c.hidden=!n;c.textContent=n;c.title=n?n+(n===1?' invitación pendiente':' invitaciones pendientes'):'';
- pintarInicio();}catch{}}
-function pintarInicio(){
- const panel=document.querySelector('.nt-home-grid');if(!panel||!resumen||panel.parentElement.querySelector('.nt-alumnos-inicio'))return;
- const {total,activos,sinNada}=resumen,pend=total-activos;
- const texto=!total?'Aún no das acceso a ningún alumno. Dales acceso para que vean su plan en el celular.'
-  :`${activos} con cuenta activa${pend?` · ${pend} ${pend===1?'invitación pendiente':'invitaciones pendientes'}`:''}${sinNada?` · ${sinNada} sin nada publicado`:''}`;
- panel.insertAdjacentHTML('beforebegin',`<section class="nt-alumnos-inicio"><span class="nt-alumnos-inicio-icono" aria-hidden="true">${icon('users',{size:20})}</span><div><h2>Acceso de alumnos</h2><p>${texto}</p></div><button type="button" class="nt-button subtle" data-abrir-alumnos>${total?'Gestionar':'Dar acceso'}</button></section>`);
+// Inicio: tres tarjetas iguales (Alumnos, Mensajes y Por publicar), cada una con su acción principal.
+let resumen=null,alumnosDatos=[];
+async function cargarAlumnos(){try{const r=await fetch('/api/alumnos');if(!r.ok)return;const {alumnos}=await r.json();alumnosDatos=alumnos;
+ resumen={total:alumnos.length,activos:alumnos.filter(a=>a.activo).length};
+ const n=resumen.total-resumen.activos;insignia('#nt-alumnos-abrir',n,n+(n===1?' alumno sin activar su cuenta':' alumnos sin activar su cuenta'));
+ pintarInicio(true);}catch{}}
+let mensajesMod=null;
+async function cargarMensajesMod(){mensajesMod=await import('./mensajes-ui.js');mensajesMod.alCambiarMensajes(()=>{const {noLeidos}=mensajesMod.resumenMensajes();insignia('#nt-mensajes-abrir',noLeidos,noLeidos+(noLeidos===1?' mensaje sin leer':' mensajes sin leer'));pintarInicio(true);});await mensajesMod.cargarMensajes();}
+function pendientes(){return alumnosDatos.flatMap(a=>[a.falta?.borradores?{a,tipo:'entreno',n:a.falta.borradores}:null,a.falta?.pautaBorrador?{a,tipo:'pauta'}:null]).filter(Boolean);}
+function pintarInicio(forzar=false){
+ const panel=document.querySelector('.nt-home-grid');if(!panel||!resumen)return;
+ let fila=panel.parentElement.querySelector('.nt-inicio-tarjetas');if(fila&&!forzar)return;
+ const {total,activos}=resumen,pend=total-activos,msj=mensajesMod?.resumenMensajes()||{noLeidos:0,total:0},porPublicar=pendientes();
+ const html=`<section class="nt-inicio-tarjeta"><div class="nt-inicio-tarjeta-cab"><span class="nt-inicio-icono" aria-hidden="true">${icon('users',{size:20})}</span><h2>Alumnos</h2></div>
+  <p>${!total?'Dales acceso para que vean su plan en el celular.':`${activos} con cuenta activa${pend?` · ${pend} por activar`:''}`}</p>
+  <button type="button" class="nt-button subtle" data-abrir-alumnos>${total?'Gestionar':'Dar acceso'}</button></section>
+ <section class="nt-inicio-tarjeta${msj.noLeidos?' es-alerta':''}"><div class="nt-inicio-tarjeta-cab"><span class="nt-inicio-icono" aria-hidden="true">${icon('message-circle',{size:20})}</span><h2>Mensajes</h2>${msj.noLeidos?`<span class="nt-inicio-numero">${msj.noLeidos}</span>`:''}</div>
+  <p>${msj.noLeidos?`${msj.noLeidos===1?'Un mensaje nuevo':msj.noLeidos+' mensajes nuevos'} de tus alumnos.`:msj.total?'Estás al día con tus alumnos.':'Tus alumnos te escriben desde cada sesión.'}</p>
+  <button type="button" class="nt-button subtle" data-abrir-mensajes>${msj.noLeidos?'Leer':'Ver mensajes'}</button></section>
+ <section class="nt-inicio-tarjeta${porPublicar.length?' es-alerta':''}"><div class="nt-inicio-tarjeta-cab"><span class="nt-inicio-icono" aria-hidden="true">${icon('send',{size:20})}</span><h2>Por publicar</h2>${porPublicar.length?`<span class="nt-inicio-numero">${porPublicar.length}</span>`:''}</div>
+  ${porPublicar.length?`<ul class="nt-por-publicar">${porPublicar.slice(0,4).map(x=>`<li><span><b>${esc(x.a.nombre)}</b> ${x.tipo==='entreno'?`${x.n} ${x.n===1?'sesión':'sesiones'} en borrador`:'pauta en borrador'}</span><button type="button" class="nt-button text" data-publicar-${x.tipo==='entreno'?'entreno':'pauta-inicio'}="${esc(x.a.patientId)}">Publicar</button></li>`).join('')}</ul>`:`<p>${total?'Todo lo de tus alumnos está publicado.':'Aquí verás lo que tus alumnos aún no ven.'}</p>`}</section>`;
+ if(!fila){fila=document.createElement('div');fila.className='nt-inicio-tarjetas';panel.before(fila);}
+ fila.innerHTML=html;
 }
-document.addEventListener('click',async e=>{if(e.target.closest('[data-abrir-alumnos]'))await abrirDialogo();});
+async function publicarEntreno(boton){
+ boton.disabled=true;const id=boton.dataset.publicarEntreno;
+ try{if(!window.ntPublicarBorradores)throw new Error('Abre Planificación para publicar.');const r=await window.ntPublicarBorradores(id);
+  notice(r.publicadas?`Publicaste ${r.publicadas} ${r.publicadas===1?'sesión':'sesiones'}.${r.faltan?` ${r.faltan} ${r.faltan===1?'quedó':'quedaron'} en borrador porque les faltan datos.`:''}`:`Ninguna estaba lista: ${r.faltan} ${r.faltan===1?'sesión tiene':'sesiones tienen'} datos pendientes.`);
+  await cargarAlumnos();}catch(e){notice(e.message);boton.disabled=false;}
+}
+// La pauta se publica desde su propio editor (así nunca choca con cambios sin guardar): se abre y se publica.
+async function publicarPauta(boton){
+ const id=boton.dataset.publicarPautaInicio;boton.disabled=true;
+ [...document.querySelectorAll('.office-rail nav button')].find(b=>b.textContent.trim()==='Evaluación y plan')?.click();
+ const esperar=async(fn,ms=6000)=>{for(let t=0;t<ms;t+=120){const v=fn();if(v)return v;await new Promise(r=>setTimeout(r,120));}return null;};
+ const chip=await esperar(()=>document.querySelector(`[data-pick-patient="${CSS.escape(id)}"]`));
+ if(chip&&chip.getAttribute('aria-pressed')!=='true')chip.click();
+ const listo=await esperar(()=>programPatient()?.id===id&&document.querySelector('#plan-status')?.value==='draft'&&document.querySelector('[data-publicar-pauta]'));
+ if(listo)listo.click();else notice('Abre su pauta y toca «Publicar para el alumno».');
+}
+document.addEventListener('click',async e=>{
+ if(e.target.closest('[data-abrir-alumnos]'))await abrirDialogo();
+ if(e.target.closest('[data-abrir-mensajes]'))await abrirMensajesDialogo();
+ const pe=e.target.closest('[data-publicar-entreno]');if(pe)await publicarEntreno(pe);
+ const pp=e.target.closest('[data-publicar-pauta-inicio]');if(pp)await publicarPauta(pp);
+});
 new MutationObserver(()=>pintarInicio()).observe(document.querySelector('main'),{childList:true,subtree:true});
 cargarAlumnos();
 // Nombre de la consulta: se muestra a los alumnos («Plan de …»).
@@ -63,6 +98,9 @@ archivo.addEventListener('change',async()=>{const f=archivo.files[0];if(!f)retur
 document.querySelector('#nt-salir').addEventListener('click',async()=>{try{await flush();}catch{}await window.ntSupabase.auth.signOut();});
 async function abrirDialogo(){const {abrirAlumnos}=await import('./alumnos-ui.js');await abrirAlumnos();const d=document.getElementById('nt-alumnos');if(d&&!d.dataset.escucha){d.dataset.escucha='1';d.addEventListener('close',()=>{document.querySelector('.nt-alumnos-inicio')?.remove();cargarAlumnos();});}}
 document.querySelector('#nt-alumnos-abrir').addEventListener('click',abrirDialogo);
+async function abrirMensajesDialogo(){if(!mensajesMod)await cargarMensajesMod();await mensajesMod.abrirMensajes();}
+document.querySelector('#nt-mensajes-abrir').addEventListener('click',abrirMensajesDialogo);
+cargarMensajesMod().catch(()=>{});
 // Celular: la sección abierta queda siempre a la vista en la franja de secciones.
 const franja=document.querySelector('.office-rail nav');
 if(franja){const centrar=()=>{if(innerWidth>760)return;const a=franja.querySelector('button.active,button[aria-current]');if(a)franja.scrollTo({left:a.offsetLeft-franja.clientWidth/2+a.offsetWidth/2,behavior:'smooth'});};
@@ -78,3 +116,27 @@ if(estadoPauta){
  estadoPauta.addEventListener('change',pintar);setInterval(pintar,700);pintar();
  caja.addEventListener('click',e=>{if(!e.target.closest('[data-publicar-pauta]'))return;estadoPauta.value='active';estadoPauta.dispatchEvent(new Event('change',{bubbles:true}));pintar();document.querySelector('#program-save')?.click();});
 }
+// Nutrición: Imprimir, PDF cliente y Excel se juntan en un solo botón «Exportar» (no se usan siempre).
+const accionesNut=document.querySelector('body>header .actions');
+if(accionesNut&&!accionesNut.querySelector('.nt-exportar')){
+ const botones=[...accionesNut.querySelectorAll('button')];
+ const menuExp=document.createElement('details');menuExp.className='nt-exportar';
+ menuExp.innerHTML=`<summary class="nt-alumnos-boton">${icon('download',{size:16})}<span>Exportar</span>${icon('chevron-down',{size:16})}</summary><div class="nt-exportar-lista"></div>`;
+ const lista=menuExp.querySelector('.nt-exportar-lista');
+ for(const b of botones){b.classList.remove('primary','quiet');lista.append(b);}
+ accionesNut.append(menuExp);
+ lista.addEventListener('click',e=>{if(e.target.closest('button'))menuExp.open=false;});
+ document.addEventListener('click',e=>{if(menuExp.open&&!menuExp.contains(e.target))menuExp.open=false;});
+}
+// Planificación: los filtros (programa, estado, tipo) quedan detrás de un botón; la persona sigue a la vista.
+let filtrosAbiertos=false;
+function botonFiltros(){
+ const caja=document.querySelector('.nt-calendar-filters'),fila=document.querySelector('.nt-calendar-context ~ .nt-quickpick, main .view.active .nt-quickpick[aria-label="Elegir persona"]')||caja;if(!caja||fila.querySelector('.nt-filtros-boton'))return;
+ const activos=[...caja.querySelectorAll('select[data-nt-filter]:not([data-nt-filter="client"])')].filter(s=>s.value).length;
+ const b=document.createElement('button');b.type='button';b.className='nt-alumnos-boton nt-filtros-boton';b.setAttribute('aria-expanded',String(filtrosAbiertos));
+ b.innerHTML=`${icon('sliders-horizontal',{size:16})}<span>Filtros${activos?` · ${activos}`:''}</span>`;
+ b.addEventListener('click',()=>{filtrosAbiertos=!filtrosAbiertos;caja.classList.toggle('filtros-abiertos',filtrosAbiertos);b.setAttribute('aria-expanded',String(filtrosAbiertos));});
+ caja.classList.toggle('filtros-abiertos',filtrosAbiertos);
+ fila.append(b);
+}
+new MutationObserver(botonFiltros).observe(document.querySelector('main'),{childList:true,subtree:true});

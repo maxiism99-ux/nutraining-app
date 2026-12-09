@@ -103,3 +103,123 @@ main:has(.nt-quickpick) label:has(>select[data-nt-filter="client"]){display:none
 .nt-pauta-vigente{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:13.5px;font-weight:600;color:var(--nt-ink)}
 .nt-pauta-vigente svg{color:var(--brand-olive,#56634a)}
 :root[data-theme=dark] .nt-pauta-vigente svg{color:#b9c9a4}
+
+/* ── Orden visual (escritorio) ─────────────────────────────────────────────────────────────── */
+@media(min-width:761px){
+ /* Barra lateral: todas las filas del mismo alto, íconos en la misma columna, sin desbordar abajo */
+ .office-rail{display:flex!important;flex-direction:column;overflow:hidden}
+ .office-rail nav{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin}
+ .office-rail nav>button,.office-rail nav>button.tab{display:flex!important;align-items:center;gap:12px!important;min-height:40px;height:40px;padding:0 12px!important;margin:0 0 3px!important;font-size:13px!important;line-height:1.2}
+ .office-rail nav>button svg{flex:none;width:18px!important;height:18px!important}
+ .office-rail .nt-nav-caption{padding:18px 13px 8px!important}
+ .office-rail .nt-nav-caption:first-child{padding-top:8px!important}
+ .rail-end .nt-rail-avatar{display:none!important}
+ .rail-end{flex:none;padding-top:12px!important;padding-bottom:4px!important}
+}
+/* Barra superior: botones del mismo alto (40 px), solo ícono para la cuenta y el tema */
+.nt-barra-cuenta{gap:8px}
+.nt-barra-cuenta>*{flex:none}
+.nt-alumnos-boton,.nt-cuenta-menu>summary,.nt-barra-cuenta .nt-theme-switch{height:40px;min-height:40px;box-sizing:border-box}
+.nt-cuenta-menu>summary{width:40px;padding:0!important;justify-content:center}
+.nt-cuenta-menu>summary>svg{display:none}
+.nt-barra-cuenta .nt-theme-switch{width:40px;min-width:40px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--nt-line)!important;background:var(--nt-surface)!important;color:var(--nt-ink)!important}
+.nt-barra-cuenta .nt-theme-switch span{display:none}
+.nt-barra-cuenta .nt-theme-switch:hover{background:var(--nt-raised)!important}
+.nt-alumnos-boton{transition:background-color .15s,transform .15s}
+.nt-alumnos-boton:active{transform:scale(.97)}
+.nt-alumnos-boton .nt-alumnos-pendientes{margin-left:2px}
+#nt-mensajes-abrir .nt-alumnos-pendientes{background:#994733;color:#fff}
+:root[data-theme=dark] #nt-mensajes-abrir .nt-alumnos-pendientes{background:#e8a48f;color:#202321}
+@media(max-width:760px){.nt-barra-texto{display:none}.nt-alumnos-boton{width:40px;padding:0!important;justify-content:center;position:relative}.nt-alumnos-boton .nt-alumnos-pendientes{position:absolute;top:-5px;right:-5px;margin:0}}
+@media(min-width:1100px){ .nt-barra-cuenta{top:13px} }
+
+/* Inicio: tres tarjetas iguales */
+.nt-alumnos-inicio{display:none}
+.nt-inicio-tarjetas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0 0 24px}
+.nt-inicio-tarjeta{display:flex;flex-direction:column;gap:10px;min-height:150px;padding:18px 20px;border:1px solid var(--nt-line);border-radius:6px;background:var(--nt-surface)}
+.nt-inicio-tarjeta.es-alerta{border-color:var(--brand-olive,#56634a)}
+.nt-inicio-tarjeta-cab{display:flex;align-items:center;gap:12px}
+.nt-inicio-tarjeta h2{margin:0;font-size:16px;font-weight:600;color:var(--nt-ink)}
+.nt-inicio-tarjeta p{margin:0;flex:1;font-size:13.5px;line-height:1.45;color:var(--nt-muted)}
+.nt-inicio-tarjeta>.nt-button{align-self:flex-start}
+.nt-inicio-icono{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;background:var(--area-soft,#e5e8dd);color:var(--area-text,#48533d)}
+.nt-inicio-numero{margin-left:auto;min-width:26px;height:26px;padding:0 8px;border-radius:999px;display:inline-grid;place-items:center;background:var(--brand-navy,#172a3d);color:#f3efe6;font-size:13px;font-weight:700}
+:root[data-theme=dark] .nt-inicio-numero{background:#f3efe6;color:#202321}
+.nt-por-publicar{display:grid;gap:2px;margin:0;padding:0;list-style:none}
+.nt-por-publicar li{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13.5px;color:var(--nt-muted)}
+.nt-por-publicar b{color:var(--nt-ink);font-weight:600}
+.nt-por-publicar .nt-button{min-height:36px;padding:0 6px;font-weight:600}
+@media(max-width:1000px){.nt-inicio-tarjetas{grid-template-columns:1fr}.nt-inicio-tarjeta{min-height:0}}
+
+/* Exportar (nutrición) */
+.nt-exportar{position:relative}
+.nt-exportar>summary{list-style:none;cursor:pointer}
+.nt-exportar>summary::-webkit-details-marker{display:none}
+.nt-exportar[open]>summary svg:last-child{transform:rotate(180deg)}
+.nt-exportar-lista{position:absolute;right:0;top:calc(100% + 6px);z-index:60;display:grid;min-width:190px;padding:6px;border:1px solid var(--nt-line);border-radius:12px;background:var(--nt-surface);box-shadow:0 18px 40px rgba(20,22,20,.16)}
+.nt-exportar-lista button{display:flex!important;align-items:center;gap:10px;width:100%;min-height:40px;padding:0 10px!important;border:0!important;border-radius:8px!important;background:none!important;color:var(--nt-ink)!important;font:inherit;font-size:13.5px!important;text-align:left;box-shadow:none!important;opacity:1!important}
+.nt-exportar-lista button:hover,.nt-exportar-lista button:focus-visible{background:var(--nt-raised)!important}
+.nt-exportar-lista button:disabled{color:var(--nt-muted)!important;cursor:not-allowed}
+
+/* Planificación: filtros plegados y sin textos de ayuda permanentes */
+.nt-filtros-boton{align-self:center}
+.nt-calendar-filters:not(.filtros-abiertos)>label:has(>select[data-nt-filter]),.nt-calendar-filters:not(.filtros-abiertos)>[data-nt="new-program"]{display:none!important}
+.nt-calendar-filters{align-items:center!important}
+.nt-calendar-guide{display:none!important}
+.nt-publicar-rango .nt-contador{background:rgba(255,255,255,.22)!important;color:inherit!important}
+
+/* Mensajes del profesional */
+.nt-mensajes-barra{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.nt-mensajes-barra .nt-alumnos-sub{margin:12px 0}
+.nt-mensajes-barra button{display:inline-flex;align-items:center;gap:6px;min-height:40px}
+.nt-mensajes-items{display:grid;gap:10px;margin:0 0 18px;padding:0;list-style:none}
+.nt-mensaje{display:flex;gap:14px;padding:14px 16px;border:1px solid var(--nt-line);border-radius:12px;background:var(--nt-surface)}
+.nt-mensaje.es-nuevo{border-color:var(--brand-olive,#56634a);background:var(--nt-raised)}
+.nt-mensaje-avatar{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;background:var(--area-soft,#e5e8dd);color:var(--area-text,#48533d);font-size:13px;font-weight:700}
+.nt-mensaje-cuerpo{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.nt-mensaje-cab{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.nt-mensaje-cab strong{font-size:15px;color:var(--nt-ink)}
+.nt-mensaje-cab time{font-size:12.5px;color:var(--nt-muted)}
+.nt-mensaje-punto{margin-left:auto;padding:1px 8px;border-radius:999px;background:var(--brand-navy,#172a3d);color:#f3efe6;font-size:11.5px;font-weight:700}
+:root[data-theme=dark] .nt-mensaje-punto{background:#f3efe6;color:#202321}
+.nt-mensaje-sesion{display:flex;align-items:center;gap:6px;margin:0;font-size:13px;color:var(--nt-muted)}
+.nt-mensaje-sensacion{align-self:flex-start;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--nt-bg);color:var(--nt-ink);border:1px solid var(--nt-line)}
+.nt-mensaje-sensacion.es-molestia{background:#f6e1da;color:#7a3524;border-color:#e6c2b6}
+:root[data-theme=dark] .nt-mensaje-sensacion.es-molestia{background:#4a2c24;color:#f3cfc3;border-color:#6b3d31}
+.nt-mensaje-texto{margin:0;font-size:14.5px;line-height:1.5;color:var(--nt-ink);white-space:pre-wrap;overflow-wrap:anywhere}
+.nt-mensaje-acciones{display:flex;flex-wrap:wrap;gap:8px}
+.nt-mensaje-acciones button{display:inline-flex;align-items:center;gap:6px;min-height:40px}
+.nt-mensajes-vacio{display:flex;align-items:center;gap:14px;padding:22px;border:1px dashed var(--nt-line);border-radius:12px;color:var(--nt-muted)}
+.nt-mensajes-vacio p{margin:0;font-size:14px}
+.nt-mensajes-vacio b{color:var(--nt-ink)}
+
+/* Movimiento: diálogos y tarjetas aparecen suavemente */
+@media(prefers-reduced-motion:no-preference){
+ dialog.nt-alumnos[open]{animation:nt-dialogo .28s cubic-bezier(.2,.7,.2,1)}
+ dialog.nt-alumnos[open]::backdrop{animation:nt-velo .28s ease}
+ .nt-inicio-tarjeta,.nt-mensaje,.nt-alumnos-tarjeta{animation:nt-sube .4s cubic-bezier(.2,.7,.2,1) both}
+ .nt-inicio-tarjeta:nth-child(2){animation-delay:.06s}.nt-inicio-tarjeta:nth-child(3){animation-delay:.12s}
+ .nt-exportar-lista,.nt-cuenta-lista{animation:nt-sube .18s ease-out}
+ .nt-inicio-tarjeta{transition:border-color .2s,box-shadow .2s}
+ .nt-inicio-tarjeta:hover{box-shadow:0 10px 28px rgba(20,22,20,.07)}
+}
+@keyframes nt-dialogo{from{opacity:0;transform:translateY(14px) scale(.98)}}
+@keyframes nt-velo{from{opacity:0}}
+@keyframes nt-sube{from{opacity:0;transform:translateY(8px)}}
+@media(min-width:1100px){
+ body>header{padding-right:330px!important}
+ body>header .actions{margin-left:auto}
+}
+.nt-exportar>summary{height:40px}
+.nt-calendar-filters{flex-wrap:wrap}
+.nt-calendar-filters>.nt-quickpick{flex:1 1 auto;min-width:0}
+.nt-calendar-filters>.nt-filtros-boton{margin-left:auto}
+.nt-calendar-filters.filtros-abiertos>.nt-filtros-boton{background:var(--nt-raised)}
+.nt-calendar-filters:not(.filtros-abiertos){display:flex!important;gap:12px}
+.nt-calendar-filters>.nt-quickpick{width:auto!important;flex:1 1 0!important;margin:0!important}
+.nt-calendar-filters:not(.filtros-abiertos){display:none!important}
+.nt-quickpick>.nt-filtros-boton{margin-left:auto}
+.nt-cuenta-menu>summary{border:0!important;background:none!important}
+.nt-cuenta-menu>summary .nt-cuenta-inicial{width:40px;height:40px;font-size:14px;transition:transform .15s}
+.nt-cuenta-menu>summary:hover .nt-cuenta-inicial{transform:scale(1.05)}
+.nt-cuenta-menu>summary:focus-visible{outline:2px solid var(--area-action,#172a3d);outline-offset:2px;border-radius:50%}

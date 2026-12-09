@@ -296,3 +296,22 @@ html.nt-alumno body{margin:0;background:var(--al-fondo,#f3efe6)}
  .nt-alumnos .nt-alumnos-ir{min-height:44px}
  .nt-alumnos-clave-acciones{width:100%}.nt-alumnos-clave-acciones button{flex:1;justify-content:center}
 }
+
+/* Vista del alumno: mensaje a su entrenador sobre la sesión */
+.al-feedback{margin-top:18px;padding:16px;border:1px solid var(--al-linea);border-radius:14px;background:var(--al-sup)}
+.al-feedback h4{display:flex;align-items:center;gap:8px;margin-bottom:12px!important;font-size:15px;font-weight:600}
+.al-feedback h4 svg{color:var(--al-acento)}
+.al-mensajes{display:grid;gap:8px;margin:0 0 14px;padding:0;list-style:none}
+.al-mensaje{padding:10px 12px;border-radius:12px 12px 12px 4px;background:var(--al-elev)}
+.al-mensaje p{font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.al-mensaje small{display:flex;align-items:center;gap:4px;margin-top:4px;font-size:12.5px;color:var(--al-suave)}
+.al-visto{display:inline-flex;align-items:center;gap:3px;font-weight:600;color:var(--al-acento)}
+.al-sensacion{display:inline-block;margin-bottom:4px;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;background:var(--al-sup)}
+.al-sensaciones{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+#nt-alumno .al-chip-sens{min-height:40px;padding:0 14px;border:1px solid var(--al-linea);border-radius:999px;background:transparent;font-size:14px;font-weight:600;transition:background-color .15s,border-color .15s,transform .15s}
+#nt-alumno .al-chip-sens:active{transform:scale(.96)}
+#nt-alumno .al-chip-sens[aria-pressed=true]{background:var(--al-boton);border-color:var(--al-boton);color:var(--al-boton-tinta)}
+.al-msj{display:block;width:100%;min-height:84px;padding:12px 14px;border:1px solid var(--al-linea);border-radius:12px;background:var(--al-fondo);color:var(--al-tinta);font:inherit;font-size:16px;line-height:1.45;resize:vertical}
+.al-msj::placeholder{color:var(--al-suave)}
+.al-feedback-pie{display:flex;justify-content:flex-end;margin-top:10px}
+@media(max-width:520px){.al-feedback-pie .al-boton{width:100%}}

@@ -73,3 +73,74 @@ body.nt-sin-sesion{margin:0}
 /* Reenviar el correo de confirmación */
 .nt-acceso-reenviar{margin:10px 0 0;font-size:13.5px;line-height:1.5;color:var(--nt-muted,#63685f)}
 .nt-acceso-reenviar button{padding:0;border:0;background:none;color:var(--nt-ink,#252724);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:0}
+
+/* ── Elegir acceso y dos interfaces: profesional (grafito y azul marino) y alumno (oliva, más cálida) ── */
+.nt-acceso-logo{display:flex;align-items:center;gap:10px;margin:-6px;padding:6px;border:0;border-radius:14px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;transition:background-color .2s,transform .2s}
+.nt-acceso-logo:hover{background:rgba(243,239,230,.08)}
+.nt-acceso-logo:focus-visible{outline:2px solid #c7d3b7;outline-offset:2px}
+.nt-acceso-logo:active{transform:scale(.98)}
+.nt-acceso-panel{transition:background-color .5s ease}
+.nt-acceso-cambiar{display:inline-flex;align-items:center;gap:4px;min-height:44px;margin:-12px 0 6px -6px;padding:0 8px;border:0;border-radius:8px;background:none;color:var(--nt-muted,#63685f);font:inherit;font-size:13px;cursor:pointer}
+.nt-acceso-cambiar:hover{background:var(--nt-raised,#ece7dc);color:var(--nt-ink,#252724)}
+.nt-acceso-cambiar:focus-visible{outline:2px solid var(--area-action,#172a3d);outline-offset:2px}
+
+/* Alumno */
+#nt-acceso[data-publico=alumno]{--area-action:#4d5a40;--acceso-fondo:#56634a;--acceso-fondo-opacidad:.17}
+:root[data-theme=dark] #nt-acceso[data-publico=alumno]{--area-action:#c9d6b6;--action-ink:#1f241b;--acceso-fondo:#c9d6b6;--acceso-fondo-opacidad:.10}
+#nt-acceso[data-publico=alumno] .nt-acceso-panel{background:#2e3828}
+#nt-acceso[data-publico=alumno] .nt-acceso-lema li svg{color:#d6e3c2}
+#nt-acceso[data-publico=alumno] .nt-acceso-caja{border-radius:24px;box-shadow:0 28px 70px rgba(63,74,53,.16)}
+#nt-acceso[data-publico=alumno] .nt-acceso-eyebrow{color:#4d5a40}
+:root[data-theme=dark] #nt-acceso[data-publico=alumno] .nt-acceso-eyebrow{color:#c9d6b6}
+#nt-acceso[data-publico=alumno] .nt-acceso-caja button.primary{border-radius:999px}
+:root[data-theme=dark] #nt-acceso[data-publico=alumno] .nt-acceso-caja button.primary{color:#1f241b}
+/* Profesional */
+#nt-acceso[data-publico=profesional] .nt-acceso-caja{border-radius:14px}
+
+/* Pantalla «¿Cómo quieres entrar?» */
+.nt-acceso-elegir{width:min(640px,100%)}
+.nt-acceso-elegir h1{margin:10px 0 8px;font-size:38px;line-height:1.08;font-weight:500;letter-spacing:-1.3px;color:var(--nt-ink,#252724)}
+.nt-elegir-opciones{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:6px}
+.nt-elegir{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:18px;min-height:220px;padding:24px;border:1px solid var(--nt-line,#d6d4c9);border-radius:20px;background:var(--acceso-caja);color:var(--nt-ink,#252724);font:inherit;text-align:left;cursor:pointer;box-shadow:0 14px 40px rgba(23,42,61,.07);transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s,border-color .25s}
+.nt-elegir:hover{transform:translateY(-4px);box-shadow:0 22px 50px rgba(23,42,61,.13)}
+.nt-elegir:focus-visible{outline:3px solid var(--area-action,#172a3d);outline-offset:3px}
+.nt-elegir:active{transform:translateY(-1px) scale(.99)}
+.nt-elegir-icono{display:grid;place-items:center;width:56px;height:56px;border-radius:16px}
+.nt-elegir.es-alumno .nt-elegir-icono{background:#e2e8d6;color:#3f4a35}
+.nt-elegir.es-pro .nt-elegir-icono{background:#dfe6ee;color:#172a3d}
+:root[data-theme=dark] .nt-elegir.es-alumno .nt-elegir-icono{background:#343d2f;color:#d5dfc6}
+:root[data-theme=dark] .nt-elegir.es-pro .nt-elegir-icono{background:#243445;color:#cfe0ef}
+.nt-elegir.es-alumno:hover{border-color:#56634a}
+.nt-elegir.es-pro:hover{border-color:#172a3d}
+:root[data-theme=dark] .nt-elegir.es-alumno:hover{border-color:#c9d6b6}
+:root[data-theme=dark] .nt-elegir.es-pro:hover{border-color:#cfe0ef}
+.nt-elegir-texto{display:flex;flex-direction:column;gap:6px}
+.nt-elegir-texto b{font-size:21px;font-weight:600;letter-spacing:-.4px}
+.nt-elegir-texto small{font-size:14px;line-height:1.45;color:var(--nt-muted,#63685f)}
+.nt-elegir-flecha{position:absolute;right:22px;top:24px;color:var(--nt-muted,#63685f);transition:transform .25s}
+.nt-elegir:hover .nt-elegir-flecha{transform:translateX(4px);color:var(--nt-ink,#252724)}
+@media(max-width:860px){
+ .nt-acceso-elegir h1{font-size:30px}
+ .nt-elegir-opciones{grid-template-columns:1fr;gap:12px}
+ .nt-elegir{flex-direction:row;align-items:center;min-height:0;padding:18px 18px 18px 16px;gap:14px}
+ .nt-elegir-texto{padding-right:22px}
+ .nt-elegir-texto b{font-size:18px}
+ .nt-elegir-flecha{top:50%;right:16px;margin-top:-10px}
+ .nt-elegir-icono{flex:none;width:52px;height:52px}
+ .nt-acceso-logo{margin:-4px;padding:4px}
+}
+
+/* Movimiento: entrada suave de la tarjeta, de las opciones y del texto del panel; el sello de fondo gira muy lento. */
+@media(prefers-reduced-motion:no-preference){
+ .nt-acceso-caja,.nt-acceso-elegir>h1,.nt-acceso-elegir>.nt-acceso-sub,.nt-acceso-elegir>.nt-acceso-eyebrow{animation:nt-acceso-entra .5s cubic-bezier(.2,.7,.2,1) both}
+ .nt-elegir{animation:nt-acceso-entra .55s cubic-bezier(.2,.7,.2,1) both}
+ .nt-elegir:nth-child(1){animation-delay:.08s}.nt-elegir:nth-child(2){animation-delay:.16s}
+ .nt-acceso-lema h2{animation:nt-acceso-entra .6s cubic-bezier(.2,.7,.2,1) both}
+ .nt-acceso-lema li{animation:nt-acceso-entra .5s cubic-bezier(.2,.7,.2,1) both}
+ .nt-acceso-lema li:nth-child(1){animation-delay:.1s}.nt-acceso-lema li:nth-child(2){animation-delay:.18s}.nt-acceso-lema li:nth-child(3){animation-delay:.26s}
+ .nt-acceso-fondo svg{animation:nt-orbita 140s linear infinite}
+ ::view-transition-old(root),::view-transition-new(root){animation-duration:.35s}
+}
+@keyframes nt-acceso-entra{from{opacity:0;transform:translateY(16px)}}
+@keyframes nt-orbita{to{transform:rotate(360deg)}}
+.nt-elegir-icono svg{width:26px!important;height:26px!important}
