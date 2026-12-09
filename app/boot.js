@@ -4,6 +4,7 @@ import {CONFIG} from './config.js';
 // Versión empaquetada: un solo archivo en vez de ~10 en cadena (la página de acceso aparece antes).
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.49.4/es2022/supabase-js.bundle.mjs';
 import {icon} from './icons.js';
+import {puedeInstalar,instalar,alCambiar as alCambiarInstalar} from './instalar.js';
 
 const root=document.documentElement;
 const sb=createClient(CONFIG.supabaseUrl,CONFIG.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
@@ -68,6 +69,7 @@ function pintarAcceso(aviso='',error=false,reenviar=''){
      <button type="button" class="nt-elegir es-alumno" data-publico="alumno"><span class="nt-elegir-icono">${icon('dumbbell',{size:26})}</span><span class="nt-elegir-texto"><b>Soy alumno</b><small>Veo mi entrenamiento y mi alimentación, y le escribo a mi entrenador.</small></span><span class="nt-elegir-flecha">${icon('arrow-right',{size:20})}</span></button>
      <button type="button" class="nt-elegir es-pro" data-publico="profesional"><span class="nt-elegir-icono">${icon('clipboard-list',{size:26})}</span><span class="nt-elegir-texto"><b>Soy profesional</b><small>Entro a mi consulta: pacientes, pautas y programas.</small></span><span class="nt-elegir-flecha">${icon('arrow-right',{size:20})}</span></button>
     </div>
+    <button type="button" class="nt-acceso-instalar" data-instalar hidden>${icon('download',{size:18})}<span><b>Instala NuTraining en tu celular</b><small>Queda el ícono en tu pantalla de inicio, como una app.</small></span></button>
    </section>`:`<form class="nt-acceso-caja" novalidate>
     ${modo==='entrar'||modo==='crear'||modo==='olvido'?`<button type="button" class="nt-acceso-cambiar" data-elegir>${icon('chevron-left',{size:16})}${alumno?'Acceso alumnos':'Acceso profesional'} · cambiar</button>`:''}
     <span class="nt-acceso-eyebrow">${alumno?'TU PLAN · ALUMNOS':'ACCESO PROFESIONAL'}</span>
@@ -85,6 +87,7 @@ function pintarAcceso(aviso='',error=false,reenviar=''){
  </div>`;
  // Correo que el alumno escribió en la página de inicio (se pasa por sessionStorage, nunca en la dirección).
  let previo=reenviar;if(!previo)try{previo=sessionStorage.getItem('nt-correo-alumno')||'';sessionStorage.removeItem('nt-correo-alumno');}catch{}
+ const ins=caja.querySelector('[data-instalar]');if(ins)ins.hidden=!puedeInstalar();
  const campo=caja.querySelector('#nt-correo');
  if(previo&&campo&&!campo.value){campo.value=previo;caja.querySelector('#nt-clave')?.focus();}else (caja.querySelector('input')||caja.querySelector('.nt-elegir'))?.focus({preventScroll:true});
 }
@@ -92,7 +95,9 @@ function pintarAcceso(aviso='',error=false,reenviar=''){
 const quieta=matchMedia('(prefers-reduced-motion: reduce)');
 function transicion(fn){if(document.startViewTransition&&!quieta.matches)document.startViewTransition(fn);else fn();}
 const volverA=()=>location.origin+location.pathname+(publico==='alumno'?'?alumno':'');
+alCambiarInstalar(()=>{const ins=caja.querySelector('[data-instalar]');if(ins)ins.hidden=!puedeInstalar();});
 caja.addEventListener('click',async e=>{
+ if(e.target.closest('[data-instalar]')){await instalar();return;}
  const r=e.target.closest('[data-reenviar]');
  if(r){r.disabled=true;const {error}=await sb.auth.resend({type:'signup',email:r.dataset.reenviar,options:{emailRedirectTo:volverA()}});
   const p=caja.querySelector('.nt-acceso-aviso');p.textContent=error?traducir(error):'Listo: te reenviamos el correo a '+r.dataset.reenviar+'.';p.classList.toggle('error',!!error);r.disabled=false;return;}

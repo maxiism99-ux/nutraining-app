@@ -466,3 +466,60 @@ html[data-nt-hub] body>header{display:none!important}
 
 .nt-pago-marcar input,.nt-pago-marcar select{width:auto!important;flex:0 1 auto}
 @media(max-width:760px){.nt-pago-barras{grid-template-columns:repeat(8,minmax(0,1fr));overflow:visible}.nt-pago-col:nth-child(-n+6){display:none}.nt-pago-valor{font-size:10px}}
+
+/* ── Alumno: sesión compacta, «Hoy», cierre de sesión, menú e instalar ───────────────── */
+.al-ejercicio{padding:12px 14px}
+.al-ejercicio-cab{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.al-ejercicio-cab>div{min-width:0}
+.al-ejercicio h5{font-size:15.5px}
+.al-linea{margin:3px 0 0;font-size:14px;color:var(--al-suave);font-variant-numeric:tabular-nums}
+.al-ejercicio .al-video{flex:none;margin:0;min-height:38px;padding:6px 12px;font-size:13.5px}
+.al-mas{margin-top:8px}
+.al-mas summary{display:inline-flex;align-items:center;min-height:32px;font-size:13px;font-weight:600;color:var(--al-suave);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.al-mas .al-texto{margin-top:6px;font-size:14px}
+.al-fase-plegada{border:1px solid var(--al-linea);border-radius:12px;overflow:hidden}
+.al-fase-plegada summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 14px;cursor:pointer;list-style:none}
+.al-fase-plegada summary::-webkit-details-marker{display:none}
+.al-fase-plegada summary>span:first-child{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--al-suave);flex:none}
+.al-fase-plegada summary small{flex:1;min-width:0;font-size:13px;color:var(--al-tinta);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.al-fase-plegada[open] .al-flecha{transform:rotate(180deg)}
+.al-fase-plegada .al-bloques{margin:0;padding:0 10px 10px}
+.al-fase-plegada .al-bloque{padding:10px 12px}
+.al-fase-plegada .al-bloque h5{font-size:14.5px}
+.al-hoy-card{margin:14px 0 18px;padding:18px;border-radius:18px;background:var(--al-boton);color:var(--al-boton-tinta)}
+.al-hoy-card .al-meta{color:inherit;opacity:.8}
+.al-hoy-card h2{margin:4px 0 4px;font-size:24px;line-height:1.15}
+.al-hoy-card p{margin:0;font-size:14.5px;opacity:.88}
+.al-hoy-card.es-descanso{background:var(--al-sup);color:var(--al-tinta);border:1px solid var(--al-linea)}
+.al-hoy-acciones{display:flex;align-items:center;gap:10px;margin-top:14px}
+.al-hoy-card .al-boton{width:auto;margin:0;background:var(--al-boton-tinta);color:var(--al-boton)}
+.al-hoy-card .al-etiqueta-hecha{background:rgba(255,255,255,.16);color:inherit}
+.al-hecha-boton{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin:0 0 12px;border:1px solid var(--al-linea);border-radius:12px;background:var(--al-sup);color:var(--al-tinta);font:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:background-color .15s,transform .15s}
+.al-hecha-boton:active{transform:scale(.98)}
+.al-hecha-boton.es-hecha{background:var(--al-boton);border-color:var(--al-boton);color:var(--al-boton-tinta)}
+.al-cierre-sub{margin:0 0 10px;font-size:14px;color:var(--al-suave)}
+.al-sensaciones{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
+.al-respuesta{margin-top:8px;padding:10px 12px;border-left:3px solid var(--al-acento);border-radius:0 10px 10px 0;background:var(--al-elev)}
+.al-respuesta p{margin:4px 0 0;font-size:14.5px;white-space:pre-wrap}
+.al-grupo-p{flex:none;min-width:58px;font-variant-numeric:tabular-nums}
+.al-grupo summary span:first-child{flex:none}
+.al-grupo summary>span:nth-of-type(1){flex:1}
+.al-grupo.sin-lista summary{cursor:default}
+.al-menu{position:relative}
+.al-menu>summary{list-style:none;cursor:pointer}
+.al-menu>summary::-webkit-details-marker{display:none}
+.al-menu-lista{position:absolute;right:0;top:calc(100% + 8px);z-index:20;display:grid;min-width:220px;padding:6px;border:1px solid var(--al-linea);border-radius:14px;background:var(--al-sup);box-shadow:0 18px 40px rgba(20,22,20,.18)}
+.al-menu-correo{margin:6px 10px 8px;font-size:12.5px;color:var(--al-suave);overflow-wrap:anywhere}
+.al-menu-lista button{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 10px;border:0;border-radius:10px;background:none;color:var(--al-tinta);font:inherit;font-size:15px;text-align:left;cursor:pointer}
+.al-menu-lista button:hover{background:var(--al-elev)}
+.al-menu-salir{color:#8a3a26!important}
+:root[data-theme=dark] .al-menu-salir{color:#f0b5a2!important}
+.al-instalar{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;align-items:center;margin:0 0 16px;padding:14px 16px;border:1px solid var(--al-linea);border-radius:16px;background:var(--al-sup)}
+.al-instalar-icono{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--al-elev);color:var(--al-acento)}
+.al-instalar strong{font-size:15.5px}
+.al-instalar p{margin:2px 0 0;font-size:13.5px;color:var(--al-suave)}
+.al-instalar-acciones{grid-column:1/-1;display:flex;gap:8px}
+.al-instalar-acciones .al-boton{margin:0;width:auto;flex:1;min-height:42px}
+@media(prefers-reduced-motion:no-preference){.al-menu[open] .al-menu-lista{animation:nt-sube .18s ease-out}}
+.al-fase-plegada:not([open]) .al-flecha{transform:none!important}
+.al-fase-plegada[open] .al-flecha{transform:rotate(180deg)!important}

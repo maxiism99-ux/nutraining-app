@@ -97,7 +97,7 @@ function tarjeta(a){
   </div>
   ${estadoAreas(a)}
   ${(()=>{const c=cobros.get(a.patientId);return c?`<button type="button" class="nt-hub-cobro es-${c.estado}" data-ver-pagos="${esc(a.patientId)}">${icon(c.estado==='vencido'?'clock':'calendar-days',{size:14})}${c.estado==='vencido'?'Pago vencido':'Próximo pago'}: ${esc(new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0}).format(c.monto))} · ${esc(fecha(c.vence))}</button>`:'';})()}
-  <div class="nt-alumnos-acciones">${a.activo?'':`<button type="button" class="quiet" data-copiar="${esc(a.id)}">${icon('copy',{size:16})}Copiar invitación</button>`}<button type="button" class="quiet" data-clave="${esc(a.id)}">${icon('key-round',{size:16})}<span>${a.activo?'Nueva contraseña temporal':'Crearle la cuenta'}</span></button><button type="button" class="nt-alumnos-quitar" data-quitar="${esc(a.id)}">Quitar acceso</button></div></li>`;
+  <div class="nt-alumnos-acciones">${a.activo?`<button type="button" class="quiet" data-avisar="${esc(a.id)}">${icon('mail',{size:16})}Avisarle por correo</button>`:`<button type="button" class="quiet" data-copiar="${esc(a.id)}">${icon('copy',{size:16})}Copiar invitación</button>`}<button type="button" class="quiet" data-clave="${esc(a.id)}">${icon('key-round',{size:16})}<span>${a.activo?'Nueva contraseña temporal':'Crearle la cuenta'}</span></button><button type="button" class="nt-alumnos-quitar" data-quitar="${esc(a.id)}">Quitar acceso</button></div></li>`;
 }
 
 function pintarLista(){
@@ -217,7 +217,8 @@ hub.addEventListener('click',async e=>{
  if(t.matches('[data-ir]')){await ir(t.dataset.ir,t.dataset.paciente);return;}
  if(t.matches('[data-ocultar-clave]')){const c=$('.nt-alumnos-clave');c.hidden=true;c.innerHTML='';delete c.dataset.mensaje;return;}
  if(t.matches('[data-copiar-clave]')){try{await navigator.clipboard.writeText($('.nt-alumnos-clave').dataset.mensaje);aviso('Mensaje copiado. Pégalo en WhatsApp o en un correo.');}catch{aviso('No se pudo copiar: selecciona el texto y cópialo a mano.',true);}return;}
- const a=alumnos.find(x=>x.id===(t.dataset.copiar||t.dataset.clave||t.dataset.quitar));if(!a)return;
+ const a=alumnos.find(x=>x.id===(t.dataset.copiar||t.dataset.clave||t.dataset.quitar||t.dataset.avisar));if(!a)return;
+ if(t.dataset.avisar){t.disabled=true;try{await pedir('/api/alumnos/'+a.id+'/avisar',{method:'POST'});aviso('Listo: le enviamos un correo a '+a.nombre+' para que revise su plan.');}catch(err){aviso(err.message,true);}finally{t.disabled=false;}return;}
  if(t.dataset.copiar){try{await navigator.clipboard.writeText(invitacion(a));aviso('Invitación copiada. Pégala en WhatsApp o en un correo para '+a.nombre+'.');}catch{aviso('No se pudo copiar. Envíale este enlace: '+ENLACE_CREAR+' y que cree su cuenta con '+a.email+'.');}return;}
  if(t.dataset.clave){
   if(a.activo&&t.dataset.confirmar!=='1'){t.dataset.confirmar='1';t.querySelector('span').textContent='Confirmar: nueva contraseña';aviso('Pulsa de nuevo: la contraseña actual de '+a.nombre+' dejará de servir.');return;}

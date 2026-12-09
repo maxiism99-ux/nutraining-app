@@ -23,6 +23,7 @@ document.body.append(dialogo);
 const $=s=>dialogo.querySelector(s);
 const aviso=(t,error=false)=>{const p=$('.nt-alumnos-aviso');p.textContent=t;p.classList.toggle('es-error',error);};
 
+let respondiendo=null;const borradores=new Map();
 function tarjeta(m){
  return `<li class="nt-mensaje${m.leido?'':' es-nuevo'}">
   <span class="nt-mensaje-avatar" aria-hidden="true">${esc(iniciales(m.nombre))}</span>
@@ -31,7 +32,9 @@ function tarjeta(m){
    ${m.sesion?`<p class="nt-mensaje-sesion">${icon('dumbbell',{size:16})}<span>${esc(m.sesion)}${m.fechaSesion?' · '+esc(fechaSesion(m.fechaSesion)):''}</span></p>`:''}
    ${m.sensacion?`<span class="nt-mensaje-sensacion es-${esc(m.sensacion)}">${esc(SENSACION[m.sensacion]||'')}</span>`:''}
    <p class="nt-mensaje-texto">${esc(m.texto)}</p>
-   <div class="nt-mensaje-acciones">${m.sessionId?`<button type="button" class="quiet" data-ver="${esc(m.id)}">${icon('calendar-days',{size:16})}Ver su planificación</button>`:''}${m.leido?'':`<button type="button" class="quiet" data-leido="${esc(m.id)}">${icon('check',{size:16})}Marcar leído</button>`}</div>
+   ${m.respuesta&&respondiendo!==m.id?`<div class="nt-mensaje-respuesta"><span>${icon('reply',{size:14})}Tu respuesta${m.respondido?' · '+hace(m.respondido):''}</span><p>${esc(m.respuesta)}</p></div>`:''}
+   ${respondiendo===m.id?`<form class="nt-mensaje-responder" data-responder-form="${esc(m.id)}"><label class="sr-only" for="nt-resp-${esc(m.id)}">Respuesta para ${esc(m.nombre)}</label><textarea id="nt-resp-${esc(m.id)}" rows="3" maxlength="2000" placeholder="Escribe tu respuesta para ${esc(m.nombre.split(' ')[0])}…">${esc(borradores.get(m.id)??m.respuesta??'')}</textarea><div><button type="submit" class="primary">${icon('send',{size:16})}Enviar respuesta</button><button type="button" class="quiet" data-cancelar-resp>Cancelar</button></div></form>`:''}
+   <div class="nt-mensaje-acciones">${respondiendo===m.id?'':`<button type="button" class="${m.respuesta?'quiet':'primary'}" data-responder="${esc(m.id)}">${icon('reply',{size:16})}${m.respuesta?'Editar respuesta':'Responder'}</button>`}${m.sessionId?`<button type="button" class="quiet" data-ver="${esc(m.id)}">${icon('calendar-days',{size:16})}Ver su planificación</button>`:''}${m.leido?'':`<button type="button" class="quiet" data-leido="${esc(m.id)}">${icon('check',{size:16})}Marcar leído</button>`}</div>
   </div></li>`;
 }
 function pintar(){
@@ -49,10 +52,22 @@ async function verPlanificacion(m){
  [...document.querySelectorAll('.office-rail nav button')].find(b=>b.textContent.trim()==='Planificación')?.click();
  for(let i=0;i<30;i++){const p=document.querySelector(`[data-nt="pick-person"][data-id="${CSS.escape(m.patientId)}"]`);if(p){if(p.getAttribute('aria-pressed')!=='true')p.click();return;}await new Promise(r=>setTimeout(r,100));}
 }
+dialogo.addEventListener('input',e=>{const f=e.target.closest('[data-responder-form]');if(f)borradores.set(f.dataset.responderForm,e.target.value);});
+dialogo.addEventListener('submit',async e=>{
+ const f=e.target.closest('[data-responder-form]');if(!f)return;e.preventDefault();
+ const id=f.dataset.responderForm,texto=f.querySelector('textarea').value.trim(),b=f.querySelector('button[type=submit]');
+ if(!texto){aviso('Escribe tu respuesta.',true);f.querySelector('textarea').focus();return;}
+ b.disabled=true;
+ try{await pedir('/api/mensajes/'+id+'/responder',{method:'POST',body:JSON.stringify({texto})});const m=mensajes.find(x=>x.id===id);if(m){if(!m.leido){m.leido=true;noLeidos=Math.max(0,noLeidos-1);}m.respuesta=texto;m.respondido=new Date().toISOString();}
+  borradores.delete(id);respondiendo=null;pintar();alCambiar();aviso('Respuesta enviada: '+(m?.nombre.split(' ')[0]||'tu alumno')+' la verá bajo su mensaje.');}
+ catch(err){aviso(err.message,true);b.disabled=false;}
+});
 dialogo.addEventListener('click',async e=>{
  if(e.target===dialogo||e.target.closest('[data-cerrar]')){dialogo.close();return;}
  const t=e.target.closest('button');if(!t)return;
  if(t.matches('[data-todos]')){t.disabled=true;try{await pedir('/api/mensajes/leidos',{method:'POST'});mensajes.forEach(m=>m.leido=true);noLeidos=0;pintar();alCambiar();aviso('Todo marcado como leído.');}catch(err){aviso(err.message,true);}finally{t.disabled=false;}return;}
+ if(t.dataset.responder){respondiendo=t.dataset.responder;pintar();const a=dialogo.querySelector('#nt-resp-'+CSS.escape(respondiendo));a?.focus();return;}
+ if(t.matches('[data-cancelar-resp]')){respondiendo=null;pintar();return;}
  if(t.dataset.leido){await marcar(t.dataset.leido);pintar();return;}
  if(t.dataset.ver){const m=mensajes.find(x=>x.id===t.dataset.ver);if(!m)return;await marcar(m.id);await verPlanificacion(m);}
 });

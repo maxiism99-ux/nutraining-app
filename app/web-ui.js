@@ -14,6 +14,7 @@ bar.innerHTML=`<button id="nt-mensajes-abrir" class="nt-alumnos-boton" type="but
 <details class="nt-cuenta-menu"><summary aria-label="Tu cuenta: ${esc(correo)}" title="${esc(correo)}"><span class="nt-cuenta-inicial" aria-hidden="true">${esc((correo[0]||'N').toUpperCase())}</span></summary>
 <div class="nt-cuenta-lista"><p>Sesión iniciada como<b>${esc(correo)}</b></p>
 <form class="nt-consulta-nombre" novalidate><label for="nt-consulta-nombre">Nombre de tu consulta <small>(lo ven tus alumnos)</small></label><div><input id="nt-consulta-nombre" maxlength="80" autocomplete="organization" placeholder="Ej.: Nutrición y Movimiento"><button type="submit">Guardar</button></div><span class="nt-consulta-aviso" role="status"></span></form>
+<button id="nt-instalar-app" type="button" hidden>${icon('download',{size:16})}Instalar la app</button>
 <button id="desktop-backup" type="button">${icon('download',{size:16})}Crear respaldo</button>
 <button id="desktop-import" type="button">${icon('upload',{size:16})}Importar respaldo</button>
 <button id="nt-salir" type="button" class="nt-cuenta-salir">${icon('log-out',{size:16})}Cerrar sesión</button></div></details>`;
@@ -21,6 +22,8 @@ document.querySelector('main').prepend(bar);
 // El botón de modo claro/oscuro se une a la barra de cuenta (una sola zona de controles arriba a la derecha).
 const tema=document.getElementById('nt-theme-switch');if(tema)bar.append(tema);
 const menu=bar.querySelector('.nt-cuenta-menu');
+// Instalar la app (Android: aviso del navegador; iPhone: pasos para «Agregar a inicio»).
+import('./instalar.js').then(({puedeInstalar,instalar,alCambiar})=>{const b=bar.querySelector('#nt-instalar-app');const ver=()=>{b.hidden=!puedeInstalar();};ver();alCambiar(ver);b.addEventListener('click',()=>instalar());});
 document.addEventListener('click',e=>{if(menu.open&&!menu.contains(e.target))menu.open=false;});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;menu.querySelector('summary').focus();}});
 menu.addEventListener('click',e=>{if(e.target.closest('.nt-cuenta-lista button'))menu.open=false;});

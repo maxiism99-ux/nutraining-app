@@ -322,3 +322,13 @@ a{color:inherit}
 .barra-nav a{white-space:nowrap}
 @media(max-width:1360px){.barra-nav a{padding:8px 9px;font-size:14.5px}.barra-nav a[href^="mailto:"]{display:none}}
 .final p a{display:inline-block;padding:11px 0;margin:-11px 0;color:inherit;text-underline-offset:3px}
+.portada-alumno{display:inline-flex;align-items:center;gap:6px;margin-top:16px;min-height:44px;font-size:15px;color:var(--tinta,inherit);text-decoration:none}
+.portada-alumno b{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:640px){
+ .problema,.pasos,.biblioteca,.pacientes,.confianza{padding-top:52px!important;padding-bottom:52px!important}
+ .funcion{padding:48px 0!important}
+ .alumnos{padding-top:52px!important}
+ .final{padding:64px 0!important}
+ .preguntas{padding-bottom:56px!important}
+ .portada-captura{margin-top:28px}
+}

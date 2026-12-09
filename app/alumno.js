@@ -3,6 +3,7 @@
 // Se actualiza sola: escucha su contador de cambios por Supabase Realtime y, de respaldo, vuelve a
 // consultar al volver a la pestaña y cada minuto.
 import {icon} from './icons.js';
+import {puedeInstalar,instalar,alCambiar as alCambiarInstalar,ocultadoHace,ocultar as ocultarInstalar,esIOS} from './instalar.js';
 
 const DIA=864e5;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -47,12 +48,26 @@ const num=(v,d=1)=>Number(v).toLocaleString('es-CL',{maximumFractionDigits:d});
 const fechaLarga=s=>s?fecha(s).toLocaleDateString('es-CL',{day:'numeric',month:'long',year:'numeric'}):'';
 function irA(vista){if(estado.vista===vista)return;estado.vista=vista;estado.animar=true;if(vista==='nutricion')estado.nutricionNueva=false;try{history.replaceState(null,'',vista==='nutricion'?'#alimentacion':location.pathname+location.search);}catch{}pintar();window.scrollTo({top:0});}
 
+// Un ejercicio en una línea: series × reps · descanso · esfuerzo, y el video al lado. Lo largo
+// (carga descrita, indicaciones, adaptación) queda plegado en «Detalles».
+const corto=v=>{const t=String(v||'').trim();return t&&t.length<=14?t:'';};
+function ejercicio(b){
+ const video=enlace(b.videoUrl),linea=[];
+ if(corto(b.sets)||corto(b.reps))linea.push([corto(b.sets),corto(b.reps)].filter(Boolean).join(' × '));
+ if(corto(b.load))linea.push(corto(b.load));
+ if(corto(b.rest))linea.push('descanso '+corto(b.rest));
+ if(corto(b.tempo))linea.push('tempo '+corto(b.tempo));
+ if(corto(b.rpe))linea.push('esfuerzo '+corto(b.rpe));
+ const largos=[['Carga',b.load],['Descanso',b.rest],['Tempo',b.tempo],['Esfuerzo',b.rpe]].filter(([,v])=>String(v||'').trim()&&!corto(v));
+ const extra=[...largos.map(([k,v])=>h('p',{class:'al-texto'},h('strong',{},k+': '),v)),b.body?h('p',{class:'al-texto'},rico(b.body,b.mentions)):null,b.scaling?h('p',{class:'al-texto'},h('strong',{},'Si te cuesta: '),rico(b.scaling,b.mentions)):null].filter(Boolean);
+ return h('li',{class:'al-bloque al-ejercicio'},
+  h('div',{class:'al-ejercicio-cab'},h('div',{},b.title?h('h5',{},b.title):null,linea.length?h('p',{class:'al-linea'},linea.join(' · ')):null),
+   video?h('a',{class:'al-video',href:video,target:'_blank',rel:'noopener'},ico('play',16),'Video',b.title?h('span',{class:'al-oculto'},' de '+b.title):null):null),
+  extra.length?h('details',{class:'al-mas'},h('summary',{},'Detalles'),...extra):null);
+}
 function bloque(b){
+ if(b.kind==='exercise')return ejercicio(b);
  const video=enlace(b.videoUrl),partes=[];
- if(b.kind==='exercise'){
-  const datos=[['Series',b.sets],['Reps',b.reps],['Carga',b.load],['Descanso',b.rest],['Tempo',b.tempo],['Esfuerzo',b.rpe]].filter(([,v])=>String(v||'').trim());
-  if(datos.length)partes.push(h('dl',{class:'al-datos'},datos.map(([k,v])=>h('div',{},h('dt',{},k),h('dd',{},v)))));
- }
  if(b.kind==='circuit'){
   const linea=[b.format&&b.format!=='Libre'?b.format:'',b.rounds?b.rounds+' rondas':'',b.work?b.work+' s de trabajo':'',b.interval?b.interval+' s por intervalo':'',b.rest?'descanso '+b.rest:''].filter(Boolean);
   if(linea.length)partes.push(h('p',{class:'al-circuito'},linea.join(' · ')));
@@ -68,25 +83,30 @@ function detalle(s){
  const lista=hecha(s.id);
  return h('div',{class:'al-detalle'+(estado.recien===s.id?' al-abre':''),id:'al-detalle-'+s.id},
   s.goal?h('p',{class:'al-objetivo'},s.goal):null,
-  fases.length?fases.map(f=>h('section',{class:'al-fase'},h('h4',{},f.nombre),h('ol',{class:'al-bloques'},f.bloques.map(bloque)))):h('p',{class:'al-texto'},'Esta sesión no tiene ejercicios cargados.'),
-  h('label',{class:'al-hecha'+(lista?' es-hecha':'')},h('input',{type:'checkbox',checked:lista,onchange:e=>{marcar(s.id,e.target.checked);pintar();if(e.target.checked)setTimeout(()=>document.getElementById('al-msj-'+s.id)?.focus({preventScroll:false}),60);}}),h('span',{},lista?'Sesión hecha':'Marcar como hecha')),
-  feedback(s));
+  fases.length?fases.map(f=>f.bloques.some(b=>b.kind==='exercise')
+   ?h('section',{class:'al-fase'},h('h4',{},f.nombre),h('ol',{class:'al-bloques'},f.bloques.map(bloque)))
+   :h('details',{class:'al-fase al-fase-plegada'},h('summary',{},h('span',{},f.nombre),h('small',{},f.bloques.map(b=>b.title).filter(Boolean).join(' · ')),h('span',{class:'al-flecha'},ico('chevron-down'))),h('ol',{class:'al-bloques'},f.bloques.map(bloque))))
+  :h('p',{class:'al-texto'},'Esta sesión no tiene ejercicios cargados.'),
+  feedback(s,lista));
 }
 
 /* Mensaje al entrenador sobre esta sesión: cómo le fue y un comentario. */
 const SENSACIONES=[['facil','Fácil'],['bien','Bien'],['dificil','Difícil'],['molestia','Con molestia']];
 const nombreSensacion=v=>SENSACIONES.find(x=>x[0]===v)?.[1]||'';
 const cuando=f=>new Date(f).toLocaleString('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).replace('.','');
-function feedback(s){
+function feedback(s,lista=hecha(s.id)){
  const b=estado.borradores.get(s.id)||{texto:'',sensacion:''},previos=(estado.datos?.mensajes||[]).filter(m=>m.sessionId===s.id).slice().reverse();
  const area=h('textarea',{id:'al-msj-'+s.id,class:'al-msj',rows:'3',maxlength:'2000',placeholder:'¿Cómo te sentiste? ¿Algo que ajustar para la próxima?',oninput:e=>{b.texto=e.target.value;estado.borradores.set(s.id,b);}});
  area.value=b.texto;
  return h('section',{class:'al-feedback','aria-labelledby':'al-fb-'+s.id},
-  h('h4',{id:'al-fb-'+s.id},ico('message-circle',18),'Cuéntale a tu entrenador'),
+  h('h4',{id:'al-fb-'+s.id},lista?ico('circle-check',18):ico('flag',18),lista?'Sesión hecha':'¿Terminaste?'),
+  h('button',{type:'button',class:'al-hecha-boton'+(lista?' es-hecha':''),'aria-pressed':lista?'true':'false',onclick:()=>{marcar(s.id,!lista);pintar();if(!lista)setTimeout(()=>document.getElementById('al-msj-'+s.id)?.focus({preventScroll:true}),60);}},ico(lista?'check':'circle',18),lista?'Marcada como hecha':'Marcar como hecha'),
+  h('p',{class:'al-cierre-sub'},'¿Cómo te fue? Tu entrenador lo verá en su bandeja.'),
   previos.length?h('ol',{class:'al-mensajes'},previos.map(m=>h('li',{class:'al-mensaje'},
    m.sensacion?h('span',{class:'al-sensacion es-'+m.sensacion},nombreSensacion(m.sensacion)):null,
    h('p',{},m.texto),
-   h('small',{},cuando(m.fecha)+' · ',m.leido?h('span',{class:'al-visto'},ico('check',14),'Visto'):'Enviado')))):null,
+   h('small',{},cuando(m.fecha)+' · ',m.leido?h('span',{class:'al-visto'},ico('check',14),'Visto'):'Enviado'),
+   m.respuesta?h('div',{class:'al-respuesta'},h('span',{class:'al-meta'},'Tu entrenador'+(m.respondido?' · '+cuando(m.respondido):'')),h('p',{},m.respuesta)):null))):null,
   h('div',{class:'al-sensaciones',role:'group','aria-label':'¿Cómo te fue?'},SENSACIONES.map(([v,t])=>h('button',{type:'button',class:'al-chip-sens es-'+v,'aria-pressed':b.sensacion===v?'true':'false',onclick:()=>{b.sensacion=b.sensacion===v?'':v;estado.borradores.set(s.id,b);pintar();}},t))),
   h('label',{class:'al-oculto',for:'al-msj-'+s.id},'Mensaje para tu entrenador'),
   area,
@@ -123,6 +143,19 @@ function tarjeta(s){
   abierta?detalle(s):null);
 }
 
+// «Hoy»: lo primero que ve el alumno en la semana actual.
+function hoyCard(d,t,dias){
+ if(t<dias[0]||t>dias[6])return null;
+ const deHoy=d.sesiones.filter(s=>s.date===t),prox=d.sesiones.find(s=>s.date>t);
+ if(!deHoy.length)return h('section',{class:'al-hoy-card es-descanso al-entra'},h('span',{class:'al-meta'},'Hoy'),h('h2',{},'Día de descanso'),
+  prox?h('p',{},'Tu próxima sesión: ',h('b',{},prox.title||'Sesión'),' · '+diaSemana(prox.date).toLowerCase()+' '+diaMes(prox.date)):h('p',{},'Aún no hay más sesiones publicadas.'));
+ const s=deHoy[0],lista=hecha(s.id);
+ return h('section',{class:'al-hoy-card al-entra'+(lista?' es-hecha':'')},h('span',{class:'al-meta'},'Hoy'+(deHoy.length>1?' · '+deHoy.length+' sesiones':'')),
+  h('h2',{},s.title||'Sesión de entrenamiento'),h('p',{},[s.type,s.duration?s.duration+' min':'',resumen(s)].filter(Boolean).join(' · ')),
+  h('div',{class:'al-hoy-acciones'},
+   h('button',{type:'button',class:'al-boton',onclick:()=>{estado.abiertas.add(s.id);pintar();document.getElementById('al-detalle-'+s.id)?.closest('.al-sesion')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});}},ico('play',16),'Ver la sesión'),
+   lista?h('span',{class:'al-etiqueta al-etiqueta-hecha'},ico('check',16),'Hecha'):null));
+}
 function cuerpo(){
  const d=estado.datos;
  if(estado.error&&!d)return h('div',{class:'al-vacio'},h('h2',{},'No pudimos cargar tu entrenamiento'),h('p',{},estado.error),h('button',{class:'al-boton',type:'button',onclick:()=>cargar()},'Intentar de nuevo'));
@@ -135,6 +168,7 @@ function cuerpo(){
  return h('div',{},
   h('p',{class:'al-cuenta'},deLaSemana.length?`${deLaSemana.length} sesi${deLaSemana.length===1?'ón':'ones'} esta semana · ${hechas} hecha${hechas===1?'':'s'}`:'Sin sesiones publicadas esta semana'),
   deLaSemana.length?h('div',{class:'al-progreso',role:'progressbar','aria-label':'Sesiones hechas esta semana','aria-valuemin':'0','aria-valuemax':String(deLaSemana.length),'aria-valuenow':String(hechas)},h('span',{style:'width:'+Math.round(hechas/deLaSemana.length*100)+'%'})):null,
+  hoyCard(d,t,dias),
   h('ol',{class:'al-dias'},dias.map(dia=>{
    const delDia=deLaSemana.filter(s=>s.date===dia);
    return h('li',{class:'al-dia al-entra'+(dia===t?' es-hoy':'')+(delDia.length?'':' sin-sesion')+(dia<t?' es-pasado':''),style:'--i:'+dias.indexOf(dia)},
@@ -157,19 +191,16 @@ function nutricion(){
    h('div',{class:'al-nut-energia'},h('span',{class:'al-meta'},'Tu plan diario'),h('strong',{},num(p.energia,0)),h('span',{},'kcal al día')),
    p.macros.length?h('ul',{class:'al-macros'},p.macros.map(m=>h('li',{},h('span',{},m.nombre),h('strong',{},m.gramos+' g'),m.porcentaje!=null?h('small',{},num(m.porcentaje,0)+' %'):null))):null,
    h('p',{class:'al-nut-fecha'},[p.titulo,p.fecha?'desde el '+fechaLarga(p.fecha):''].filter(Boolean).join(' · '))));
-  partes.push(h('section',{class:'al-nut-bloque al-entra',...paso()},h('h2',{},'Porciones del día'),
-   h('ul',{class:'al-porciones'},p.grupos.map(g=>h('li',{class:g.libre?'es-libre':''},g.alimentos.length?h('button',{type:'button',class:'al-porcion-ir','aria-label':'Ver alimentos de '+g.nombre,onclick:()=>{const d=document.getElementById('al-grupo-'+g.id);if(!d)return;d.open=true;d.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});}},h('strong',{},g.libre?'A gusto':num(g.porciones,2)+' P'),h('span',{},g.nombre),h('small',{},'Ver alimentos')):[h('strong',{},g.libre?'A gusto':num(g.porciones,2)+' P'),h('span',{},g.nombre)]))),
-   h('p',{class:'al-nota'},'P = porción de intercambio. Toca un grupo para ver qué alimentos puedes elegir y en qué cantidad.')));
+  partes.push(h('section',{class:'al-nut-bloque al-entra',...paso()},h('h2',{},'Porciones del día'),h('p',{class:'al-nota'},'P = porción. Toca un grupo para ver qué alimentos equivalen a 1 P: son alternativas para elegir, no para comer todas juntas.'),
+   h('div',{class:'al-equivalencias'},p.grupos.map(g=>h('details',{class:'al-grupo'+(g.alimentos.length?'':' sin-lista'),id:'al-grupo-'+g.id},
+    h('summary',{},h('strong',{class:'al-grupo-p'},g.libre?'A gusto':num(g.porciones,2)+' P'),h('span',{},g.nombre),g.alimentos.length?h('span',{class:'al-flecha'},ico('chevron-down')):null),
+    h('ul',{class:'al-alimentos'},g.alimentos.map(a=>h('li',{},h('span',{},a.nombre),h('small',{},g.libre?'A gusto':[a.medida,a.gramos?num(a.gramos,0)+' g':''].filter(Boolean).join(' · '))))))))));
   partes.push(h('section',{class:'al-nut-bloque al-entra',...paso()},h('h2',{},'Tus comidas'),
    h('ol',{class:'al-comidas'},p.comidas.map(m=>h('li',{class:'al-comida'},
     h('div',{class:'al-comida-cab'},h('h3',{},m.nombre),m.horario.trim()?h('span',{class:'al-fecha'},m.horario):null),
     m.intercambios.length?h('ul',{class:'al-chips'},m.intercambios.map(x=>h('li',{},num(x.porciones,2)+' P '+x.nombre.toLowerCase()))):h('p',{class:'al-nota'},'Sin porciones asignadas'),
     m.ejemplo?h('p',{class:'al-texto'},m.ejemplo):null)))));
   if(p.indicaciones)partes.push(h('section',{class:'al-nut-bloque al-entra',...paso()},h('h2',{},'Indicaciones de tu profesional'),h('p',{class:'al-texto al-indicaciones'},p.indicaciones)));
-  partes.push(h('section',{class:'al-nut-bloque al-entra',...paso()},h('h2',{},'Equivalencias'),h('p',{class:'al-nota'},'Cada alimento equivale a 1 P de su grupo. Son alternativas para elegir, no para comer todas juntas.'),
-   h('div',{class:'al-equivalencias'},p.grupos.filter(g=>g.alimentos.length).map(g=>h('details',{class:'al-grupo',id:'al-grupo-'+g.id},
-    h('summary',{},h('span',{},g.nombre),h('small',{},g.libre?'Libre consumo':num(g.porciones,2)+' P al día'),h('span',{class:'al-flecha'},ico('chevron-down'))),
-    h('ul',{class:'al-alimentos'},g.alimentos.map(a=>h('li',{},h('span',{},a.nombre),h('small',{},g.libre?'A gusto':[a.medida,a.gramos?num(a.gramos,0)+' g':''].filter(Boolean).join(' · '))))))))));
  }
  if(e)partes.push(h('section',{class:'al-nut-bloque al-entra',...paso()},h('h2',{},'Tu última evaluación'),h('p',{class:'al-nota'},'Mediciones del '+fechaLarga(e.fecha)+'.'),
   e.resultados.length?h('ul',{class:'al-resultados'},e.resultados.map(r=>h('li',{},h('strong',{},r.valor),h('span',{},r.nombre),h('small',{},r.detalle)))):null,
@@ -196,13 +227,14 @@ function pintar(){
    h('div',{class:'al-marca'},sello('al-sello'),h('span',{},'NuTraining')),
    h('span',{class:'al-vivo'+(estado.vivo?' esta-vivo':''),title:estado.vivo?'Conectado: los cambios de tu entrenador aparecen al instante.':'Revisando cambios cada minuto.'},h('span',{class:'al-punto','aria-hidden':'true'}),estado.vivo?'Al día':'Conectando…'),
    h('button',{class:'al-icono',type:'button','aria-label':tema?'Cambiar a modo claro':'Cambiar a modo oscuro',onclick:cambiarTema},ico(tema?'sun':'moon')),
-   h('button',{class:'al-icono',type:'button','aria-label':'Cerrar sesión',onclick:()=>window.ntSupabase.auth.signOut()},ico('log-out'))),
+   menuCuenta()),
   h('main',{class:'al-principal',id:'al-principal'},
    sello('al-fondo'),
    h('div',{class:'al-saludo'},
     h('p',{class:'al-hola'},d?.nombre?'Hola, '+d.nombre.split(' ')[0]:'Tu entrenamiento'),
     h('h1',{},estado.vista==='nutricion'?'Tu alimentación':inicio===actual?'Tu semana':inicio<actual?'Semana anterior':'Próxima semana'),
     d?.entrenadores?.length?h('p',{class:'al-entrenador'},'Tu plan con '+d.entrenadores.join(' y ')):null),
+   avisoInstalar(),
    estado.error&&estado.datos?h('p',{class:'al-sin-red',role:'status'},'Sin conexión: ves lo último que se cargó. Se pondrá al día sola cuando vuelva internet.'):null,
    pestanas(),
    estado.vista==='nutricion'?h('div',{class:'al-contenido',id:'al-panel',role:'tabpanel','aria-labelledby':'al-tab-nutricion'},nutricion()):null,
@@ -218,6 +250,24 @@ function pintar(){
  if(escrito){const t=document.getElementById(escrito.id);if(t){t.focus({preventScroll:true});try{t.setSelectionRange(escrito.a,escrito.b);}catch{}}}
  estado.recien=null;
 }
+
+// Menú de la cuenta: instalar la app y cerrar sesión (lejos de los botones que se usan siempre).
+function menuCuenta(){
+ const d=h('details',{class:'al-menu'},h('summary',{class:'al-icono','aria-label':'Más opciones'},ico('ellipsis')),
+  h('div',{class:'al-menu-lista'},
+   window.ntCuenta?.email?h('p',{class:'al-menu-correo'},window.ntCuenta.email):null,
+   puedeInstalar()?h('button',{type:'button',onclick:()=>{d.open=false;instalar();}},ico('download',18),'Instalar la app'):null,
+   h('button',{type:'button',class:'al-menu-salir',onclick:()=>window.ntSupabase.auth.signOut()},ico('log-out',18),'Cerrar sesión')));
+ return d;
+}
+function avisoInstalar(){
+ if(!puedeInstalar()||ocultadoHace()<7*864e5)return null;
+ return h('section',{class:'al-instalar al-entra'},h('span',{class:'al-instalar-icono','aria-hidden':'true'},ico('download',20)),
+  h('div',{},h('strong',{},'Tenla siempre a mano'),h('p',{},esIOS()?'Agrega NuTraining a tu pantalla de inicio y ábrela como una app.':'Instala NuTraining en tu celular: un toque y queda en tu pantalla de inicio.')),
+  h('div',{class:'al-instalar-acciones'},h('button',{type:'button',class:'al-boton',onclick:()=>instalar()},esIOS()?'Cómo hacerlo':'Instalar'),h('button',{type:'button',class:'al-boton al-boton-suave',onclick:()=>{ocultarInstalar();pintar();}},'Ahora no')));
+}
+document.addEventListener('click',e=>{const m=document.querySelector('.al-menu[open]');if(m&&!m.contains(e.target))m.open=false;});
+alCambiarInstalar(()=>{if(app&&!app.hidden)pintar();});
 
 function avisar(texto){const a=app.querySelector('.al-aviso');if(!a)return;a.textContent=texto;a.classList.add('se-ve');clearTimeout(avisar.t);avisar.t=setTimeout(()=>{a.classList.remove('se-ve');setTimeout(()=>{a.textContent='';},300);},6000);}
 
