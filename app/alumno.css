@@ -747,3 +747,52 @@ path.cs-proyectado{fill:url(#cs-trama);stroke:var(--cs-s1);stroke-width:1}
 
 .nt-consulta .cs-panel-cab .cs-link{white-space:nowrap}
 @media(max-width:760px){.nt-consulta .cs-cartera td>.cs-hueco{justify-self:start}}
+
+/* ---- Chat: referencias a la sesión, respuestas y eliminar ---- */
+.al-chat{overflow:visible}
+.al-chat-pie{position:sticky;bottom:0;z-index:2;border-top:1px solid var(--al-linea);background:var(--al-sup);border-radius:0 0 4px 4px}
+.al-chat-pie .al-chat-escribir{border-top:0}
+#nt-alumno .al-adjuntar{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:46px;min-height:46px;padding:0 12px;border:1px solid var(--al-linea);border-radius:4px;background:transparent;color:var(--al-tinta);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+#nt-alumno .al-adjuntar[aria-expanded=true]{background:var(--al-elev);border-color:var(--al-tinta)}
+@media(max-width:480px){#nt-alumno .al-adjuntar{padding:0}#nt-alumno .al-adjuntar span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+.al-adjuntos{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px 0}
+.al-adjunto{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:3px 3px 3px 10px;border-radius:4px;background:var(--al-elev);font-size:13px;font-weight:600;color:var(--al-tinta)}
+.al-adjunto>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.al-adjunto>svg{flex:none}
+#nt-alumno .al-quitar{flex:none;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:4px;background:transparent;color:inherit;cursor:pointer}
+.al-selector{max-height:min(44vh,360px);overflow:auto;padding:8px 12px 10px;border-bottom:1px solid var(--al-linea)}
+.al-selector-cab{display:flex;align-items:center;justify-content:space-between;font-size:14px}
+.al-selector ul{margin:0;padding:0;list-style:none}
+.al-selector li{border-top:1px solid var(--al-linea)}
+#nt-alumno .al-selector-sesion{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:46px;padding:6px 4px;border:0;border-radius:0;background:transparent;color:var(--al-tinta);font:inherit;font-size:14.5px;text-align:left;cursor:pointer}
+.al-selector li.es-elegida .al-selector-sesion{font-weight:600}
+.al-selector-sesion small{flex:none;font-size:12.5px;color:var(--al-suave)}
+.al-selector-partes{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 10px}
+#nt-alumno .al-chip-parte{min-height:36px;padding:0 12px;border:1px solid var(--al-linea);border-radius:4px;background:var(--al-elev);color:var(--al-tinta);font:inherit;font-size:13px;cursor:pointer}
+#nt-alumno .al-chip-parte:hover{border-color:var(--al-tinta)}
+#nt-alumno .al-burbuja button{font:inherit;color:inherit;cursor:pointer}
+#nt-alumno .al-burbuja-sesion{align-self:flex-start;max-width:100%;min-height:30px;padding:3px 8px;border:0;border-radius:4px;background:color-mix(in srgb,currentColor 12%,transparent);font-size:12.5px;font-weight:600;text-align:left;opacity:1}
+#nt-alumno .al-cita{display:flex;flex-direction:column;align-items:flex-start;gap:1px;max-width:100%;padding:5px 9px;border:0;border-radius:4px;background:color-mix(in srgb,currentColor 9%,transparent);font-size:12.5px;text-align:left}
+.al-cita b{font-weight:600}.al-cita span{opacity:.85;overflow-wrap:anywhere}
+#nt-alumno .al-msj-mas{display:inline-grid;place-items:center;width:32px;height:26px;margin:-3px -7px -3px 0;padding:0;border:0;border-radius:4px;background:transparent}
+#nt-alumno .al-msj-mas:hover,#nt-alumno .al-msj-mas[aria-expanded=true]{background:color-mix(in srgb,currentColor 14%,transparent)}
+.al-msj-acciones{display:flex;flex-wrap:wrap;gap:6px;padding-top:7px;border-top:1px solid color-mix(in srgb,currentColor 22%,transparent)}
+#nt-alumno .al-msj-acciones button{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid color-mix(in srgb,currentColor 35%,transparent);border-radius:4px;background:transparent;font-size:13px;font-weight:600}
+.al-msj-acciones.es-confirmar{flex-direction:column;font-size:13.5px;font-weight:600}
+.al-msj-acciones.es-confirmar>div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+#nt-alumno .al-msj-acciones.es-confirmar button.es-peligro{background:#a3362a;border-color:#a3362a;color:#fff}
+.al-burbuja.es-enviando{opacity:.65}
+.al-ejercicio-acc{display:flex;align-items:center;gap:6px;flex:none}
+.al-bloque-cab{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#nt-alumno .al-preguntar{flex:none;display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid var(--al-linea);border-radius:4px;background:transparent;color:var(--al-tinta);cursor:pointer}
+#nt-alumno .al-preguntar:hover{border-color:var(--al-tinta);background:var(--al-elev)}
+#nt-alumno .al-preguntar-sesion{align-self:flex-start;margin:4px 0 10px}
+.al-senalado{outline:2px solid var(--al-tinta);outline-offset:3px;border-radius:4px}
+.cs-medidor-falta{color:#9a4a23}
+:root[data-theme=dark] .cs-medidor-falta{color:var(--cs-s2)}
+
+/* Alineación: el menú «···» a la misma altura que el botón de tema, y Video junto al botón de mensaje */
+#nt-alumno .al-barra .al-menu{margin:0;align-self:center}
+#nt-alumno .al-menu>summary.al-icono{margin:0;border-radius:4px}
+#nt-alumno .al-ejercicio-acc>.al-video{margin:0;height:44px;min-height:44px;box-sizing:border-box}
+#nt-alumno .al-ejercicio-acc>.al-preguntar{width:44px;height:44px;margin:0}

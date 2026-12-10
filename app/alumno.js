@@ -42,16 +42,17 @@ const hecha=id=>{try{return localStorage.getItem(claveHecha(id))==='1';}catch{re
 const marcar=(id,v)=>{try{v?localStorage.setItem(claveHecha(id),'1'):localStorage.removeItem(claveHecha(id));}catch{}};
 
 const vistaInicial=()=>/alimentaci/.test(location.hash)?'nutricion':/mensajes/.test(location.hash)?'mensajes':'entreno';
-let app,estado={cargado:false,error:'',datos:null,semana:lunes(hoy()),abiertas:new Set(),cambiadas:new Set(),vivo:false,primera:true,vista:vistaInicial(),animar:true,nutricionNueva:false,borradores:new Map(),fbAbiertos:new Set(),chat:''};
+let chatBajado=false;
+let app,estado={cargado:false,error:'',datos:null,semana:lunes(hoy()),abiertas:new Set(),cambiadas:new Set(),vivo:false,primera:true,vista:vistaInicial(),animar:true,nutricionNueva:false,borradores:new Map(),fbAbiertos:new Set(),chat:'',ref:null,cita:null,acciones:null,borrar:null,selector:false};
 let firmas=new Map(),firmaNutricion='',version=-1,cargando=null,otraVez=false;
 const num=(v,d=1)=>Number(v).toLocaleString('es-CL',{maximumFractionDigits:d});
 const fechaLarga=s=>s?fecha(s).toLocaleDateString('es-CL',{day:'numeric',month:'long',year:'numeric'}):'';
-function irA(vista){if(estado.vista===vista)return;estado.vista=vista;estado.animar=true;if(vista==='nutricion')estado.nutricionNueva=false;try{history.replaceState(null,'',vista==='nutricion'?'#alimentacion':vista==='mensajes'?'#mensajes':location.pathname+location.search);}catch{}pintar();window.scrollTo({top:0});if(vista==='mensajes')verMensajes();}
+function irA(vista){if(estado.vista===vista)return;estado.vista=vista;estado.animar=true;if(vista==='nutricion')estado.nutricionNueva=false;try{history.replaceState(null,'',vista==='nutricion'?'#alimentacion':vista==='mensajes'?'#mensajes':location.pathname+location.search);}catch{}pintar();window.scrollTo({top:0});if(vista==='mensajes'){verMensajes();bajarChat();}}
 
 // Un ejercicio en una línea: series × reps · descanso · esfuerzo, y el video al lado. Lo largo
 // (carga descrita, indicaciones, adaptación) queda plegado en «Detalles».
 const corto=v=>{const t=String(v||'').trim();return t&&t.length<=14?t:'';};
-function ejercicio(b){
+function ejercicio(b,s){
  const video=enlace(b.videoUrl),linea=[];
  if(corto(b.sets)||corto(b.reps))linea.push([corto(b.sets),corto(b.reps)].filter(Boolean).join(' × '));
  if(corto(b.load))linea.push(corto(b.load));
@@ -60,13 +61,19 @@ function ejercicio(b){
  if(corto(b.rpe))linea.push('esfuerzo '+corto(b.rpe)+(/^\d+(?:[.,]\d+)?$/.test(corto(b.rpe))?'/10':''));
  const largos=[['Carga',b.load],['Descanso',b.rest],['Tempo',b.tempo],['Esfuerzo',b.rpe]].filter(([,v])=>String(v||'').trim()&&!corto(v));
  const extra=[...largos.map(([k,v])=>h('p',{class:'al-texto'},h('strong',{},k+': '),v)),b.body?h('p',{class:'al-texto'},rico(b.body,b.mentions)):null,b.scaling?h('p',{class:'al-texto'},h('strong',{},'Si te cuesta: '),rico(b.scaling,b.mentions)):null].filter(Boolean);
- return h('li',{class:'al-bloque al-ejercicio'},
+ return h('li',{class:'al-bloque al-ejercicio','data-parte':b.title||null},
   h('div',{class:'al-ejercicio-cab'},h('div',{},b.title?h('h5',{},b.title):null,linea.length?h('p',{class:'al-linea'},linea.join(' · ')):null),
-   video?h('a',{class:'al-video',href:video,target:'_blank',rel:'noopener'},ico('play',16),'Video',b.title?h('span',{class:'al-oculto'},' de '+b.title):null):null),
+   h('div',{class:'al-ejercicio-acc'},video?h('a',{class:'al-video',href:video,target:'_blank',rel:'noopener'},ico('play',16),'Video',b.title?h('span',{class:'al-oculto'},' de '+b.title):null):null,
+    botonPreguntar(s,b.title))),
   extra.length?h('details',{class:'al-mas'},h('summary',{},'Detalles'),...extra):null);
 }
-function bloque(b){
- if(b.kind==='exercise')return ejercicio(b);
+// Un toque para escribirle a tu profesional sobre este ejercicio, ya adjunto al mensaje.
+function botonPreguntar(s,parte){
+ if(!parte||!estado.datos?.vinculado)return null;
+ return h('button',{type:'button',class:'al-preguntar','aria-label':'Escribir sobre '+parte,title:'Escribirle sobre esto',onclick:()=>preguntar(s,parte)},ico('message-circle',16));
+}
+function bloque(b,s){
+ if(b.kind==='exercise')return ejercicio(b,s);
  const video=enlace(b.videoUrl),partes=[];
  if(b.kind==='circuit'){
   const linea=[b.format&&b.format!=='Libre'?b.format:'',b.rounds?b.rounds+' rondas':'',b.work?b.work+' s de trabajo':'',b.interval?b.interval+' s por intervalo':'',b.rest?'descanso '+b.rest:''].filter(Boolean);
@@ -75,7 +82,7 @@ function bloque(b){
  if(b.body){if(b.kind==='list'||b.kind==='circuit')partes.push(h('ul',{class:'al-lista'},b.body.split('\n').filter(x=>x.trim()).map(x=>h('li',{},rico(x,b.mentions)))));else partes.push(h('p',{class:'al-texto'},rico(b.body,b.mentions)));}
  if(b.scaling)partes.push(h('p',{class:'al-texto al-adaptacion'},h('strong',{},'Adaptación: '),rico(b.scaling,b.mentions)));
  if(video)partes.push(h('a',{class:'al-video',href:video,target:'_blank',rel:'noopener'},ico('play',16),'Ver video',b.title?h('span',{class:'al-oculto'},' de '+b.title):null));
- return h('li',{class:'al-bloque'},b.title?h('h5',{},b.title):null,...partes);
+ return h('li',{class:'al-bloque','data-parte':b.title||null},b.title?h('div',{class:'al-bloque-cab'},h('h5',{},b.title),botonPreguntar(s,b.title)):null,...partes);
 }
 
 function detalle(s){
@@ -84,9 +91,10 @@ function detalle(s){
  return h('div',{class:'al-detalle'+(estado.recien===s.id?' al-abre':''),id:'al-detalle-'+s.id},
   s.goal?h('p',{class:'al-objetivo'},s.goal):null,
   fases.length?fases.map(f=>f.bloques.some(b=>b.kind==='exercise')
-   ?h('section',{class:'al-fase'},h('h4',{},f.nombre),h('ol',{class:'al-bloques'},f.bloques.map(bloque)))
-   :h('details',{class:'al-fase al-fase-plegada'},h('summary',{},h('span',{},f.nombre),h('small',{},f.bloques.map(b=>b.title).filter(Boolean).join(' · ')),h('span',{class:'al-flecha'},ico('chevron-down'))),h('ol',{class:'al-bloques'},f.bloques.map(bloque))))
+   ?h('section',{class:'al-fase'},h('h4',{},f.nombre),h('ol',{class:'al-bloques'},f.bloques.map(b=>bloque(b,s))))
+   :h('details',{class:'al-fase al-fase-plegada'},h('summary',{},h('span',{},f.nombre),h('small',{},f.bloques.map(b=>b.title).filter(Boolean).join(' · ')),h('span',{class:'al-flecha'},ico('chevron-down'))),h('ol',{class:'al-bloques'},f.bloques.map(b=>bloque(b,s)))))
   :h('p',{class:'al-texto'},'Esta sesión no tiene ejercicios cargados.'),
+  estado.datos?.vinculado?h('button',{type:'button',class:'al-boton al-boton-suave al-preguntar-sesion',onclick:()=>preguntar(s,'')},ico('message-circle',16),'Escribir sobre esta sesión'):null,
   feedback(s,lista));
 }
 
@@ -234,43 +242,105 @@ function pestanas(){
 const horaCorta=f=>new Date(f).toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'});
 const claveDia=f=>new Date(f).toLocaleDateString('sv');
 function etiquetaDia(f){const d=claveDia(f);if(d===claveDia(new Date()))return 'Hoy';if(d===claveDia(new Date(Date.now()-864e5)))return 'Ayer';const t=new Date(f).toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long'});return t[0].toUpperCase()+t.slice(1);}
+const fechaRef=f=>f?fecha(f).toLocaleDateString('es-CL',{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,''):'';
+const enfocarChat=()=>setTimeout(()=>{document.getElementById('al-msj-chat')?.focus({preventScroll:true});},60);
+function preguntar(s,parte){
+ estado.ref={sessionId:s.id,sesion:s.title||'Sesión',fecha:s.date,parte:parte||''};estado.selector=false;
+ irA('mensajes');enfocarChat();
+}
+// Tocar la referencia de un mensaje abre esa sesión (y ese ejercicio).
+function verSesion(m){
+ const s=estado.datos?.sesiones.find(x=>x.id===m.sessionId);
+ if(!s){avisar('Esa sesión ya no está disponible.');return;}
+ estado.semana=lunes(s.date);estado.abiertas.add(s.id);irA('entreno');
+ setTimeout(()=>{const d=document.getElementById('al-detalle-'+s.id);if(!d)return;
+  const bloque=m.parte?[...d.querySelectorAll('[data-parte]')].find(x=>x.dataset.parte===m.parte):null;
+  if(bloque){bloque.closest('details')?.setAttribute('open','');bloque.classList.add('al-senalado');}
+  (bloque||d.closest('.al-sesion'))?.scrollIntoView({block:bloque?'center':'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});},80);
+}
+const extracto=t=>t.length>70?t.slice(0,70)+'…':t;
+function irAMensaje(id){const el=document.getElementById('al-m-'+id);if(!el)return;el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.add('al-senalado');setTimeout(()=>el.classList.remove('al-senalado'),1600);}
+function acciones(m,mia){
+ if(estado.borrar===m.id)return h('div',{class:'al-msj-acciones es-confirmar',role:'alertdialog','aria-label':'Confirmar eliminación'},
+  h('span',{},'¿Eliminar este mensaje? Se borra también para tu profesional.'),
+  h('div',{},h('button',{type:'button',onclick:()=>{estado.borrar=null;estado.acciones=null;pintar();}},'Cancelar'),
+   h('button',{type:'button',class:'es-peligro','data-confirmar-borrar':m.id,onclick:e=>eliminar(m,e.currentTarget)},ico('trash-2',14),'Sí, eliminar')));
+ return h('div',{class:'al-msj-acciones'},
+  h('button',{type:'button',onclick:()=>{estado.cita=m.id;estado.acciones=null;pintar();enfocarChat();}},ico('reply',14),'Responder'),
+  mia?h('button',{type:'button',class:'es-peligro',onclick:()=>{estado.borrar=m.id;pintar();}},ico('trash-2',14),'Eliminar'):null);
+}
+async function eliminar(m,boton){
+ boton.disabled=true;
+ try{const r=await fetch('/api/alumno/mensajes/'+m.id,{method:'DELETE'}),d=await r.json().catch(()=>({}));
+  if(!r.ok&&r.status!==404)throw new Error(d.error||'No se pudo eliminar. Intenta de nuevo.');
+  estado.datos.mensajes=(estado.datos.mensajes||[]).filter(x=>x.id!==m.id);estado.borrar=estado.acciones=null;if(estado.cita===m.id)estado.cita=null;pintar();avisar('Mensaje eliminado.');}
+ catch(e){boton.disabled=false;avisar(e.message||'No se pudo eliminar.');}
+}
+// Elegir de qué hablas: las sesiones cercanas; al tocar una se adjunta y puedes precisar el ejercicio.
+function selector(){
+ const t=hoy(),cerca=estado.datos.sesiones.filter(s=>s.date>=mover(t,-14)&&s.date<=mover(t,7)).slice().sort((a,b)=>Math.abs(fecha(a.date)-fecha(t))-Math.abs(fecha(b.date)-fecha(t))).slice(0,8).sort((a,b)=>b.date.localeCompare(a.date));
+ return h('div',{class:'al-selector',role:'group','aria-label':'Elegir sesión'},
+  h('div',{class:'al-selector-cab'},h('strong',{},'¿Sobre qué sesión?'),h('button',{type:'button',class:'al-quitar','aria-label':'Cerrar',onclick:()=>{estado.selector=false;pintar();}},ico('x',16))),
+  cerca.length?h('ul',{},cerca.map(s=>{const elegida=estado.ref?.sessionId===s.id,partes=[...new Set((s.blocks||[]).map(b=>String(b.title||'').trim()).filter(Boolean))];
+   return h('li',{class:elegida?'es-elegida':''},
+    h('button',{type:'button',class:'al-selector-sesion','aria-pressed':elegida?'true':'false',onclick:()=>{estado.ref={sessionId:s.id,sesion:s.title||'Sesión',fecha:s.date,parte:''};if(!partes.length)estado.selector=false;pintar();if(!partes.length)enfocarChat();}},
+     h('span',{},s.title||'Sesión'),h('small',{},s.date===t?'Hoy':fechaRef(s.date))),
+    elegida&&partes.length?h('div',{class:'al-selector-partes'},[['','Toda la sesión'],...partes.map(x=>[x,x])].map(([v,n])=>h('button',{type:'button',class:'al-chip-parte',onclick:()=>{estado.ref.parte=v;estado.selector=false;pintar();enfocarChat();}},n))):null);}))
+  :h('p',{class:'al-texto'},'Aún no hay sesiones publicadas para elegir.'));
+}
+function adjuntos(porId){
+ const cita=estado.cita?porId.get(estado.cita):null,r=estado.ref;
+ if(!cita&&!r)return null;
+ return h('div',{class:'al-adjuntos'},
+  cita?h('span',{class:'al-adjunto'},ico('reply',14),h('span',{},'Respondes: '+extracto(cita.texto)),h('button',{type:'button',class:'al-quitar','aria-label':'Quitar respuesta',onclick:()=>{estado.cita=null;pintar();}},ico('x',14))):null,
+  r?h('span',{class:'al-adjunto'},ico('dumbbell',14),h('span',{},r.sesion+(r.parte?' · '+r.parte:'')),h('button',{type:'button',class:'al-quitar','aria-label':'Quitar sesión',onclick:()=>{estado.ref=null;pintar();}},ico('x',14))):null);
+}
 function conversacion(){
  const d=estado.datos;
  if(!d?.vinculado)return h('p',{class:'al-texto'},'Cuando tu profesional te asigne, podrán escribirse aquí.');
- const lista=(d.mensajes||[]).slice().reverse(),items=[];let dia='';
+ const lista=(d.mensajes||[]).slice().reverse(),porId=new Map(lista.map(m=>[m.id,m])),items=[];let dia='';
  for(const m of lista){
   const k=claveDia(m.fecha);if(k!==dia){dia=k;items.push(h('li',{class:'al-chat-dia'},h('span',{},etiquetaDia(m.fecha))));}
-  const suyo=m.autor==='profesional';
-  items.push(h('li',{class:'al-burbuja '+(suyo?'es-profe':'es-mia')},
-   m.sesion?h('span',{class:'al-burbuja-sesion'},ico('dumbbell',14),m.sesion):null,
+  const suyo=m.autor==='profesional',cita=m.respondeA?porId.get(m.respondeA):null,abierto=estado.acciones===m.id;
+  items.push(h('li',{class:'al-burbuja '+(suyo?'es-profe':'es-mia')+(abierto?' con-acciones':'')+(m.enviando?' es-enviando':''),id:'al-m-'+m.id},
+   cita?h('button',{type:'button',class:'al-cita',onclick:()=>irAMensaje(cita.id)},h('b',{},cita.autor==='profesional'?'Tu profesional':'Tú'),h('span',{},extracto(cita.texto))):null,
+   m.sesion?h('button',{type:'button',class:'al-burbuja-sesion',title:'Ver la sesión',onclick:()=>verSesion(m)},ico('dumbbell',14),h('span',{},m.sesion+(m.parte?' · '+m.parte:'')),ico('chevron-right',14)):null,
    m.sensacion?h('span',{class:'al-sensacion es-'+m.sensacion},nombreSensacion(m.sensacion)):null,
    h('p',{},m.texto),
-   h('small',{},horaCorta(m.fecha),suyo?null:(m.leido?h('span',{class:'al-visto'},ico('check-check',14),'Visto'):h('span',{},ico('check',14),'Enviado')))));
+   h('small',{},horaCorta(m.fecha),suyo?null:m.enviando?h('span',{},'Enviando…'):(m.leido?h('span',{class:'al-visto'},ico('check-check',14),'Visto'):h('span',{},ico('check',14),'Enviado')),
+    m.enviando?null:h('button',{type:'button',class:'al-msj-mas','aria-label':'Responder o eliminar','aria-expanded':abierto?'true':'false',onclick:()=>{estado.acciones=abierto?null:m.id;estado.borrar=null;pintar();}},ico('ellipsis',16))),
+   abierto?acciones(m,!suyo):null));
  }
  const area=h('textarea',{id:'al-msj-chat',class:'al-msj al-chat-texto',rows:'1',maxlength:'2000',placeholder:'Escribe a tu profesional…',
   oninput:e=>{estado.chat=e.target.value;e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,140)+'px';},
-  onkeydown:e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();enviarChat(e.target.closest('form').querySelector('button'));}}});
+  onkeydown:e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();enviarChat();}}});
  area.value=estado.chat;
  return h('section',{class:'al-chat','aria-label':'Conversación con tu profesional'},
   h('div',{class:'al-chat-cab'},sello('al-chat-sello'),h('div',{},h('strong',{},d.entrenadores?.join(' y ')||'Tu profesional'),h('small',{},'Te responde aquí mismo. Cuéntale dudas, molestias o cómo vas.'))),
   items.length?h('ol',{class:'al-chat-lista','aria-live':'polite'},items):h('p',{class:'al-chat-vacio'},'Aún no se han escrito. Puedes preguntarle lo que quieras sobre tu plan.'),
-  h('form',{class:'al-chat-escribir',onsubmit:e=>{e.preventDefault();enviarChat(e.currentTarget.querySelector('button'));}},
-   h('label',{class:'al-oculto',for:'al-msj-chat'},'Mensaje para tu profesional'),area,
-   h('button',{type:'submit',class:'al-boton al-enviar','aria-label':'Enviar'},ico('send',18))));
+  h('div',{class:'al-chat-pie'},
+   estado.selector?selector():null,
+   adjuntos(porId),
+   h('form',{class:'al-chat-escribir',onsubmit:e=>{e.preventDefault();enviarChat();}},
+    h('button',{type:'button',class:'al-adjuntar','aria-label':'Hablar de una sesión','aria-expanded':estado.selector?'true':'false',onclick:()=>{estado.selector=!estado.selector;pintar();}},ico('dumbbell',18),h('span',{},'Sesión')),
+    h('label',{class:'al-oculto',for:'al-msj-chat'},'Mensaje para tu profesional'),area,
+    h('button',{type:'submit',class:'al-boton al-enviar','aria-label':'Enviar'},ico('send',18)))));
 }
-async function enviarChat(boton){
+// El mensaje aparece al instante; si falla, vuelve al cuadro para reintentar.
+async function enviarChat(){
  const texto=(document.getElementById('al-msj-chat')?.value||estado.chat).trim();
  if(!texto){document.getElementById('al-msj-chat')?.focus();return;}
- boton.disabled=true;
- try{const r=await fetch('/api/alumno/mensajes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({texto})}),d=await r.json().catch(()=>({}));
+ const ref=estado.ref,cita=estado.cita,temp={id:'tmp-'+Date.now(),autor:'alumno',texto,fecha:new Date().toISOString(),sessionId:ref?.sessionId||'',sesion:ref?.sesion||'',parte:ref?.parte||'',respondeA:cita||'',enviando:true};
+ estado.datos.mensajes=[temp,...(estado.datos.mensajes||[])];estado.chat='';estado.ref=estado.cita=null;estado.selector=false;pintar();document.getElementById('al-msj-chat')?.focus({preventScroll:true});bajarChat();
+ const quitar=()=>(estado.datos.mensajes||[]).filter(x=>x.id!==temp.id);
+ try{const r=await fetch('/api/alumno/mensajes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({texto,sessionId:ref?.sessionId||'',parte:ref?.parte||'',respondeA:cita||''})}),d=await r.json().catch(()=>({}));
   if(!r.ok)throw new Error(d.error||'No se pudo enviar. Intenta de nuevo.');
-  estado.datos.mensajes=[d.mensaje,...(estado.datos.mensajes||[])];estado.chat='';pintar();
-  const t=document.getElementById('al-msj-chat');t?.focus({preventScroll:true});bajarChat();}
- catch(e){boton.disabled=false;avisar(e.message||'No se pudo enviar.');}
+  const resto=quitar().filter(x=>x.id!==d.mensaje.id);estado.datos.mensajes=[d.mensaje,...resto];pintar();bajarChat();}
+ catch(e){estado.datos.mensajes=quitar();estado.chat=estado.chat||texto;estado.ref=estado.ref||ref;estado.cita=estado.cita||cita;pintar();avisar(e.message||'No se pudo enviar.');}
 }
 const bajarChat=()=>requestAnimationFrame(()=>{const l=app.querySelector('.al-chat-lista');if(l)l.lastElementChild?.scrollIntoView({block:'end'});});
 async function verMensajes(){
- const pend=(estado.datos?.mensajes||[]).filter(m=>m.autor==='profesional'&&!m.leido);bajarChat();
+ const pend=(estado.datos?.mensajes||[]).filter(m=>m.autor==='profesional'&&!m.leido);
  if(!pend.length)return;
  pend.forEach(m=>{m.leido=true;});pintar();bajarChat();
  try{await fetch('/api/alumno/mensajes/vistos',{method:'POST'});}catch{}
@@ -362,7 +432,7 @@ async function cargar(){
    }
    firmas=nuevas;firmaNutricion=fn;version=datos.version;estado={...estado,datos,cargado:true,error:'',primera:false};
   }catch(e){estado.error=(e instanceof TypeError||/fetch|network|load failed/i.test(e?.message||''))?'No hay conexión a internet. Revisa tu señal e intenta de nuevo.':(e.message||'Revisa tu conexión e intenta de nuevo.');if(!estado.datos)estado.cargado=false;}
-  pintar();if(estado.vista==='mensajes'&&estado.datos)verMensajes();
+  pintar();if(estado.vista==='mensajes'&&estado.datos){verMensajes();if(!chatBajado){chatBajado=true;bajarChat();}}
   if(estado.cambiadas.size){const anunciadas=[...estado.cambiadas];setTimeout(()=>{for(const id of anunciadas)estado.cambiadas.delete(id);pintar();},20000);}
  })();
  try{return await cargando;}finally{cargando=null;if(otraVez){otraVez=false;cargar();}}

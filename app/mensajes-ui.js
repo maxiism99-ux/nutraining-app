@@ -2,7 +2,8 @@
 // A la izquierda, los alumnos (los que tienen mensajes sin leer primero); a la derecha, la conversación
 // con burbujas de los dos lados, la sesión de la que habla el alumno y cómo se sintió, y un cuadro para
 // escribirle. El profesional ve «Visto» cuando el alumno abrió lo suyo. Se revisa cada minuto
-// (cada 15 segundos con la ventana abierta).
+// (cada 6 segundos con la ventana abierta).
+// Cada mensaje se puede responder o (si es tuyo) eliminar, y puedes adjuntar una sesión o un ejercicio.
 import {icon} from './icons.js';
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -18,7 +19,10 @@ function corto(f){if(!f)return '';const d=diaClave(f);if(d===diaClave(new Date()
 const pedir=async(ruta,opciones={})=>{const r=await fetch(ruta,{...opciones,headers:{'Content-Type':'application/json'}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'No se pudo completar.');return d;};
 
 let conversaciones=[],noLeidos=0,alCambiar=()=>{},actual=null,cargada=false;
-const borradores=new Map();
+const borradores=new Map(),adjuntos=new Map(),sesionesDe=new Map(); // por alumno: texto, {ref,cita} y sus sesiones
+let acciones=null,borrar=null,selector=false;
+const adj=()=>{let a=adjuntos.get(actual);if(!a)adjuntos.set(actual,a={ref:null,cita:null});return a;};
+const extracto=t=>t.length>70?t.slice(0,70)+'…':t;
 export const resumenMensajes=()=>({noLeidos,total:conversaciones.reduce((n,c)=>n+c.mensajes.filter(m=>m.autor==='alumno').length,0)});
 export function alCambiarMensajes(fn){alCambiar=fn;}
 
@@ -48,22 +52,58 @@ function pintarLista(){
  $('.nt-chat-personas').innerHTML=lista.length?lista.map(persona).join('')
   :`<li class="nt-chat-nadie">${conversaciones.length?'Nadie con ese nombre.':'Cuando actives la cuenta de un alumno, podrás escribirle desde aquí.'}</li>`;
 }
-function burbuja(m){
- const mio=m.autor==='profesional';
- return `<li class="nt-burbuja ${mio?'es-mia':'es-suya'}">
-  ${m.sesion?`<span class="nt-burbuja-sesion">${icon('dumbbell',{size:14})}${esc(m.sesion)}${m.fechaSesion?' · '+esc(fechaSesion(m.fechaSesion)):''}</span>`:''}
+function burbuja(m,porId,nombre){
+ const mio=m.autor==='profesional',cita=m.respondeA?porId.get(m.respondeA):null,abierto=acciones===m.id;
+ return `<li class="nt-burbuja ${mio?'es-mia':'es-suya'}${m.enviando?' es-enviando':''}" data-msj="${esc(m.id)}">
+  ${cita?`<button type="button" class="nt-cita" data-ir-msj="${esc(cita.id)}"><b>${cita.autor==='profesional'?'Tú':esc(nombre)}</b><span>${esc(extracto(cita.texto))}</span></button>`:''}
+  ${m.sesion?`<span class="nt-burbuja-sesion">${icon('dumbbell',{size:14})}${esc(m.sesion)}${m.parte?' · '+esc(m.parte):''}${m.fechaSesion?' · '+esc(fechaSesion(m.fechaSesion)):''}</span>`:''}
   ${m.sensacion?`<span class="nt-mensaje-sensacion es-${esc(m.sensacion)}">${esc(SENSACION[m.sensacion]||'')}</span>`:''}
   <p>${esc(m.texto)}</p>
-  <span class="nt-burbuja-pie"><time datetime="${esc(m.fecha)}">${hora(m.fecha)}</time>${mio?(m.leido?`<span class="nt-visto">${icon('check-check',{size:14})}Visto</span>`:`<span>${icon('check',{size:14})}Enviado</span>`):''}</span>
+  <span class="nt-burbuja-pie"><time datetime="${esc(m.fecha)}">${hora(m.fecha)}</time>${mio?(m.enviando?'<span>Enviando…</span>':m.leido?`<span class="nt-visto">${icon('check-check',{size:14})}Visto</span>`:`<span>${icon('check',{size:14})}Enviado</span>`):''}
+   ${m.enviando?'':`<button type="button" class="nt-msj-mas" data-mas="${esc(m.id)}" aria-expanded="${abierto}" aria-label="Responder o eliminar">${icon('ellipsis',{size:16})}</button>`}</span>
+  ${abierto?(borrar===m.id?`<div class="nt-msj-acciones es-confirmar" role="alertdialog" aria-label="Confirmar eliminación"><span>¿Eliminar este mensaje? Se borra también del teléfono de tu alumno.</span><div><button type="button" data-no-borrar>Cancelar</button><button type="button" class="es-peligro" data-si-borrar="${esc(m.id)}">${icon('trash-2',{size:14})}Sí, eliminar</button></div></div>`
+   :`<div class="nt-msj-acciones"><button type="button" data-responder="${esc(m.id)}">${icon('reply',{size:14})}Responder</button>${mio?`<button type="button" data-borrar="${esc(m.id)}">${icon('trash-2',{size:14})}Eliminar</button>`:''}</div>`):''}
  </li>`;
+}
+// Solo la lista de mensajes: así llegan mensajes nuevos sin interrumpir lo que estás escribiendo.
+function pintarMensajes(abajo=false){
+ const c=conversaciones.find(x=>x.patientId===actual),lista=$('.nt-chat-mensajes');if(!c||!lista)return;
+ const pegado=abajo||lista.scrollHeight-lista.scrollTop-lista.clientHeight<60,antes=lista.scrollTop,porId=new Map(c.mensajes.map(m=>[m.id,m])),nombre=c.nombre.split(' ')[0];
+ let dia='',items='';
+ for(const m of c.mensajes){const d=diaClave(m.fecha);if(d!==dia){dia=d;items+=`<li class="nt-chat-dia"><span>${esc(etiquetaDia(m.fecha))}</span></li>`;}items+=burbuja(m,porId,nombre);}
+ lista.innerHTML=items||`<li class="nt-chat-inicio">Escríbele a ${esc(nombre)} para comenzar. Lo verá en su teléfono, en la pestaña Mensajes.</li>`;
+ lista.scrollTop=pegado?lista.scrollHeight:antes;
+}
+// Sobre el cuadro de texto: la sesión o el mensaje al que te refieres, y la lista para elegir sesión.
+function pintarAdjuntos(){
+ const caja=$('.nt-chat-adjuntos'),c=conversaciones.find(x=>x.patientId===actual);if(!caja||!c)return;
+ const a=adj(),cita=a.cita?c.mensajes.find(m=>m.id===a.cita):null,ses=sesionesDe.get(actual);
+ let h='';
+ if(selector){
+  h+=`<div class="nt-selector" role="group" aria-label="Elegir sesión"><div class="nt-selector-cab"><strong>¿Sobre qué sesión?</strong><button type="button" class="nt-quitar" data-cerrar-selector aria-label="Cerrar">${icon('x',{size:16})}</button></div>`;
+  if(!ses)h+='<p>Cargando sesiones…</p>';
+  else if(!ses.length)h+='<p>Aún no tiene sesiones publicadas en las últimas semanas.</p>';
+  else h+=`<ul>${ses.map(x=>{const el=a.ref?.sessionId===x.id;return `<li class="${el?'es-elegida':''}"><button type="button" class="nt-selector-sesion" data-sesion="${esc(x.id)}" aria-pressed="${el}"><span>${esc(x.titulo)}</span><small>${esc(fechaSesion(x.fecha))}</small></button>
+   ${el&&x.partes.length?`<div class="nt-selector-partes">${['',...x.partes].map((n,i)=>`<button type="button" data-parte="${i}">${esc(n||'Toda la sesión')}</button>`).join('')}</div>`:''}</li>`;}).join('')}</ul>`;
+  h+='</div>';
+ }
+ const chip=(ic,t,q,l)=>`<span class="nt-adjunto">${icon(ic,{size:14})}<span>${esc(t)}</span><button type="button" class="nt-quitar" ${q} aria-label="${l}">${icon('x',{size:14})}</button></span>`;
+ if(cita||a.ref)h+=`<div class="nt-adjuntos-chips">${cita?chip('reply','Respondes: '+extracto(cita.texto),'data-quitar-cita','Quitar respuesta'):''}${a.ref?chip('dumbbell',a.ref.sesion+(a.ref.parte?' · '+a.ref.parte:''),'data-quitar-ref','Quitar sesión'):''}</div>`;
+ caja.innerHTML=h;
+ $('.nt-chat-sesion')?.setAttribute('aria-expanded',String(selector));
+}
+async function abrirSelector(){
+ selector=!selector;pintarAdjuntos();
+ if(!selector)return;
+ const id=actual;
+ try{const d=await pedir('/api/mensajes/conversacion/'+encodeURIComponent(id)+'/sesiones');sesionesDe.set(id,d.sesiones);}catch(err){if(!sesionesDe.has(id))sesionesDe.set(id,[]);}
+ if(actual===id&&selector)pintarAdjuntos();
 }
 function pintarHilo(){
  const c=conversaciones.find(x=>x.patientId===actual),h=$('.nt-chat-hilo');
  dialogo.classList.toggle('con-hilo',!!c);
  if(!c){h.innerHTML=`<button type="button" class="nt-alumnos-cerrar nt-chat-cerrar" data-cerrar aria-label="Cerrar">${icon('x')}</button>
   <div class="nt-chat-vacio">${icon('messages-square',{size:28})}<p><b>${conversaciones.length?'Elige un alumno':'Aún no tienes conversaciones'}</b>${conversaciones.length?'Aquí ves todo lo que se han escrito, sesión por sesión.':'Activa la cuenta de un alumno desde Alumnos y podrán escribirse.'}</p></div>`;return;}
- let dia='',items='';
- for(const m of c.mensajes){const d=diaClave(m.fecha);if(d!==dia){dia=d;items+=`<li class="nt-chat-dia"><span>${esc(etiquetaDia(m.fecha))}</span></li>`;}items+=burbuja(m);}
  const b=borradores.get(c.patientId)||'';
  h.innerHTML=`<header class="nt-chat-cab">
    <button type="button" class="nt-chat-volver" data-volver aria-label="Volver a la lista">${icon('chevron-left')}</button>
@@ -72,20 +112,22 @@ function pintarHilo(){
    <button type="button" class="quiet nt-chat-plan" data-ver="${esc(c.patientId)}">${icon('calendar-days',{size:16})}<span>Ver su planificación</span></button>
    <button type="button" class="nt-alumnos-cerrar nt-chat-cerrar" data-cerrar aria-label="Cerrar">${icon('x')}</button>
   </header>
-  <ol class="nt-chat-mensajes" aria-live="polite">${items||`<li class="nt-chat-inicio">Escríbele a ${esc(c.nombre.split(' ')[0])} para comenzar. Lo verá en su teléfono, en la pestaña Mensajes.</li>`}</ol>
-  ${c.activo?`<form class="nt-chat-escribir" data-escribir>
+  <ol class="nt-chat-mensajes" aria-live="polite"></ol>
+  ${c.activo?`<div class="nt-chat-adjuntos"></div><form class="nt-chat-escribir" data-escribir>
+   <button type="button" class="nt-chat-sesion" data-selector aria-expanded="false" aria-label="Hablar de una sesión">${icon('dumbbell',{size:18})}<span>Sesión</span></button>
    <label class="sr-only" for="nt-chat-texto">Mensaje para ${esc(c.nombre)}</label>
    <textarea id="nt-chat-texto" rows="1" maxlength="2000" placeholder="Escribe a ${esc(c.nombre.split(' ')[0])}…">${esc(b)}</textarea>
    <button type="submit" class="primary">${icon('send',{size:16})}<span>Enviar</span></button>
    <p class="nt-chat-ayuda">Enter envía · Shift + Enter hace otra línea</p>
   </form>`:`<p class="nt-chat-sin">Esta persona ya no tiene acceso de alumno, así que no puede recibir mensajes nuevos.</p>`}`;
- const lista=h.querySelector('.nt-chat-mensajes');lista.scrollTop=lista.scrollHeight;
+ pintarMensajes(true);pintarAdjuntos();
  ajustarAlto(h.querySelector('textarea'));
 }
 const ajustarAlto=t=>{if(!t)return;t.style.height='auto';t.style.height=Math.min(t.scrollHeight,160)+'px';};
 function pintar(){pintarLista();pintarHilo();}
 
 async function abrirConversacion(id,foco=true){
+ if(id!==actual){acciones=borrar=null;selector=false;}
  actual=id;pintar();
  const c=conversaciones.find(x=>x.patientId===id);
  if(foco&&matchMedia('(pointer:fine)').matches)setTimeout(()=>$('#nt-chat-texto')?.focus({preventScroll:true}),40);
@@ -93,10 +135,11 @@ async function abrirConversacion(id,foco=true){
   try{await pedir('/api/mensajes/conversacion/'+encodeURIComponent(id)+'/leida',{method:'POST'});}catch{}}
 }
 export async function cargarMensajes(){
+ const pendientes=conversaciones.flatMap(c=>c.mensajes.filter(m=>m.enviando).map(m=>[c.patientId,m]));
  try{const d=await pedir('/api/mensajes');conversaciones=d.conversaciones||[];noLeidos=d.noLeidos||0;cargada=true;}catch{return;}
+ for(const [id,m] of pendientes)conversaciones.find(c=>c.patientId===id)?.mensajes.push(m);
  if(dialogo.open){
-  const escribiendo=document.activeElement?.id==='nt-chat-texto';
-  pintarLista();if(!escribiendo)pintarHilo();
+  pintarLista();if($('.nt-chat-mensajes'))pintarMensajes();else pintarHilo();
   const c=conversaciones.find(x=>x.patientId===actual);if(c?.noLeidos)abrirConversacion(actual,false);
  }
  alCambiar();
@@ -115,15 +158,29 @@ async function verPlanificacion(id){
  [...document.querySelectorAll('.office-rail nav button')].find(b=>b.textContent.trim()==='Planificación')?.click();
  for(let i=0;i<30;i++){const p=document.querySelector(`[data-nt="pick-person"][data-id="${CSS.escape(id)}"]`);if(p){if(p.getAttribute('aria-pressed')!=='true')p.click();return;}await new Promise(r=>setTimeout(r,100));}
 }
+const ordenar=()=>conversaciones.sort((a,b)=>(b.noLeidos>0)-(a.noLeidos>0)||String(b.mensajes.at(-1)?.fecha||'').localeCompare(String(a.mensajes.at(-1)?.fecha||'')));
+// El mensaje aparece al instante; si falla, vuelve al cuadro para reintentar.
 async function enviar(form){
- const c=conversaciones.find(x=>x.patientId===actual),t=form.querySelector('textarea'),b=form.querySelector('button[type=submit]'),texto=t.value.trim();
+ const c=conversaciones.find(x=>x.patientId===actual),t=form.querySelector('textarea'),texto=t.value.trim();
  if(!c||!texto){t.focus();return;}
- b.disabled=true;
- try{const d=await pedir('/api/mensajes/conversacion/'+encodeURIComponent(c.patientId),{method:'POST',body:JSON.stringify({texto})});
-  c.mensajes.push(d.mensaje);c.mensajes.forEach(m=>{if(m.autor==='alumno')m.leido=true;});borradores.delete(c.patientId);
-  conversaciones.sort((a,b)=>(b.noLeidos>0)-(a.noLeidos>0)||String(b.mensajes.at(-1)?.fecha||'').localeCompare(String(a.mensajes.at(-1)?.fecha||'')));
-  pintar();$('#nt-chat-texto')?.focus();alCambiar();}
- catch(err){b.disabled=false;let p=form.querySelector('.nt-chat-error');if(!p){p=document.createElement('p');p.className='nt-chat-error';p.setAttribute('role','alert');form.append(p);}p.textContent=err.message;}
+ const id=c.patientId,a={...adj()},temp={id:'tmp-'+Date.now(),autor:'profesional',texto,fecha:new Date().toISOString(),sesion:a.ref?.sesion||'',parte:a.ref?.parte||'',fechaSesion:a.ref?.fecha||'',respondeA:a.cita||'',enviando:true};
+ t.value='';ajustarAlto(t);borradores.delete(id);adjuntos.delete(id);selector=false;acciones=null;form.querySelector('.nt-chat-error')?.remove();
+ c.mensajes.push(temp);pintarAdjuntos();pintarMensajes(true);t.focus();
+ const actualizar=fn=>{const x=conversaciones.find(y=>y.patientId===id);if(x){x.mensajes=x.mensajes.filter(m=>m.id!==temp.id);fn?.(x);}};
+ try{const d=await pedir('/api/mensajes/conversacion/'+encodeURIComponent(id),{method:'POST',body:JSON.stringify({texto,sessionId:a.ref?.sessionId||'',parte:a.ref?.parte||'',respondeA:a.cita||''})});
+  actualizar(x=>{if(!x.mensajes.some(m=>m.id===d.mensaje.id))x.mensajes.push(d.mensaje);x.mensajes.forEach(m=>{if(m.autor==='alumno')m.leido=true;});});
+  ordenar();pintarLista();if(actual===id)pintarMensajes(true);alCambiar();}
+ catch(err){actualizar();borradores.set(id,borradores.get(id)||texto);adjuntos.set(id,a);
+  if(actual!==id)return;
+  pintarHilo();const f=$('[data-escribir]');if(f){const p=document.createElement('p');p.className='nt-chat-error';p.setAttribute('role','alert');p.textContent=err.message;f.append(p);}}
+}
+async function eliminar(boton){
+ const idMsj=boton.dataset.siBorrar,c=conversaciones.find(x=>x.patientId===actual);if(!c)return;
+ boton.disabled=true;
+ try{await pedir('/api/mensajes/'+idMsj,{method:'DELETE'});}
+ catch(err){boton.disabled=false;boton.closest('.nt-msj-acciones').querySelector('span').textContent=err.message;return;}
+ c.mensajes=c.mensajes.filter(m=>m.id!==idMsj);if(adj().cita===idMsj)adj().cita=null;acciones=borrar=null;
+ pintarMensajes();pintarAdjuntos();pintarLista();alCambiar();
 }
 dialogo.addEventListener('input',e=>{
  if(e.target.matches('[data-buscar]')){filtro=e.target.value;pintarLista();return;}
@@ -137,9 +194,21 @@ dialogo.addEventListener('click',async e=>{
  if(e.target===dialogo||e.target.closest('[data-cerrar]')){dialogo.close();return;}
  const t=e.target.closest('button');if(!t)return;
  if(t.dataset.conv){await abrirConversacion(t.dataset.conv);return;}
- if(t.matches('[data-volver]')){actual=null;pintar();return;}
+ if(t.matches('[data-volver]')){actual=null;selector=false;acciones=null;pintar();return;}
+ if(t.matches('[data-selector]')){await abrirSelector();return;}
+ if(t.matches('[data-cerrar-selector]')){selector=false;pintarAdjuntos();return;}
+ if(t.dataset.sesion){const x=sesionesDe.get(actual)?.find(y=>y.id===t.dataset.sesion);if(!x)return;adj().ref={sessionId:x.id,sesion:x.titulo,fecha:x.fecha,parte:''};if(!x.partes.length)selector=false;pintarAdjuntos();if(!x.partes.length)$('#nt-chat-texto')?.focus();return;}
+ if(t.dataset.parte!==undefined){const r=adj().ref,x=sesionesDe.get(actual)?.find(y=>y.id===r?.sessionId);if(!x)return;r.parte=['',...x.partes][Number(t.dataset.parte)]||'';selector=false;pintarAdjuntos();$('#nt-chat-texto')?.focus();return;}
+ if(t.matches('[data-quitar-ref]')){adj().ref=null;pintarAdjuntos();return;}
+ if(t.matches('[data-quitar-cita]')){adj().cita=null;pintarAdjuntos();return;}
+ if(t.dataset.mas){acciones=acciones===t.dataset.mas?null:t.dataset.mas;borrar=null;pintarMensajes();const li=$(`[data-msj="${CSS.escape(t.dataset.mas)}"]`);li?.scrollIntoView({block:'nearest'});li?.querySelector('[data-mas]')?.focus({preventScroll:true});return;}
+ if(t.dataset.responder){adj().cita=t.dataset.responder;acciones=null;pintarMensajes();pintarAdjuntos();$('#nt-chat-texto')?.focus();return;}
+ if(t.dataset.borrar){borrar=t.dataset.borrar;pintarMensajes();$('[data-no-borrar]')?.focus();return;}
+ if(t.matches('[data-no-borrar]')){acciones=borrar=null;pintarMensajes();return;}
+ if(t.dataset.siBorrar){await eliminar(t);return;}
+ if(t.dataset.irMsj){const li=$(`[data-msj="${CSS.escape(t.dataset.irMsj)}"]`);if(li){li.scrollIntoView({block:'center',behavior:'smooth'});li.classList.add('es-senalado');setTimeout(()=>li.classList.remove('es-senalado'),1600);}return;}
  if(t.dataset.ver)await verPlanificacion(t.dataset.ver);
 });
 setInterval(()=>{if(document.visibilityState==='visible'&&!dialogo.open)cargarMensajes();},60000);
-setInterval(()=>{if(document.visibilityState==='visible'&&dialogo.open)cargarMensajes();},15000);
+setInterval(()=>{if(document.visibilityState==='visible'&&dialogo.open)cargarMensajes();},6000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cargarMensajes();});

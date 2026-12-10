@@ -313,3 +313,42 @@ dialog.nt-chat{width:min(1080px,calc(100% - 40px));height:min(760px,calc(100vh -
 dialog.nt-chat .nt-burbuja p,dialog.nt-chat .nt-burbuja-pie{color:inherit!important}
 dialog.nt-chat .nt-burbuja.es-mia .nt-burbuja-sesion{color:inherit}
 dialog.nt-chat .nt-chat-buscar input,dialog.nt-chat .nt-chat-buscar input:focus{border:0!important;box-shadow:none!important;outline:0!important;background:none!important;padding:0!important;min-height:0!important}
+
+/* ---- Chat: adjuntar sesión, responder y eliminar ---- */
+.nt-chat-hilo{min-height:0}
+dialog.nt-chat button.nt-chat-sesion{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;margin:0;padding:0 12px;border:1px solid var(--nt-line);border-radius:4px;background:transparent;color:var(--nt-ink);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+dialog.nt-chat button.nt-chat-sesion[aria-expanded=true]{background:var(--nt-raised);border-color:var(--nt-ink)}
+dialog.nt-chat .nt-chat-escribir{grid-template-columns:auto minmax(0,1fr) auto}
+.nt-chat-adjuntos:empty{display:none}
+.nt-chat-adjuntos{flex:none;border-top:1px solid var(--nt-line)}
+.nt-adjuntos-chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px 0}
+.nt-adjunto{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:2px 2px 2px 10px;border-radius:4px;background:var(--nt-raised);color:var(--nt-ink);font-size:13px;font-weight:600}
+.nt-adjunto>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nt-adjunto>svg{flex:none}
+dialog.nt-chat button.nt-quitar{flex:none;display:grid;place-items:center;width:30px;min-height:30px;height:30px;margin:0;padding:0;border:0;border-radius:4px;background:transparent;color:inherit;cursor:pointer}
+.nt-selector{max-height:min(34vh,300px);overflow:auto;padding:8px 16px 10px;color:var(--nt-ink)}
+.nt-selector-cab{display:flex;align-items:center;justify-content:space-between;font-size:14px}
+.nt-selector p{margin:6px 0;font-size:13.5px;color:var(--nt-muted)}
+.nt-selector ul{margin:0;padding:0;list-style:none}
+.nt-selector li{border-top:1px solid var(--nt-line)}
+dialog.nt-chat button.nt-selector-sesion{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:42px;margin:0;padding:4px;border:0;border-radius:0;background:transparent;color:var(--nt-ink);font:inherit;font-size:14px;font-weight:400;text-align:left;cursor:pointer}
+dialog.nt-chat button.nt-selector-sesion:hover{background:var(--nt-raised)}
+dialog.nt-chat .es-elegida>button.nt-selector-sesion{font-weight:600}
+.nt-selector-sesion small{flex:none;font-size:12.5px;color:var(--nt-muted)}
+.nt-selector-partes{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 10px}
+dialog.nt-chat .nt-selector-partes button{min-height:34px;margin:0;padding:0 12px;border:1px solid var(--nt-line);border-radius:4px;background:var(--nt-raised);color:var(--nt-ink);font:inherit;font-size:13px;cursor:pointer}
+dialog.nt-chat .nt-selector-partes button:hover{border-color:var(--nt-ink)}
+dialog.nt-chat .nt-burbuja button{margin:0;font:inherit;color:inherit;cursor:pointer}
+dialog.nt-chat button.nt-cita{display:flex;flex-direction:column;align-items:flex-start;gap:1px;max-width:100%;min-height:0;padding:5px 9px;border:0;border-radius:4px;background:color-mix(in srgb,currentColor 9%,transparent);font-size:12.5px;text-align:left}
+.nt-cita b{font-weight:600}.nt-cita span{opacity:.85;overflow-wrap:anywhere}
+dialog.nt-chat button.nt-msj-mas{display:inline-grid;place-items:center;width:30px;height:24px;min-height:0;margin:-2px -6px -2px 0;padding:0;border:0;border-radius:4px;background:transparent}
+dialog.nt-chat button.nt-msj-mas:hover,dialog.nt-chat button.nt-msj-mas[aria-expanded=true]{background:color-mix(in srgb,currentColor 14%,transparent)}
+.nt-msj-acciones{display:flex;flex-wrap:wrap;gap:6px;padding-top:7px;border-top:1px solid color-mix(in srgb,currentColor 22%,transparent)}
+dialog.nt-chat .nt-msj-acciones button{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border:1px solid color-mix(in srgb,currentColor 35%,transparent);border-radius:4px;background:transparent;font-size:13px;font-weight:600}
+.nt-msj-acciones.es-confirmar{flex-direction:column;font-size:13.5px;font-weight:600}
+.nt-msj-acciones.es-confirmar>div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+dialog.nt-chat .nt-msj-acciones.es-confirmar button.es-peligro{background:#a3362a;border-color:#a3362a;color:#fff}
+.nt-burbuja.es-enviando{opacity:.65}
+.nt-burbuja.es-senalado{outline:2px solid var(--nt-ink);outline-offset:3px}
+@media(max-width:560px){dialog.nt-chat button.nt-chat-sesion{padding:0}dialog.nt-chat .nt-chat-sesion span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+dialog.nt-chat .nt-chat-escribir>p{grid-column:1/-1}
