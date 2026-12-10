@@ -92,6 +92,7 @@ function serieMeses(c){
 }
 function grafico(c){
  const meses=serieMeses(c),W=Math.max(320,Math.min(1100,($('#cs-resumen')?.clientWidth||900))),H=W<560?220:260,izq=52,der=12,arriba=16,abajo=30;
+ if(!c.mrr&&!meses.some(x=>x.cobrado+x.pendiente+x.proyectado))return `<div class="cs-grafico-vacio"><p>Aún no hay ingresos que mostrar.</p><p>Cuando asignes un plan a tus pacientes, aquí verás lo cobrado, lo por cobrar y lo que viene cada mes.</p></div>`;
  const max=Math.max(1,c.mrr,...meses.map(x=>x.cobrado+x.pendiente+x.proyectado));
  const paso=niceStep(max),tope=Math.ceil(max/paso)*paso,ancho=(W-izq-der)/meses.length,barra=Math.max(8,Math.min(34,ancho*.56));
  const y=v=>arriba+(H-arriba-abajo)*(1-v/tope);
@@ -112,7 +113,7 @@ function grafico(c){
 }
 // Barra con las esquinas de arriba redondeadas (4px) y la base recta, apoyada en el eje.
 function rect(x,y,w,h){const r=Math.min(4,w/2,h);return `M${x},${y+h}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h}Z`;}
-function niceStep(max){const bruto=max/4,e=10**Math.floor(Math.log10(bruto)),f=bruto/e;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e;}
+function niceStep(max){const bruto=max/4,e=10**Math.floor(Math.log10(bruto)),f=bruto/e;return Math.max(1,(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e);}
 
 function pintarResumen(c){
  const mes=c.mes,cobradoMes=pagos.filter(p=>p.pagado&&p.pagado.slice(0,7)===mes).reduce((t,p)=>t+p.monto,0);

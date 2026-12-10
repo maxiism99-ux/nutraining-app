@@ -853,3 +853,6 @@ path.cs-proyectado{fill:url(#cs-trama);stroke:var(--cs-s1);stroke-width:1}
 #nt-alumno .al-fb-partes{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-2px;padding:2px}
 #nt-alumno .al-fb-partes::-webkit-scrollbar{display:none}
 #nt-alumno .al-fb-partes .al-chip-parte{flex:none;white-space:nowrap}
+/* El sello de «Hoy» queda arriba a la derecha y el texto no pasa por encima */
+#nt-alumno .al-hoy-card .al-hoy-orbitas{top:12px;right:12px;margin-top:0;width:76px;height:76px;opacity:.16}
+#nt-alumno .al-hoy-card .al-meta,#nt-alumno .al-hoy-card h2{padding-right:84px}

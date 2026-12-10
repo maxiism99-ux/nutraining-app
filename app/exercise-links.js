@@ -22,6 +22,7 @@ export function reconcileExerciseLinks(block,library=[],{autoTitle=false}={}){
  const title=norm(block.title),primary=block.exerciseId?library.find(e=>e.id===block.exerciseId):null;
  if(block.kind==='exercise'){
   if(!title||primary&&norm(primary.name)!==title&&norm(primary.nameEn||'')!==title){block.exerciseId='';block.videoUrl='';block.imageUrl='';}
+  else if(primary?.nameEn&&norm(primary.nameEn)===title&&primary.name)block.title=primary.name;
   if(autoTitle){
    const exact=title&&!String(block.title).includes('@')&&library.find(e=>e.active!==false&&(norm(e.name)===title||norm(e.nameEn||'')===title)&&(youtube(e.videoUrl)||e.imageUrl));
    block.exerciseId=exact?.id||'';block.videoUrl=exact?youtube(exact.videoUrl):'';block.imageUrl=exact?.imageUrl||'';
