@@ -3,6 +3,7 @@
 // Se actualiza sola: escucha su contador de cambios por Supabase Realtime y, de respaldo, vuelve a
 // consultar al volver a la pestaña y cada minuto.
 import {icon} from './icons.js';
+import {iconoAlimento,imagenAlimento} from './food-visual.js';
 import {puedeInstalar,instalar,alCambiar as alCambiarInstalar,ocultadoHace,ocultar as ocultarInstalar,esIOS} from './instalar.js';
 
 const DIA=864e5;
@@ -65,12 +66,13 @@ function ejercicio(b,s){
   h('div',{class:'al-ejercicio-cab'},h('div',{},b.title?h('h5',{},b.title):null,linea.length?h('p',{class:'al-linea'},linea.join(' · ')):null),
    h('div',{class:'al-ejercicio-acc'},video?h('a',{class:'al-video',href:video,target:'_blank',rel:'noopener'},ico('play',16),'Video',b.title?h('span',{class:'al-oculto'},' de '+b.title):null):null,
     botonPreguntar(s,b.title))),
+  /^(https:\/\/|data:image\/(jpeg|png|webp);base64,)/.test(String(b.imageUrl||''))?h('img',{class:'al-ej-imagen',src:b.imageUrl,alt:'Referencia de '+(b.title||'el ejercicio'),loading:'lazy',decoding:'async',referrerpolicy:'no-referrer'}):null,
   extra.length?h('details',{class:'al-mas'},h('summary',{},'Detalles'),...extra):null);
 }
 // Un toque para escribirle a tu profesional sobre este ejercicio, ya adjunto al mensaje.
 function botonPreguntar(s,parte){
  if(!parte||!estado.datos?.vinculado)return null;
- return h('button',{type:'button',class:'al-preguntar','aria-label':'Escribir sobre '+parte,title:'Escribirle sobre esto',onclick:()=>preguntar(s,parte)},ico('message-circle',16));
+ return h('button',{type:'button',class:'al-preguntar','aria-label':'Escribir sobre '+parte,title:'Escribirle sobre esto',onclick:()=>comentarParte(s,parte)},ico('message-circle',16));
 }
 function bloque(b,s){
  if(b.kind==='exercise')return ejercicio(b,s);
@@ -94,34 +96,42 @@ function detalle(s){
    ?h('section',{class:'al-fase'},h('h4',{},f.nombre),h('ol',{class:'al-bloques'},f.bloques.map(b=>bloque(b,s))))
    :h('details',{class:'al-fase al-fase-plegada'},h('summary',{},h('span',{},f.nombre),h('small',{},f.bloques.map(b=>b.title).filter(Boolean).join(' · ')),h('span',{class:'al-flecha'},ico('chevron-down'))),h('ol',{class:'al-bloques'},f.bloques.map(b=>bloque(b,s)))))
   :h('p',{class:'al-texto'},'Esta sesión no tiene ejercicios cargados.'),
-  estado.datos?.vinculado?h('button',{type:'button',class:'al-boton al-boton-suave al-preguntar-sesion',onclick:()=>preguntar(s,'')},ico('message-circle',16),'Escribir sobre esta sesión'):null,
   feedback(s,lista));
 }
 
+/* Un solo lugar para hablar de la sesión: marcarla, contar cómo fue y escribir sobre una parte. */
+function comentarParte(s,parte){
+ const b=estado.borradores.get(s.id)||{texto:'',sensacion:''};b.parte=parte||'';estado.borradores.set(s.id,b);estado.fbAbiertos.add(s.id);pintar();
+ requestAnimationFrame(()=>{const panel=document.getElementById('al-fb-panel-'+s.id);const chip=panel?.querySelector('.al-fb-partes [aria-pressed=true]'),fila=chip?.parentElement;if(fila)fila.scrollLeft=chip.offsetLeft-fila.offsetLeft-(fila.clientWidth-chip.offsetWidth)/2;panel?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});panel?.classList.add('al-destello');setTimeout(()=>panel?.classList.remove('al-destello'),900);document.getElementById('al-msj-'+s.id)?.focus({preventScroll:true});});
+}
+const partesSesion=s=>{const ej=(s.blocks||[]).filter(b=>b.kind==='exercise');return [...new Set((ej.length?ej:s.blocks||[]).map(b=>String(b.title||'').trim()).filter(Boolean))];};
 /* Mensaje al entrenador sobre esta sesión: cómo le fue y un comentario. */
 const SENSACIONES=[['facil','Fácil'],['bien','Bien'],['dificil','Difícil'],['molestia','Con molestia']];
 const nombreSensacion=v=>SENSACIONES.find(x=>x[0]===v)?.[1]||'';
 const cuando=f=>new Date(f).toLocaleString('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).replace('.','');
 function feedback(s,lista=hecha(s.id)){
  const b=estado.borradores.get(s.id)||{texto:'',sensacion:''},previos=(estado.datos?.mensajes||[]).filter(m=>m.sessionId===s.id&&m.autor!=='profesional').slice().reverse();
- const area=h('textarea',{id:'al-msj-'+s.id,class:'al-msj',rows:'3',maxlength:'2000',placeholder:'¿Cómo te sentiste? ¿Algo que ajustar para la próxima?',oninput:e=>{b.texto=e.target.value;estado.borradores.set(s.id,b);}});
+ const area=h('textarea',{id:'al-msj-'+s.id,class:'al-msj',rows:'3',maxlength:'2000',placeholder:b.parte?'¿Qué quieres contarle sobre '+b.parte+'?':'¿Cómo te sentiste? ¿Algo que ajustar para la próxima?',oninput:e=>{b.texto=e.target.value;estado.borradores.set(s.id,b);}});
  area.value=b.texto;
  const abierto=estado.fbAbiertos.has(s.id)||!!b.texto;
- const resumen=lista?(previos.length?'Le contaste a tu profesional cómo te fue':'Cuéntale a tu profesional cómo te fue'):(previos.length?previos.length+(previos.length===1?' mensaje enviado':' mensajes enviados'):'Márcala como hecha y cuéntale cómo te fue');
- const d=h('details',{class:'al-feedback'+(lista?' es-hecha':''),open:abierto,ontoggle:e=>{e.currentTarget.open?estado.fbAbiertos.add(s.id):estado.fbAbiertos.delete(s.id);}},
+ const resumen=lista?(previos.length?'Le contaste a tu profesional cómo te fue':'Cuéntale a tu profesional cómo te fue'):(previos.length?previos.length+(previos.length===1?' mensaje enviado':' mensajes enviados'):'Márcala como hecha o escríbele sobre cualquier parte');
+ const partes=partesSesion(s);
+ const d=h('details',{id:'al-fb-panel-'+s.id,class:'al-feedback'+(lista?' es-hecha':''),open:abierto,ontoggle:e=>{e.currentTarget.open?estado.fbAbiertos.add(s.id):estado.fbAbiertos.delete(s.id);}},
   h('summary',{class:'al-feedback-cab'},
    h('span',{class:'al-feedback-icono','aria-hidden':'true'},ico(lista?'circle-check':'flag',18)),
-   h('span',{class:'al-feedback-txt'},h('strong',{id:'al-fb-'+s.id},lista?'Sesión hecha':'¿Terminaste?'),h('small',{},resumen)),
+   h('span',{class:'al-feedback-txt'},h('strong',{id:'al-fb-'+s.id},lista?'Sesión hecha':'¿Cómo te fue?'),h('small',{},resumen)),
    h('span',{class:'al-flecha'},ico('chevron-down'))),
   h('div',{class:'al-feedback-cuerpo'},
   h('button',{type:'button',class:'al-hecha-boton'+(lista?' es-hecha':''),'aria-pressed':lista?'true':'false',onclick:()=>{marcar(s.id,!lista);estado.fbAbiertos.add(s.id);pintar();if(!lista)setTimeout(()=>document.getElementById('al-msj-'+s.id)?.focus({preventScroll:true}),60);}},ico(lista?'check':'circle',18),lista?'Marcada como hecha':'Marcar como hecha'),
-  h('p',{class:'al-cierre-sub'},lista?'Quedó marcada en este teléfono. Para que tu profesional lo sepa, cuéntale cómo te fue:':'¿Cómo te fue? Tu profesional lo verá en sus mensajes.'),
+  h('p',{class:'al-cierre-sub'},lista?'Quedó marcada en este teléfono. Para que tu profesional lo sepa, cuéntale cómo te fue:':'Elige cómo te sentiste y escríbele. Lo verá en sus mensajes.'),
   previos.length?h('ol',{class:'al-mensajes'},previos.map(m=>h('li',{class:'al-mensaje'},
    m.sensacion?h('span',{class:'al-sensacion es-'+m.sensacion},nombreSensacion(m.sensacion)):null,
    h('p',{},m.texto),
    h('small',{},cuando(m.fecha)+' · ',m.leido?h('span',{class:'al-visto'},ico('check',14),'Visto'):'Enviado'),
    m.respuesta?h('div',{class:'al-respuesta'},h('span',{class:'al-meta'},'Tu profesional'+(m.respondido?' · '+cuando(m.respondido):'')),h('p',{},m.respuesta)):null))):null,
   h('div',{class:'al-sensaciones',role:'group','aria-label':'¿Cómo te fue?'},SENSACIONES.map(([v,t])=>h('button',{type:'button',class:'al-chip-sens es-'+v,'aria-pressed':b.sensacion===v?'true':'false',onclick:()=>{b.sensacion=b.sensacion===v?'':v;estado.borradores.set(s.id,b);estado.fbAbiertos.add(s.id);pintar();}},t))),
+  estado.datos?.vinculado&&partes.length?h('div',{class:'al-fb-partes',role:'group','aria-label':'Sobre qué parte'},h('span',{class:'al-fb-partes-tit'},'Sobre'),
+   [['','Toda la sesión'],...partes.map(x=>[x,x])].map(([v,t])=>h('button',{type:'button',class:'al-chip-parte','aria-pressed':(b.parte||'')===v?'true':'false',onclick:()=>{b.parte=v;estado.borradores.set(s.id,b);estado.fbAbiertos.add(s.id);const txt=document.getElementById('al-msj-'+s.id)?.value;if(txt!=null)b.texto=txt;pintar();document.getElementById('al-msj-'+s.id)?.focus({preventScroll:true});}},t))):null,
   h('label',{class:'al-oculto',for:'al-msj-'+s.id},'Mensaje para tu profesional'),
   area,
   h('div',{class:'al-feedback-pie'},
@@ -133,7 +143,7 @@ async function enviarMensaje(s,boton){
  const b=estado.borradores.get(s.id)||{texto:'',sensacion:''},texto=(document.getElementById('al-msj-'+s.id)?.value||b.texto).trim();
  if(!texto){avisar('Escribe un mensaje antes de enviarlo.');document.getElementById('al-msj-'+s.id)?.focus();return;}
  boton.disabled=true;
- try{const r=await fetch('/api/alumno/mensajes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId:s.id,texto,sensacion:b.sensacion})}),d=await r.json().catch(()=>({}));
+ try{const r=await fetch('/api/alumno/mensajes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId:s.id,texto,sensacion:b.sensacion,parte:b.parte||''})}),d=await r.json().catch(()=>({}));
   if(!r.ok)throw new Error(d.error||'No se pudo enviar. Intenta de nuevo.');
   estado.datos.mensajes=[d.mensaje,...(estado.datos.mensajes||[])];estado.borradores.delete(s.id);pintar();avisar('Mensaje enviado. Tu profesional lo verá en sus mensajes.');}
  catch(e){boton.disabled=false;avisar(e.message||'No se pudo enviar.');}
@@ -211,7 +221,7 @@ function nutricion(){
   partes.push(h('section',{class:'al-nut-bloque al-entra',...paso()},h('h2',{},'Porciones del día'),h('p',{class:'al-nota'},'P = porción. Toca un grupo para ver qué alimentos equivalen a 1 P: son alternativas para elegir, no para comer todas juntas.'),
    h('div',{class:'al-equivalencias'},p.grupos.map(g=>h('details',{class:'al-grupo'+(g.alimentos.length?'':' sin-lista'),id:'al-grupo-'+g.id},
     h('summary',{},h('strong',{class:'al-grupo-p'},g.libre?'A gusto':num(g.porciones,2)+' P'),h('span',{},g.nombre),g.alimentos.length?h('span',{class:'al-flecha'},ico('chevron-down')):null),
-    h('ul',{class:'al-alimentos'},g.alimentos.map(a=>h('li',{},h('span',{},a.nombre),h('small',{},g.libre?'A gusto':[a.medida,a.gramos?num(a.gramos,0)+' g':''].filter(Boolean).join(' · '))))))))));
+    h('ul',{class:'al-alimentos'},g.alimentos.map(a=>h('li',{},imagenAlimento({imageUrl:a.imagen})?h('img',{class:'al-alimento-foto',src:a.imagen,alt:'',loading:'lazy'}):h('span',{class:'al-alimento-icono','aria-hidden':'true'},ico(iconoAlimento({name:a.nombre,group:g.id}),16)),h('span',{},a.nombre),h('small',{},g.libre?'A gusto':[a.medida,a.gramos?num(a.gramos,0)+' g':''].filter(Boolean).join(' · '))))))))));
   partes.push(h('section',{class:'al-nut-bloque al-entra',...paso()},h('h2',{},'Tus comidas'),
    h('ol',{class:'al-comidas'},p.comidas.map(m=>h('li',{class:'al-comida'},
     h('div',{class:'al-comida-cab'},h('h3',{},m.nombre),m.horario.trim()?h('span',{class:'al-fecha'},m.horario):null),

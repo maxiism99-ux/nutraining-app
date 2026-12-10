@@ -499,7 +499,7 @@ html[data-nt-hub] body>header{display:none!important}
 .al-hecha-boton.es-hecha{background:var(--al-boton);border-color:var(--al-boton);color:var(--al-boton-tinta)}
 .al-cierre-sub{margin:0 0 10px;font-size:14px;color:var(--al-suave)}
 .al-sensaciones{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
-.al-respuesta{margin-top:8px;padding:10px 12px;border-left:3px solid var(--al-acento);border-radius:0 4px 4px 0;background:var(--al-elev)}
+.al-respuesta{margin-top:8px;padding:10px 12px;border:1px solid var(--al-linea);border-radius:4px;background:var(--al-elev)}
 .al-respuesta p{margin:4px 0 0;font-size:14.5px;white-space:pre-wrap}
 .al-grupo-p{flex:none;min-width:58px;font-variant-numeric:tabular-nums}
 .al-grupo summary span:first-child{flex:none}
@@ -796,3 +796,60 @@ path.cs-proyectado{fill:url(#cs-trama);stroke:var(--cs-s1);stroke-width:1}
 #nt-alumno .al-menu>summary.al-icono{margin:0;border-radius:4px}
 #nt-alumno .al-ejercicio-acc>.al-video{margin:0;height:44px;min-height:44px;box-sizing:border-box}
 #nt-alumno .al-ejercicio-acc>.al-preguntar{width:44px;height:44px;margin:0}
+
+/* ---- Pulido: Mi consulta ---- */
+/* Tono en vez de sombra: el tooltip se levanta con su fondo y el borde, sin sombra difusa */
+.cs-tip{box-shadow:none;border-color:var(--nt-ink,#252724)}
+/* El aviso de potencial se levanta con tono, sin moverse */
+.nt-consulta .cs-potencial:hover{transform:none;background:var(--nt-surface,#fbf8f1);border-color:var(--nt-ink,#252724)}
+.cs-tab-n{border-radius:4px}
+.cs-cargando{margin:8px 0;font-size:14px;color:var(--nt-muted,#63685f)}
+/* Plan del paciente: nombre en una línea cuando cabe y las acciones juntas */
+.cs-cartera td[data-col=Plan]{min-width:220px}
+.cs-mini{flex-wrap:nowrap}
+.nt-consulta .cs-link{min-height:36px}
+/* Foco visible en todo lo nuevo */
+.nt-consulta .cs-link:focus-visible,.nt-consulta .cs-hueco:focus-visible,.nt-consulta .cs-potencial:focus-visible,.nt-consulta .cs-medidores button:focus-visible,.nt-consulta [data-cs-vista]:focus-visible{outline:2px solid var(--nt-ink,#252724);outline-offset:2px}
+@media(max-width:480px){
+ /* Las cuatro pestañas caben sin desplazarse: solo texto */
+ .nt-consulta .nt-hub-pestanas button>svg{display:none}
+ .nt-consulta .nt-hub-pestanas button{padding:0 10px;font-size:14px}
+}
+
+/* ---- Pulido: chat del alumno ---- */
+#nt-alumno .al-preguntar:focus-visible,#nt-alumno .al-adjuntar:focus-visible,#nt-alumno .al-msj-mas:focus-visible,#nt-alumno .al-quitar:focus-visible,#nt-alumno .al-burbuja-sesion:focus-visible,#nt-alumno .al-cita:focus-visible,#nt-alumno .al-chip-parte:focus-visible,#nt-alumno .al-selector-sesion:focus-visible,#nt-alumno .al-msj-acciones button:focus-visible{outline:2px solid var(--al-tinta);outline-offset:2px}
+#nt-alumno .al-burbuja.es-mia button:focus-visible{outline-color:currentColor}
+@media(pointer:coarse){
+ /* Objetivos de toque cómodos en el celular */
+ #nt-alumno .al-msj-mas{width:40px;height:32px}
+ #nt-alumno .al-quitar{width:40px;height:40px}
+ #nt-alumno .al-msj-acciones button{min-height:40px}
+}
+/* La tabla de pacientes cabe entera en 1240 px: columnas de persona y plan más justas */
+.cs-cartera th[scope=row]{min-width:170px}
+.cs-cartera td[data-col=Plan]{min-width:190px}
+.cs-cartera th,.cs-cartera td{padding-left:10px;padding-right:10px}
+.nt-consulta .cs-cartera .cs-hueco{padding:0 10px}
+@media(max-width:480px){
+ .nt-consulta .nt-hub-pestanas{gap:0;overflow:visible;margin-left:0;margin-right:0;padding:0}
+ .nt-consulta .nt-hub-pestanas button{flex:1 1 auto;justify-content:center;min-width:0;padding:0 4px;font-size:13.5px}
+ .nt-consulta .cs-tab-n{min-width:18px;height:18px;padding:0 4px;font-size:11px}
+}
+
+/* ---- Un solo lugar para contar cómo fue y escribir sobre una parte ---- */
+#nt-alumno .al-fb-partes{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0 8px}
+#nt-alumno .al-fb-partes-tit{font-size:14px;color:var(--al-suave);margin-right:2px}
+#nt-alumno .al-fb-partes .al-chip-parte[aria-pressed=true]{background:var(--al-tinta);color:var(--al-fondo);border-color:var(--al-tinta)}
+#nt-alumno .al-feedback{scroll-margin:96px}
+#nt-alumno .al-feedback.al-destello{animation:al-destello .9s cubic-bezier(.16,1,.3,1)}
+@keyframes al-destello{0%{border-color:var(--al-tinta);background:var(--al-elev)}100%{}}
+#nt-alumno .al-ej-imagen{display:block;width:100%;max-width:320px;aspect-ratio:16/9;object-fit:cover;margin:10px 0 2px;border-radius:4px;border:1px solid var(--al-linea);background:var(--al-elev)}
+@media(prefers-reduced-motion:reduce){#nt-alumno .al-feedback.al-destello{animation:none}}
+#nt-alumno .al-alimentos li{align-items:center}
+#nt-alumno .al-alimento-icono{display:inline-grid;place-items:center;flex:none;width:30px;height:30px;margin-right:10px;border-radius:4px;background:var(--al-elev);color:var(--al-suave)}
+#nt-alumno .al-alimento-foto{flex:none;width:30px;height:30px;margin-right:10px;object-fit:cover;border-radius:4px;border:1px solid var(--al-linea)}
+#nt-alumno .al-alimentos li>span:nth-child(2){flex:1}
+#nt-alumno .al-alimento-icono,#nt-alumno .al-alimento-foto{margin-right:0}
+#nt-alumno .al-fb-partes{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-2px;padding:2px}
+#nt-alumno .al-fb-partes::-webkit-scrollbar{display:none}
+#nt-alumno .al-fb-partes .al-chip-parte{flex:none;white-space:nowrap}

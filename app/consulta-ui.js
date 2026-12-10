@@ -32,7 +32,7 @@ hub.innerHTML=`<div class="nt-hub-cab"><div><h1 id="nt-consulta-titulo">Mi consu
  <button type="button" role="tab" id="cs-tab-cobros" aria-controls="cs-cobros" aria-selected="false" tabindex="-1" data-cs-vista="cobros">${icon('wallet',{size:16})}Cobros<span class="cs-tab-n es-alerta" data-cs-n="cobros"></span></button>
 </div>
 <p class="nt-alumnos-aviso cs-aviso" role="status" aria-live="polite"></p>
-<div id="cs-resumen" class="cs-vista" role="tabpanel" aria-labelledby="cs-tab-resumen"></div>
+<div id="cs-resumen" class="cs-vista" role="tabpanel" aria-labelledby="cs-tab-resumen"><p class="cs-cargando" role="status">Cargando tu consulta…</p></div>
 <div id="cs-pacientes" class="cs-vista" role="tabpanel" aria-labelledby="cs-tab-pacientes" hidden></div>
 <div id="cs-planes" class="cs-vista" role="tabpanel" aria-labelledby="cs-tab-planes" hidden></div>
 <div id="cs-cobros" class="cs-vista" role="tabpanel" aria-labelledby="cs-tab-cobros" hidden></div>`;

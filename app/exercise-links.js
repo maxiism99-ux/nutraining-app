@@ -21,10 +21,10 @@ export function exerciseLinkRanges(value,refs=[]){
 export function reconcileExerciseLinks(block,library=[],{autoTitle=false}={}){
  const title=norm(block.title),primary=block.exerciseId?library.find(e=>e.id===block.exerciseId):null;
  if(block.kind==='exercise'){
-  if(!title||primary&&norm(primary.name)!==title){block.exerciseId='';block.videoUrl='';}
+  if(!title||primary&&norm(primary.name)!==title&&norm(primary.nameEn||'')!==title){block.exerciseId='';block.videoUrl='';block.imageUrl='';}
   if(autoTitle){
-   const exact=title&&!String(block.title).includes('@')&&library.find(e=>e.active!==false&&norm(e.name)===title&&youtube(e.videoUrl));
-   block.exerciseId=exact?.id||'';block.videoUrl=exact?youtube(exact.videoUrl):'';
+   const exact=title&&!String(block.title).includes('@')&&library.find(e=>e.active!==false&&(norm(e.name)===title||norm(e.nameEn||'')===title)&&(youtube(e.videoUrl)||e.imageUrl));
+   block.exerciseId=exact?.id||'';block.videoUrl=exact?youtube(exact.videoUrl):'';block.imageUrl=exact?.imageUrl||'';
   }
  }
  const fields=['title','body','scaling'].map(k=>String(block[k]??''));
@@ -37,4 +37,10 @@ export function reconcileExerciseLinks(block,library=[],{autoTitle=false}={}){
 }
 export function blockVideoRefs(block){
  return [...(block.exerciseId&&youtube(block.videoUrl)?[{id:block.exerciseId,name:block.title,videoUrl:youtube(block.videoUrl)}]:[]),...(block.mentions||[]).filter(m=>youtube(m.videoUrl))];
+}
+
+// Imagen de referencia: la que subió el profesional o, si no hay, un cuadro del video de YouTube.
+export function exerciseImage(e){
+ const propia=String(e?.imageUrl||'');if(/^https:\/\//.test(propia)||/^data:image\/(jpeg|png|webp);base64,/.test(propia))return propia;
+ const id=(youtube(e?.videoUrl||'').match(/[?&]v=([\w-]{11})/)||[])[1];return id?`https://i.ytimg.com/vi/${id}/mqdefault.jpg`:'';
 }

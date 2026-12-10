@@ -23,6 +23,7 @@ document.querySelector('main').prepend(bar);
 // El botón de modo claro/oscuro se une a la barra de cuenta (una sola zona de controles arriba a la derecha).
 const tema=document.getElementById('nt-theme-switch');if(tema)bar.append(tema);
 const menu=bar.querySelector('.nt-cuenta-menu');
+import('./ir-a-ui.js').catch(()=>{});
 // Instalar la app (Android: aviso del navegador; iPhone: pasos para «Agregar a inicio»).
 import('./instalar.js').then(({puedeInstalar,instalar,alCambiar})=>{const b=bar.querySelector('#nt-instalar-app');const ver=()=>{b.hidden=!puedeInstalar();};ver();alCambiar(ver);b.addEventListener('click',()=>instalar());});
 document.addEventListener('click',e=>{if(menu.open&&!menu.contains(e.target))menu.open=false;});
