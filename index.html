@@ -26,10 +26,10 @@
 <header class="barra">
  <div class="barra-dentro">
   <a class="marca" href="#" aria-label="NuTraining, inicio de la página">
-   <span class="marca-sello"><svg viewBox="0 0 1000 1000" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="5" vector-effect="non-scaling-stroke"><ellipse cx="462" cy="494" rx="430" ry="285" transform="rotate(40 462 494)"/><ellipse cx="482" cy="474" rx="360" ry="285" transform="rotate(75 482 474)"/><ellipse cx="582" cy="529" rx="395" ry="280" transform="rotate(50 582 529)"/></g><g fill="currentColor"><path d="M320 370H360L520 522V584L365 444V600H320Z"/><path d="M445 370H680L659 406H577V630H565L530 596V406H468Z"/></g></svg></span><span class="marca-nombre">NuTraining</span>
+   <span class="marca-sello"><svg class="nt-sello" viewBox="0 0 1000 1000" aria-hidden="true" focusable="false"><g class="sello-orbitas" fill="none" stroke="currentColor" stroke-width="5"><g class="orbita o1"><ellipse pathLength="1" vector-effect="non-scaling-stroke" cx="462" cy="494" rx="430" ry="285" transform="rotate(40 462 494)"/></g><g class="orbita o2"><ellipse pathLength="1" vector-effect="non-scaling-stroke" cx="482" cy="474" rx="360" ry="285" transform="rotate(75 482 474)"/></g><g class="orbita o3"><ellipse pathLength="1" vector-effect="non-scaling-stroke" cx="582" cy="529" rx="395" ry="280" transform="rotate(50 582 529)"/></g></g><g class="sello-monograma" fill="currentColor"><path d="M320 370H360L520 522V584L365 444V600H320Z"/><path d="M445 370H680L659 406H577V630H565L530 596V406H468Z"/></g></svg></span><span class="marca-nombre">NuTraining</span>
   </a>
   <nav class="barra-nav" aria-label="Secciones">
-   <a href="#como-se-arma">Cómo se arma</a>
+   <a href="#como-funciona">Cómo funciona</a>
    <a href="#pacientes">Lo que recibe tu paciente</a>
    <a href="#preguntas">Preguntas</a>
    <a href="mailto:hola@nutraining.cl">Contacto</a>
@@ -46,51 +46,27 @@
 <main id="contenido">
 
 <section class="portada" aria-labelledby="portada-titulo">
- <div class="portada-texto">
-  <h1 id="portada-titulo">Esto es lo que tu paciente se lleva de la consulta.</h1>
-  <p class="portada-sub">Su composición corporal, su pauta por porciones y su semana de entrenamiento con videos, en un solo plan. Lo armas en NuTraining mientras lo atiendes.</p>
-  <div class="portada-acciones">
-   <a class="boton boton-primario boton-grande" href="app/#crear">Crear mi cuenta <svg class="nt-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
-   <a class="boton boton-suave boton-grande" href="#como-se-arma">Ver cómo se arma</a>
+ <span class="orbitas orbitas-portada" aria-hidden="true"><svg class="nt-sello" viewBox="0 0 1000 1000" aria-hidden="true" focusable="false"><g class="sello-orbitas" fill="none" stroke="currentColor" stroke-width="5"><g class="orbita o1"><ellipse pathLength="1" vector-effect="non-scaling-stroke" cx="462" cy="494" rx="430" ry="285" transform="rotate(40 462 494)"/></g><g class="orbita o2"><ellipse pathLength="1" vector-effect="non-scaling-stroke" cx="482" cy="474" rx="360" ry="285" transform="rotate(75 482 474)"/></g><g class="orbita o3"><ellipse pathLength="1" vector-effect="non-scaling-stroke" cx="582" cy="529" rx="395" ry="280" transform="rotate(50 582 529)"/></g></g><g class="sello-monograma" fill="currentColor"><path d="M320 370H360L520 522V584L365 444V600H320Z"/><path d="M445 370H680L659 406H577V630H565L530 596V406H468Z"/></g></svg></span>
+ <div class="contenedor portada-dentro">
+  <div class="portada-texto">
+   <h1 id="portada-titulo">La nutrición y el entrenamiento de tus pacientes, en un solo plan.</h1>
+   <p class="portada-sub">Evalúas, NuTraining calcula y reparte la pauta, armas la semana de entrenamiento y tu paciente la recibe en su celular. Sin planillas ni archivos sueltos.</p>
+   <div class="portada-acciones">
+    <a class="boton boton-primario boton-grande" href="app/#crear">Crear mi cuenta <svg class="nt-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+    <a class="boton boton-suave boton-grande" href="#como-funciona">Ver cómo funciona</a>
+   </div>
+   <ul class="portada-confianza">
+    <li><svg class="nt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Métodos ISAK, Carter y Lee, con el método junto a cada número</li>
+    <li><svg class="nt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Cada cuenta ve solo a sus pacientes, con conexión cifrada</li>
+    <li><svg class="nt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Funciona en el navegador, sin instalar nada</li>
+   </ul>
+   <a class="portada-alumno" href="app/?alumno">¿Eres alumno? <b>Entra a tu plan</b> <svg class="nt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
   </div>
-  <p class="portada-para">Para nutricionistas, entrenadores y profesionales de la salud. Funciona en el navegador, sin instalar nada.</p>
-  <a class="portada-alumno" href="app/?alumno">¿Eres alumno? <b>Entra a tu plan</b> <svg class="nt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
- </div>
- <div class="mesa">
-  <article class="plan" aria-label="Ejemplo de un plan entregado a una paciente, con datos ficticios">
-   <header class="plan-cabeza">
-    <div><span class="plan-rotulo">Plan de nutrición y entrenamiento</span><strong>Camila Rojas</strong></div>
-    <div class="plan-control"><span class="plan-rotulo">Control</span><strong>07-12-2026</strong></div>
-   </header>
-   <section class="plan-bloque nutri">
-    <p class="plan-titulo">Composición corporal</p>
-    <dl class="plan-filas">
-     <div><dt>Grasa corporal · Carter, 6 pliegues</dt><dd>16,8 %</dd></div>
-     <div><dt>Masa muscular · Lee (2000)</dt><dd>39,3 %</dd></div>
-     <div><dt>Cambio desde el control anterior</dt><dd>−2,04 pp</dd></div>
-    </dl>
-    <p class="nota"><b>Evalúa.</b> Ocho pliegues ISAK y diez datos de InBody. Cada resultado dice con qué método se calculó.</p>
-   </section>
-   <section class="plan-bloque nutri">
-    <p class="plan-titulo">Pauta del día · 1.950 kcal</p>
-    <dl class="plan-filas">
-     <div><dt>Desayuno 09:00 · 2 cereal, 1 lácteo</dt><dd>1 marraqueta</dd></div>
-     <div><dt>Almuerzo 14:00 · 2 cereal, 3 proteína</dt><dd>¾ taza de arroz</dd></div>
-     <div><dt>Once 19:30 · 1 cereal, 1 lácteo</dt><dd>6 cdas. de avena</dd></div>
-    </dl>
-    <p class="nota"><b>Planifica.</b> Ajustas una porción y el resto de la pauta se reparte solo, con medidas caseras.</p>
-   </section>
-   <section class="plan-bloque entreno">
-    <p class="plan-titulo">Semana de entrenamiento</p>
-    <dl class="plan-filas">
-     <div><dt>Lunes · Tren inferior · 60 min</dt><dd>5 ejercicios</dd></div>
-     <div><dt>Miércoles · Tren superior · 60 min</dt><dd>4 ejercicios</dd></div>
-     <div><dt>Viernes · Acondicionamiento · 40 min</dt><dd>6 ejercicios</dd></div>
-    </dl>
-    <p class="nota"><b>Entrega.</b> PDF con el video de cada ejercicio, y el plan al día en el celular del alumno.</p>
-   </section>
-   <footer class="plan-pie">Ejemplo con datos ficticios</footer>
-  </article>
+  <div class="vitrina">
+   <figure class="vitrina-escritorio"><img src="img/app-n3-pauta.jpg" srcset="img/app-n3-pauta-900.jpg 900w, img/app-n3-pauta.jpg 1600w" data-oscuro="img/app-n3-pauta-oscuro.jpg" data-oscuro-srcset="img/app-n3-pauta-oscuro-900.jpg 900w, img/app-n3-pauta-oscuro.jpg 1600w" sizes="(max-width: 980px) 92vw, 820px" width="1600" height="1000" decoding="async" alt="Pauta por porciones en la app del profesional: nueve grupos completos y el reparto del cereal por comida."></figure>
+   <figure class="vitrina-telefono"><img src="img/alumno-a1-semana.jpg" data-oscuro="img/alumno-a1-semana-oscuro.jpg" width="780" height="1688" decoding="async" alt="La semana de entrenamiento en el celular de la paciente, con la sesión de hoy destacada."></figure>
+   <p class="vitrina-nota">Pantallas reales de NuTraining con datos ficticios.</p>
+  </div>
  </div>
 </section>
 
@@ -100,126 +76,52 @@
   <table class="antes">
    <thead><tr><th scope="col">Hoy</th><th scope="col">En NuTraining</th></tr></thead>
    <tbody>
-    <tr><td>Los pliegues en un cuaderno, y el cálculo en una planilla que nadie más entiende.</td><td>Pliegues, perímetros y composición en la ficha, con su método a la vista.</td></tr>
-    <tr><td>El InBody en una foto del celular.</td><td>Diez datos del informe, comparados con el control anterior.</td></tr>
-    <tr><td>La pauta en un documento que se ajusta a mano.</td><td>Ajustas una porción y la pauta se reparte sola.</td></tr>
-    <tr><td>La rutina en una tabla y los videos en links sueltos.</td><td>La semana en un calendario, cada ejercicio con su video.</td></tr>
-    <tr><td>El paciente preguntando por mensaje qué le tocaba hoy.</td><td>Su plan al día en el celular.</td></tr>
+    <tr><td><span class="tachar">Los pliegues en un cuaderno, y el cálculo en una planilla que nadie más entiende.</span></td><td>Pliegues, perímetros y composición en la ficha, con su método a la vista.</td></tr>
+    <tr><td><span class="tachar">El InBody en una foto del celular.</span></td><td>Diez datos del informe, comparados con el control anterior.</td></tr>
+    <tr><td><span class="tachar">La pauta en un documento que se ajusta a mano.</span></td><td>Ajustas una porción y la pauta se reparte sola.</td></tr>
+    <tr><td><span class="tachar">La rutina en una tabla y los videos en links sueltos.</span></td><td>La semana en un calendario, cada ejercicio con su video.</td></tr>
+    <tr><td><span class="tachar">El paciente preguntando por mensaje qué le tocaba hoy.</span></td><td>Su plan al día en el celular.</td></tr>
    </tbody>
   </table>
  </div>
 </section>
 
-<section class="arma" id="como-se-arma" aria-labelledby="arma-titulo">
+<section class="funciona" id="como-funciona" aria-labelledby="funciona-titulo">
  <div class="contenedor">
-  <h2 id="arma-titulo">Cómo se arma cada parte del plan.</h2>
-  <p class="arma-sub">Cada parte usa lo que ingresaste en la anterior. Nada se copia dos veces.</p>
-
-  <article class="parte parte-evalua" aria-labelledby="parte-composicion">
-   <header class="parte-cabeza"><h3 id="parte-composicion">Composición corporal</h3><span>Evaluación</span></header>
-   <div class="parte-cuerpo">
-    <div class="parte-notas">
-     <p class="parte-lead">Registras los pliegues y perímetros, o los datos de tu InBody, y NuTraining calcula la composición al instante.</p>
-     <p class="nota guia guia-der"><b>Con método.</b> Grasa con Carter para deportistas y masa muscular con Lee (2000). El método va junto a cada número.</p>
-     <p class="nota"><b>Con control de calidad.</b> Dos tomas por pliegue, y una tercera cuando difieren más de 5 %.</p>
-     <p class="nota"><b>Con InBody, si lo usas.</b> Peso, músculo, grasa, agua, grasa visceral, metabolismo basal y cuatro datos más, comparados con el control anterior.</p>
-    </div>
-    <figure class="pantalla-ficha">
-     <div class="ficha comp" role="img" aria-label="Ejemplo de composición corporal: 16,8 % de grasa con Carter y 39,3 % de masa muscular con Lee 2000; 2,04 puntos menos de grasa y 2,98 puntos más de músculo que el control anterior.">
-      <div class="ficha-cabeza"><div><strong>Antropometría ISAK</strong><span class="ficha-meta">Control del 07-12-2026</span></div><span class="ficha-equipo">8 pliegues</span></div>
-      <dl class="ficha-datos comp-datos">
-       <div><dt>Grasa corporal · Carter, deportistas</dt><dd>16,8 <small>%</small></dd><span class="cambio">−2,04 pp</span></div>
-       <div><dt>Masa muscular · Lee (2000)</dt><dd>39,3 <small>%</small></dd><span class="cambio">+2,98 pp</span></div>
-      </dl>
-      <div class="comp-barra" aria-hidden="true"><span style="width:16.8%"></span></div>
-      <p class="comp-leyenda"><span>10,5 kg de masa grasa</span><span>24,5 kg de músculo</span></p>
-      <div class="ficha-pie">Dos tomas por pliegue · tercera toma si difieren más de 5 %</div>
-     </div>
-     <figcaption>Resultado de composición, con su método.</figcaption>
-    </figure>
-    <figure class="pantalla-ficha"><div class="ficha" role="img" aria-label="Ejemplo del registro de InBody: masa músculo esquelética 25,4 kg, 0,8 kg más que el control anterior; porcentaje de grasa 25,8 %, 3,6 puntos menos; grasa visceral nivel 5, uno menos.">
-   <div class="ficha-cabeza">
-    <div><strong>InBody · bioimpedancia</strong><span class="ficha-meta">Control del 07-12-2026</span></div>
-    <span class="ficha-equipo">InBody 570</span>
-   </div>
-   <dl class="ficha-datos">
-    <div><dt>Peso</dt><dd>62,5 <small>kg</small></dd><span class="cambio baja">−1,7 kg</span></div>
-    <div><dt>Masa músculo esquelética</dt><dd>25,4 <small>kg</small></dd><span class="cambio sube">+0,8 kg</span></div>
-    <div><dt>Masa grasa corporal</dt><dd>16,1 <small>kg</small></dd><span class="cambio baja">−2,8 kg</span></div>
-    <div><dt>Grasa corporal</dt><dd>25,8 <small>%</small></dd><span class="cambio baja">−3,6 pp</span></div>
-    <div><dt>Agua corporal total</dt><dd>33,9 <small>L</small></dd><span class="cambio sube">+0,8 L</span></div>
-    <div><dt>Grasa visceral</dt><dd>5 <small>nivel</small></dd><span class="cambio baja">−1</span></div>
-    <div><dt>Metabolismo basal</dt><dd>1.388 <small>kcal</small></dd><span class="cambio sube">+26 kcal</span></div>
-    <div><dt>Puntaje InBody</dt><dd>77 <small>pts</small></dd><span class="cambio sube">+5 pts</span></div>
-   </dl>
-   <div class="ficha-pie"><svg class="nt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg> Grasa y músculo de InBody aplicados al análisis</div></div><figcaption>Registro de InBody en el mismo control.</figcaption></figure>
-   </div>
-  </article>
-
-  <article class="parte parte-pauta" aria-labelledby="parte-pauta">
-   <header class="parte-cabeza"><h3 id="parte-pauta">Pauta por porciones</h3><span>Nutrición</span></header>
-   <div class="parte-cuerpo parte-cuerpo-pauta">
-    <figure class="pantalla"><picture><source media="(max-width: 760px)" srcset="img/porciones-movil.jpg" data-oscuro-srcset="img/porciones-oscuro-movil.jpg" width="1000" height="1000"><img src="img/porciones.jpg" srcset="img/porciones-800.jpg 960w, img/porciones.jpg 1928w" data-oscuro="img/porciones-oscuro.jpg" data-oscuro-srcset="img/porciones-oscuro-800.jpg 960w, img/porciones-oscuro.jpg 1928w" sizes="(max-width: 1180px) 92vw, 720px" width="1928" height="770" loading="lazy" alt="Reparto de porciones: nueve grupos de alimentos completos y las porciones de cereal distribuidas entre desayuno, colaciones, almuerzo y cena."></picture><figcaption>Reparto de porciones del día en la app.</figcaption></figure>
-    <div class="parte-notas">
-     <p class="nota guia guia-izq"><b>Grupo por grupo.</b> Eliges un grupo y repartes sus porciones entre las comidas; el contador avisa cuando está completo.</p>
-     <p class="nota"><b>Del requerimiento a la pauta.</b> Requerimiento energético y macronutrientes con su método, sin rehacer cálculos.</p>
-     <p class="nota"><b>En medidas caseras.</b> ½ marraqueta, ¾ taza de arroz, 6 cucharadas de avena, con su tabla de equivalencias.</p>
-     <p class="nota"><b>Lista para entregar.</b> PDF de la pauta y Excel si lo necesitas.</p>
-    </div>
-   </div>
-  </article>
-
-  <article class="parte parte-semana" aria-labelledby="parte-semana">
-   <header class="parte-cabeza"><h3 id="parte-semana">Semana de entrenamiento</h3><span>Entrenamiento</span></header>
-   <div class="parte-semana-cuerpo">
-    <figure class="pantalla pantalla-semana"><picture><source media="(max-width: 760px)" srcset="img/calendario-movil.jpg" data-oscuro-srcset="img/calendario-oscuro-movil.jpg" width="860" height="954"><img src="img/calendario.jpg" srcset="img/calendario-800.jpg 800w, img/calendario.jpg 1600w" data-oscuro="img/calendario-oscuro.jpg" data-oscuro-srcset="img/calendario-oscuro-800.jpg 800w, img/calendario-oscuro.jpg 1600w" sizes="(max-width: 1180px) 92vw, 1180px" width="1600" height="793" loading="lazy" alt="Calendario semanal de entrenamiento con sesiones de tren inferior, tren superior, posterior y core, y acondicionamiento, cada una con sus ejercicios, series y repeticiones."></picture></figure>
-    <div class="parte-fila">
-     <p class="nota guia guia-arriba"><b>Por sesiones.</b> Series, repeticiones, carga y descanso por ejercicio. Copias, mueves o guardas una sesión como plantilla.</p>
-     <p class="nota"><b>Con su resultado.</b> Registras cómo salió cada sesión para ajustar la siguiente.</p>
-     <div class="patrones-caja">
-     <table class="patrones">
-      <caption>1.689 ejercicios con su video, por patrón de movimiento</caption>
-      <tbody>
-       <tr><th scope="row">Empuje</th><td>325</td></tr>
-       <tr><th scope="row">Zancada y unilateral</th><td>281</td></tr>
-       <tr><th scope="row">Tracción</th><td>225</td></tr>
-       <tr><th scope="row">Bisagra de cadera</th><td>191</td></tr>
-       <tr><th scope="row">Otros ocho patrones</th><td>667</td></tr>
-      </tbody>
-     </table>
-     <p class="patrones-pie">¿Usas tus propios ejercicios? Súmalos con tu video.</p>
-     </div>
-    </div>
-   </div>
-  </article>
+  <div class="funciona-cabeza">
+   <h2 id="funciona-titulo">Así de simple se arma un plan.</h2>
+   <p>Cada paso usa lo que ingresaste en el anterior, así que nada se escribe dos veces. Esto es lo que ves en la app.</p>
+  </div>
+  <div class="selector">
+   <button type="button" class="selector-op activo" aria-pressed="true" aria-controls="recorrido-nutricion" data-ver="nutricion"><svg class="nt-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>Pauta de alimentación</button>
+   <button type="button" class="selector-op" aria-pressed="false" aria-controls="recorrido-entreno" data-ver="entreno"><svg class="nt-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.4 14.4 9.6 9.6"/><path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z"/><path d="m21.5 21.5-1.4-1.4"/><path d="M3.9 3.9 2.5 2.5"/><path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z"/></svg>Semana de entrenamiento</button>
+  </div>
+  <div class="recorrido activo" data-recorrido="nutricion" id="recorrido-nutricion">
+   <ol class="pasos" role="tablist" aria-label="Pasos de la pauta de alimentación"><li role="presentation"><button type="button" class="paso activo" data-paso="0" role="tab" aria-selected="true"><span class="paso-n">1</span><span class="paso-txt"><b>Evalúa</b><span>Ingresas pliegues y perímetros. La composición se calcula al instante, con su método.</span></span><span class="paso-barra" aria-hidden="true"></span></button></li><li role="presentation"><button type="button" class="paso" data-paso="1" role="tab" aria-selected="false"><span class="paso-n">2</span><span class="paso-txt"><b>Define el objetivo</b><span>Eliges objetivo y actividad. El requerimiento y los macronutrientes salen solos.</span></span><span class="paso-barra" aria-hidden="true"></span></button></li><li role="presentation"><button type="button" class="paso" data-paso="2" role="tab" aria-selected="false"><span class="paso-n">3</span><span class="paso-txt"><b>Reparte las porciones</b><span>Ajustas una porción y la pauta se reorganiza por horario, en medidas caseras.</span></span><span class="paso-barra" aria-hidden="true"></span></button></li><li role="presentation"><button type="button" class="paso" data-paso="3" role="tab" aria-selected="false"><span class="paso-n">4</span><span class="paso-txt"><b>Tu paciente la recibe</b><span>La marcas como vigente y aparece en su celular, con sus comidas y equivalencias.</span></span><span class="paso-barra" aria-hidden="true"></span></button></li></ol>
+   <div class="escenario"><div class="escena activa" data-escena="0"><figure class="escena-pantalla"><img src="img/app-n1-evalua.jpg" srcset="img/app-n1-evalua-900.jpg 900w, img/app-n1-evalua.jpg 1600w" data-oscuro="img/app-n1-evalua-oscuro.jpg" data-oscuro-srcset="img/app-n1-evalua-oscuro-900.jpg 900w, img/app-n1-evalua-oscuro.jpg 1600w" sizes="(max-width: 980px) 92vw, 760px" width="1600" height="1000" loading="lazy" decoding="async" alt="Antropometría ISAK en la app: ocho pliegues con sus dos tomas y la composición calculada, 15 % de grasa con Carter y 38,2 % de músculo con Lee."></figure></div><div class="escena" data-escena="1"><figure class="escena-pantalla"><img src="img/app-n2-objetivo.jpg" srcset="img/app-n2-objetivo-900.jpg 900w, img/app-n2-objetivo.jpg 1600w" data-oscuro="img/app-n2-objetivo-oscuro.jpg" data-oscuro-srcset="img/app-n2-objetivo-oscuro-900.jpg 900w, img/app-n2-objetivo-oscuro.jpg 1600w" sizes="(max-width: 980px) 92vw, 760px" width="1600" height="1000" loading="lazy" decoding="async" alt="Actividad y objetivo en la app: 1.852 kcal al día con su gasto en reposo y la distribución de macronutrientes."></figure></div><div class="escena" data-escena="2"><figure class="escena-pantalla"><img src="img/app-n3-pauta.jpg" srcset="img/app-n3-pauta-900.jpg 900w, img/app-n3-pauta.jpg 1600w" data-oscuro="img/app-n3-pauta-oscuro.jpg" data-oscuro-srcset="img/app-n3-pauta-oscuro-900.jpg 900w, img/app-n3-pauta-oscuro.jpg 1600w" sizes="(max-width: 980px) 92vw, 760px" width="1600" height="1000" loading="lazy" decoding="async" alt="Reparto de porciones por comida en la app, con los nueve grupos completos."></figure></div><div class="escena" data-escena="3"><figure class="escena-pantalla escena-atras"><img src="img/app-n3-pauta.jpg" srcset="img/app-n3-pauta-900.jpg 900w, img/app-n3-pauta.jpg 1600w" data-oscuro="img/app-n3-pauta-oscuro.jpg" data-oscuro-srcset="img/app-n3-pauta-oscuro-900.jpg 900w, img/app-n3-pauta-oscuro.jpg 1600w" sizes="(max-width: 980px) 92vw, 760px" width="1600" height="1000" loading="lazy" decoding="async" alt="Pauta por porciones en la app."></figure><figure class="escena-telefono"><img src="img/alumno-a3-alimentacion.jpg" data-oscuro="img/alumno-a3-alimentacion-oscuro.jpg" width="780" height="1688" loading="lazy" decoding="async" alt="El plan de alimentación en el celular de la paciente: 1.838 kcal al día con proteínas, grasas y carbohidratos."></figure></div></div>
+  </div>
+  <div class="recorrido" data-recorrido="entreno" id="recorrido-entreno" hidden>
+   <ol class="pasos" role="tablist" aria-label="Pasos de la semana de entrenamiento"><li role="presentation"><button type="button" class="paso activo" data-paso="0" role="tab" aria-selected="true"><span class="paso-n">1</span><span class="paso-txt"><b>Arma la semana</b><span>Ves la semana de cada alumno, agregas sesiones y copias semanas completas.</span></span><span class="paso-barra" aria-hidden="true"></span></button></li><li role="presentation"><button type="button" class="paso" data-paso="1" role="tab" aria-selected="false"><span class="paso-n">2</span><span class="paso-txt"><b>Diseña cada sesión</b><span>Ejercicios, series, repeticiones y descanso, con 1.689 videos. Se guarda sola mientras escribes.</span></span><span class="paso-barra" aria-hidden="true"></span></button></li><li role="presentation"><button type="button" class="paso" data-paso="2" role="tab" aria-selected="false"><span class="paso-n">3</span><span class="paso-txt"><b>Tu alumno la ve</b><span>La publicas y le llega al celular. Marca cada sesión como hecha y te cuenta cómo le fue.</span></span><span class="paso-barra" aria-hidden="true"></span></button></li></ol>
+   <div class="escenario"><div class="escena activa" data-escena="0"><figure class="escena-pantalla"><img src="img/app-e1-semana.jpg" srcset="img/app-e1-semana-900.jpg 900w, img/app-e1-semana.jpg 1600w" data-oscuro="img/app-e1-semana-oscuro.jpg" data-oscuro-srcset="img/app-e1-semana-oscuro-900.jpg 900w, img/app-e1-semana-oscuro.jpg 1600w" sizes="(max-width: 980px) 92vw, 760px" width="1600" height="1000" loading="lazy" decoding="async" alt="Planificación semanal en la app: sesiones de fuerza y acondicionamiento de lunes a viernes, con su estado."></figure></div><div class="escena" data-escena="1"><figure class="escena-pantalla"><img src="img/app-e2-sesion.jpg" srcset="img/app-e2-sesion-900.jpg 900w, img/app-e2-sesion.jpg 1600w" data-oscuro="img/app-e2-sesion-oscuro.jpg" data-oscuro-srcset="img/app-e2-sesion-oscuro-900.jpg 900w, img/app-e2-sesion-oscuro.jpg 1600w" sizes="(max-width: 980px) 92vw, 760px" width="1600" height="1000" loading="lazy" decoding="async" alt="Editor de sesión en la app: press banca, 6 repeticiones con 2 minutos de descanso, guardado automático y publicada."></figure></div><div class="escena" data-escena="2"><figure class="escena-pantalla escena-atras"><img src="img/app-e1-semana.jpg" srcset="img/app-e1-semana-900.jpg 900w, img/app-e1-semana.jpg 1600w" data-oscuro="img/app-e1-semana-oscuro.jpg" data-oscuro-srcset="img/app-e1-semana-oscuro-900.jpg 900w, img/app-e1-semana-oscuro.jpg 1600w" sizes="(max-width: 980px) 92vw, 760px" width="1600" height="1000" loading="lazy" decoding="async" alt="Planificación semanal en la app."></figure><figure class="escena-telefono"><img src="img/alumno-a2-sesion.jpg" data-oscuro="img/alumno-a2-sesion-oscuro.jpg" width="780" height="1688" loading="lazy" decoding="async" alt="La sesión de hoy en el celular del alumno: press banca 4 × 6 y el registro de cómo le fue."></figure></div></div>
+  </div>
+  <p class="funciona-nota">Pantallas reales de NuTraining con datos ficticios.</p>
  </div>
 </section>
 
 <section class="pacientes" id="pacientes" aria-labelledby="pacientes-titulo">
  <div class="contenedor pacientes-dentro">
   <div class="telefono-zona">
-   <div class="telefono" role="img" aria-label="Ejemplo del plan de entrenamiento en el celular: sesión de tren superior del miércoles con cuatro ejercicios, cada uno con su enlace al video.">
-    <div class="telefono-pantalla">
-     <div class="pdf-cabeza"><span class="pdf-sello"><svg viewBox="0 0 1000 1000" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="5" vector-effect="non-scaling-stroke"><ellipse cx="462" cy="494" rx="430" ry="285" transform="rotate(40 462 494)"/><ellipse cx="482" cy="474" rx="360" ry="285" transform="rotate(75 482 474)"/><ellipse cx="582" cy="529" rx="395" ry="280" transform="rotate(50 582 529)"/></g><g fill="currentColor"><path d="M320 370H360L520 522V584L365 444V600H320Z"/><path d="M445 370H680L659 406H577V630H565L530 596V406H468Z"/></g></svg></span><div><b>Plan de entrenamiento</b><small>Camila Rojas · 7 al 13 de diciembre</small></div></div>
-     <div class="pdf-sesion"><small>Miércoles 9 · Fuerza · 60 min</small><b>Tren superior</b></div>
-     <ol class="pdf-ejercicios">
-      <li><span><b>Press banca, agarre ancho</b><small>4 × 8 · descanso 2 min</small></span><span class="pdf-video"><svg class="nt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polygon points="6 3 20 12 6 21 6 3"/></svg>Video</span></li>
-      <li><span><b>Remo sentado en máquina</b><small>3 × 12 · descanso 90 s</small></span><span class="pdf-video"><svg class="nt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polygon points="6 3 20 12 6 21 6 3"/></svg>Video</span></li>
-      <li><span><b>Caminata del granjero</b><small>4 × 30 m · descanso 90 s</small></span><span class="pdf-video"><svg class="nt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polygon points="6 3 20 12 6 21 6 3"/></svg>Video</span></li>
-      <li><span><b>Plancha frontal</b><small>3 × 40 s · descanso 60 s</small></span><span class="pdf-video"><svg class="nt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polygon points="6 3 20 12 6 21 6 3"/></svg>Video</span></li>
-     </ol>
-     <div class="pdf-pauta"><small>Desayuno · 09:00</small><p>2 porciones de cereal: 1 marraqueta, o 12 cucharadas de avena.</p></div>
-    </div>
-   </div>
-   <p class="telefono-pie">Ejemplo con datos ficticios</p>
+   <div class="telefono-vivo"><figure class="tel-pantalla activa" data-tel="0"><img src="img/alumno-a1-semana.jpg" data-oscuro="img/alumno-a1-semana-oscuro.jpg" width="780" height="1688" loading="lazy" decoding="async" alt="Su semana de entrenamiento, con la sesión de hoy destacada."></figure><figure class="tel-pantalla" data-tel="1"><img src="img/alumno-a2-sesion.jpg" data-oscuro="img/alumno-a2-sesion-oscuro.jpg" width="780" height="1688" loading="lazy" decoding="async" alt="La sesión abierta: ejercicio, series, descanso y el registro de cómo le fue."></figure><figure class="tel-pantalla" data-tel="2"><img src="img/alumno-a3-alimentacion.jpg" data-oscuro="img/alumno-a3-alimentacion-oscuro.jpg" width="780" height="1688" loading="lazy" decoding="async" alt="Su plan diario: calorías y macronutrientes."></figure><figure class="tel-pantalla" data-tel="3"><img src="img/alumno-a4-porciones.jpg" data-oscuro="img/alumno-a4-porciones-oscuro.jpg" width="780" height="1688" loading="lazy" decoding="async" alt="Sus porciones del día y sus comidas, con equivalencias."></figure></div>
+   <div class="tel-puntos"><button type="button" class="tel-punto activo" data-ir="0" aria-label="Pantalla 1: Su semana de entrenamiento, con la sesión de hoy destacada."></button><button type="button" class="tel-punto" data-ir="1" aria-label="Pantalla 2: La sesión abierta: ejercicio, series, descanso y el registro de cómo le fue."></button><button type="button" class="tel-punto" data-ir="2" aria-label="Pantalla 3: Su plan diario: calorías y macronutrientes."></button><button type="button" class="tel-punto" data-ir="3" aria-label="Pantalla 4: Sus porciones del día y sus comidas, con equivalencias."></button></div>
+   <p class="telefono-pie">Pantallas reales con datos ficticios.</p>
   </div>
   <div class="pacientes-texto">
-   <h2 id="pacientes-titulo">Lo que recibe tu paciente: su plan al día, en el celular.</h2>
+   <h2 id="pacientes-titulo">Tu paciente recibe su plan al día, en el celular.</h2>
    <dl class="recibe">
-    <div><dt>Su pauta, comida por comida</dt><dd>Horarios, porciones y alternativas con medidas caseras. Sabe qué comer en el desayuno y en la once sin calcular nada.</dd></div>
-    <div><dt>Su semana, con videos</dt><dd>Cada sesión con series, repeticiones y descanso, y el video de cada ejercicio a un toque.</dd></div>
-    <div><dt>Su última evaluación</dt><dd>Grasa y músculo de su control más reciente, tal como se los explicaste.</dd></div>
-    <div><dt>Sin descargar apps</dt><dd>Entra desde el navegador con su correo, o recibe el PDF por el canal que ya usan.</dd></div>
+    <div><dt>Su pauta, comida por comida</dt><dd>Porciones por horario y alternativas en medidas caseras. Sabe qué comer sin calcular nada.</dd></div>
+    <div><dt>Su semana, con videos</dt><dd>Cada sesión con series, repeticiones, descanso y el video de cada ejercicio.</dd></div>
+    <div><dt>Te cuenta cómo le fue</dt><dd>Marca la sesión como hecha y deja un comentario que llega a tu bandeja.</dd></div>
+    <div><dt>Siempre actualizado</dt><dd>Cuando cambias algo, lo ve al instante. Sin descargar apps: entra con su correo.</dd></div>
    </dl>
    <div class="acceso" id="acceso-alumnos">
     <p><b>¿Eres alumno de un profesional NuTraining?</b> Entra con el correo que le diste.</p>
@@ -228,6 +130,7 @@
      <a class="boton boton-borde-claro" href="app/?alumno#crear">Activar mi acceso</a>
     </div>
    </div>
+  
   </div>
  </div>
 </section>
@@ -250,6 +153,7 @@
 </section>
 
 <section class="final" aria-labelledby="final-titulo">
+ <span class="orbitas orbitas-final" aria-hidden="true"><svg class="nt-sello" viewBox="0 0 1000 1000" aria-hidden="true" focusable="false"><g class="sello-orbitas" fill="none" stroke="currentColor" stroke-width="5"><g class="orbita o1"><ellipse pathLength="1" vector-effect="non-scaling-stroke" cx="462" cy="494" rx="430" ry="285" transform="rotate(40 462 494)"/></g><g class="orbita o2"><ellipse pathLength="1" vector-effect="non-scaling-stroke" cx="482" cy="474" rx="360" ry="285" transform="rotate(75 482 474)"/></g><g class="orbita o3"><ellipse pathLength="1" vector-effect="non-scaling-stroke" cx="582" cy="529" rx="395" ry="280" transform="rotate(50 582 529)"/></g></g><g class="sello-monograma" fill="currentColor"><path d="M320 370H360L520 522V584L365 444V600H320Z"/><path d="M445 370H680L659 406H577V630H565L530 596V406H468Z"/></g></svg></span>
  <div class="contenedor final-dentro">
   <h2 id="final-titulo">Arma el primer plan con tu próximo paciente.</h2>
   <div>
@@ -266,7 +170,7 @@
 
 <footer class="pie">
  <div class="contenedor pie-dentro">
-  <a class="marca" href="#" aria-label="NuTraining, inicio de la página"><span class="marca-sello"><svg viewBox="0 0 1000 1000" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="5" vector-effect="non-scaling-stroke"><ellipse cx="462" cy="494" rx="430" ry="285" transform="rotate(40 462 494)"/><ellipse cx="482" cy="474" rx="360" ry="285" transform="rotate(75 482 474)"/><ellipse cx="582" cy="529" rx="395" ry="280" transform="rotate(50 582 529)"/></g><g fill="currentColor"><path d="M320 370H360L520 522V584L365 444V600H320Z"/><path d="M445 370H680L659 406H577V630H565L530 596V406H468Z"/></g></svg></span><span class="marca-nombre">NuTraining</span></a>
+  <a class="marca" href="#" aria-label="NuTraining, inicio de la página"><span class="marca-sello"><svg class="nt-sello" viewBox="0 0 1000 1000" aria-hidden="true" focusable="false"><g class="sello-orbitas" fill="none" stroke="currentColor" stroke-width="5"><g class="orbita o1"><ellipse pathLength="1" vector-effect="non-scaling-stroke" cx="462" cy="494" rx="430" ry="285" transform="rotate(40 462 494)"/></g><g class="orbita o2"><ellipse pathLength="1" vector-effect="non-scaling-stroke" cx="482" cy="474" rx="360" ry="285" transform="rotate(75 482 474)"/></g><g class="orbita o3"><ellipse pathLength="1" vector-effect="non-scaling-stroke" cx="582" cy="529" rx="395" ry="280" transform="rotate(50 582 529)"/></g></g><g class="sello-monograma" fill="currentColor"><path d="M320 370H360L520 522V584L365 444V600H320Z"/><path d="M445 370H680L659 406H577V630H565L530 596V406H468Z"/></g></svg></span><span class="marca-nombre">NuTraining</span></a>
   <p>Nutrición + entrenamiento · nutraining.cl</p>
   <nav aria-label="Accesos"><a href="app/">Entrar</a><a href="app/?alumno">Acceso alumnos</a><a href="app/#crear">Crear cuenta</a><a href="#preguntas">Preguntas</a><a href="privacidad.html">Privacidad y datos</a><a href="mailto:hola@nutraining.cl">hola@nutraining.cl</a></nav>
  </div>
