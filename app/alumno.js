@@ -23,7 +23,7 @@ function h(tag,attrs={},...hijos){
  return el;
 }
 const ico=(n,size=20)=>{const t=document.createElement('template');t.innerHTML=icon(n,{size});return t.content.firstChild;};
-const SELLO='<svg viewBox="0 0 1000 1000" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="5" vector-effect="non-scaling-stroke"><ellipse cx="462" cy="494" rx="430" ry="285" transform="rotate(40 462 494)"/><ellipse cx="482" cy="474" rx="360" ry="285" transform="rotate(75 482 474)"/><ellipse cx="582" cy="529" rx="395" ry="280" transform="rotate(50 582 529)"/></g><g fill="currentColor"><path d="M320 370H360L520 522V584L365 444V600H320Z"/><path d="M445 370H680L659 406H577V630H565L530 596V406H468Z"/></g></svg>';
+const SELLO='<svg viewBox="0 0 1000 1000" aria-hidden="true" focusable="false"><g class="orbs" fill="none" stroke="currentColor" stroke-width="5" vector-effect="non-scaling-stroke"><g class="orb o1"><ellipse pathLength="1" cx="462" cy="494" rx="430" ry="285" transform="rotate(40 462 494)"/></g><g class="orb o2"><ellipse pathLength="1" cx="482" cy="474" rx="360" ry="285" transform="rotate(75 482 474)"/></g><g class="orb o3"><ellipse pathLength="1" cx="582" cy="529" rx="395" ry="280" transform="rotate(50 582 529)"/></g></g><g fill="currentColor"><path d="M320 370H360L520 522V584L365 444V600H320Z"/><path d="M445 370H680L659 406H577V630H565L530 596V406H468Z"/></g></svg>';
 const sello=clase=>{const s=h('span',{class:clase,'aria-hidden':'true'});s.innerHTML=SELLO;return s;};
 
 // Ejercicios mencionados en un texto, convertidos en enlaces a su video.
@@ -147,10 +147,10 @@ function tarjeta(s){
 function hoyCard(d,t,dias){
  if(t<dias[0]||t>dias[6])return null;
  const deHoy=d.sesiones.filter(s=>s.date===t),prox=d.sesiones.find(s=>s.date>t);
- if(!deHoy.length)return h('section',{class:'al-hoy-card es-descanso al-entra'},h('span',{class:'al-meta'},'Hoy'),h('h2',{},'Día de descanso'),
+ if(!deHoy.length)return h('section',{class:'al-hoy-card es-descanso al-entra'},sello('al-hoy-orbitas'),h('span',{class:'al-meta'},'Hoy'),h('h2',{},'Día de descanso'),
   prox?h('p',{},'Tu próxima sesión: ',h('b',{},prox.title||'Sesión'),' · '+diaSemana(prox.date).toLowerCase()+' '+diaMes(prox.date)):h('p',{},'Aún no hay más sesiones publicadas.'));
  const s=deHoy[0],lista=hecha(s.id);
- return h('section',{class:'al-hoy-card al-entra'+(lista?' es-hecha':'')},h('span',{class:'al-meta'},'Hoy'+(deHoy.length>1?' · '+deHoy.length+' sesiones':'')),
+ return h('section',{class:'al-hoy-card al-entra'+(lista?' es-hecha':'')},sello('al-hoy-orbitas'),h('span',{class:'al-meta'},'Hoy'+(deHoy.length>1?' · '+deHoy.length+' sesiones':'')),
   h('h2',{},s.title||'Sesión de entrenamiento'),h('p',{},[s.type,s.duration?s.duration+' min':'',resumen(s)].filter(Boolean).join(' · ')),
   h('div',{class:'al-hoy-acciones'},
    h('button',{type:'button',class:'al-boton',onclick:()=>{estado.abiertas.add(s.id);pintar();document.getElementById('al-detalle-'+s.id)?.closest('.al-sesion')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});}},ico('play',16),'Ver la sesión'),

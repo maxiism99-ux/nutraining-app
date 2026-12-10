@@ -1,0 +1,111 @@
+/* Versión web, diciembre 2026: barra lateral que se oculta, sello NT con presencia y movimiento.
+   Va después de panel.css. Todo el movimiento se apaga con "reducir movimiento". */
+:root{--nt-salida:cubic-bezier(.16,1,.3,1);--nt-rail:236px;--nt-rail-mini:76px}
+
+/* ── Sello NT: órbitas que giran, cada una a su ritmo ─────────────────────────────────────── */
+.nt-orbit,.orb{transform-box:view-box;transform-origin:500px 500px}
+@keyframes nt-orbita{to{transform:rotate(360deg)}}
+@keyframes nt-orbita-inv{to{transform:rotate(-360deg)}}
+@keyframes nt-trazo{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+
+/* Logo de la barra: más grande y con su nombre más firme */
+@media(min-width:761px){
+ .office-rail .office-wordmark{gap:10px!important;margin:0 4px 2px!important}
+ .office-rail .office-wordmark svg.nt-mark.nt-official-rail{width:60px!important;height:60px!important;flex:none}
+ .office-rail .office-wordmark .nt-official-name{font-size:24px!important;letter-spacing:-.03em}
+ .office-rail .rail-caption{margin-top:6px}
+}
+
+/* Sello grande de fondo, abajo a la derecha, muy suave */
+.nt-sello-fondo{position:fixed;right:-150px;top:-250px;z-index:-1;width:640px;height:640px;pointer-events:none;color:var(--nt-ink,#252724);opacity:.1}
+.nt-sello-fondo svg{display:block;width:100%;height:100%;color:inherit!important}
+.nt-sello-fondo svg>g:not(.nt-orbits){display:none}
+.nt-sello-fondo ellipse{stroke-width:2px}
+:root[data-theme=dark] .nt-sello-fondo{color:#f3efe6;opacity:.08}
+@media(max-width:760px),print{.nt-sello-fondo{display:none}}
+
+/* ── Barra lateral que se oculta (escritorio) ─────────────────────────────────────────────── */
+.nt-rail-toggle{display:none}
+@media(min-width:761px){
+ .office-rail{width:var(--nt-rail)!important;overflow:visible!important}
+ .office-rail nav{overflow-x:hidden}
+ body>main,body>header{margin-left:var(--nt-rail)!important}
+ .nt-rail-toggle{position:absolute;top:34px;right:-14px;z-index:5;display:grid;place-items:center;width:28px;height:28px;padding:0;border:1px solid #4b5146;border-radius:50%;background:#252724;color:#e8e6df;cursor:pointer}
+ .nt-rail-toggle::before{content:"";position:absolute;inset:-8px}
+ .nt-rail-toggle:hover{background:#3a3f37;color:#fff}
+ .nt-rail-toggle:focus-visible{outline:2px solid #c7d3b7;outline-offset:2px}
+ .nt-nav-txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+ html.nt-rail-mini{--nt-rail:var(--nt-rail-mini)}
+ html.nt-rail-mini .office-rail{padding-left:12px!important;padding-right:12px!important}
+ html.nt-rail-mini .office-wordmark{justify-content:center!important;margin:0!important}
+ html.nt-rail-mini .office-wordmark svg.nt-mark.nt-official-rail{width:42px!important;height:42px!important}
+ html.nt-rail-mini .office-wordmark .nt-official-name,html.nt-rail-mini .rail-caption,html.nt-rail-mini .rail-end{display:none!important}
+ html.nt-rail-mini .office-rail .nt-nav-caption{height:1px;margin:12px 8px 10px;padding:0!important;overflow:hidden;font-size:0;background:#41463d}
+ html.nt-rail-mini .office-rail .nt-nav-caption:first-child{margin-top:4px}
+ html.nt-rail-mini .office-rail nav>button{justify-content:center;gap:0!important;padding:0!important;position:relative}
+ html.nt-rail-mini .nt-nav-txt{width:0;opacity:0}
+ /* Globo con el nombre de la sección al pasar el mouse o con el teclado */
+ html.nt-rail-mini .office-rail nav{overflow:visible}
+ html.nt-rail-mini .office-rail nav>button::after{content:attr(data-nt-tip);position:absolute;left:calc(100% + 12px);top:50%;z-index:60;padding:6px 10px;border-radius:4px;background:#252724;color:#f3efe6;font-size:12.5px;font-weight:500;white-space:nowrap;pointer-events:none;opacity:0;transform:translate(-4px,-50%);transition:opacity .15s,transform .15s}
+ html.nt-rail-mini .office-rail nav>button:hover::after,html.nt-rail-mini .office-rail nav>button:focus-visible::after{opacity:1;transform:translate(0,-50%)}
+ :root[data-theme=dark].nt-rail-mini .office-rail nav>button::after{background:#f3efe6;color:#252724}
+}
+
+/* ── Movimiento ───────────────────────────────────────────────────────────────────────────── */
+@keyframes nt-m-subir{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes nt-m-entra-izq{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){
+ /* Barra: el ancho, el contenido y los textos se mueven juntos */
+ html.nt-rail-anima .office-rail{transition:width .4s var(--nt-salida),padding .4s var(--nt-salida)}
+ html.nt-rail-anima body>main,html.nt-rail-anima body>header{transition:margin-left .4s var(--nt-salida)}
+ html.nt-rail-anima .nt-nav-txt{transition:opacity .2s,width .4s var(--nt-salida)}
+ html.nt-rail-anima .office-wordmark svg.nt-mark{transition:width .4s var(--nt-salida),height .4s var(--nt-salida)}
+ .nt-rail-toggle svg{transition:transform .3s var(--nt-salida)}
+ .nt-rail-toggle:hover svg{transform:translateX(-2px)}
+ html.nt-rail-mini .nt-rail-toggle:hover svg{transform:translateX(2px)}
+ /* Botones de la barra: entran en cascada al abrir la app */
+ .office-rail nav>*{animation:nt-m-entra-izq .45s var(--nt-salida) both}
+ .office-rail nav>:nth-child(n+2){animation-delay:.03s}.office-rail nav>:nth-child(n+4){animation-delay:.06s}.office-rail nav>:nth-child(n+6){animation-delay:.09s}
+ .office-rail nav>:nth-child(n+8){animation-delay:.12s}.office-rail nav>:nth-child(n+10){animation-delay:.15s}.office-rail nav>:nth-child(n+12){animation-delay:.18s}.office-rail nav>:nth-child(n+14){animation-delay:.21s}
+ .office-rail nav>button svg{transition:transform .25s var(--nt-salida)}
+ .office-rail nav>button:hover svg{transform:scale(1.12)}
+ /* Logo de la barra: las órbitas se dibujan y luego giran lento; al pasar el mouse, más rápido */
+ .office-wordmark .nt-orbit ellipse{stroke-dasharray:1;animation:nt-trazo 1.6s var(--nt-salida) both}
+ .office-wordmark .nt-orbit.o2 ellipse{animation-delay:.15s}.office-wordmark .nt-orbit.o3 ellipse{animation-delay:.3s}
+ .office-wordmark .nt-orbit.o1{animation:nt-orbita 60s linear infinite}
+ .office-wordmark .nt-orbit.o2{animation:nt-orbita-inv 80s linear infinite}
+ .office-wordmark .nt-orbit.o3{animation:nt-orbita 100s linear infinite}
+ .office-wordmark:hover .nt-orbit{animation-duration:9s,1.6s}
+ .nt-sello-fondo .nt-orbit.o1{animation:nt-orbita 140s linear infinite}
+ .nt-sello-fondo .nt-orbit.o2{animation:nt-orbita-inv 180s linear infinite}
+ .nt-sello-fondo .nt-orbit.o3{animation:nt-orbita 220s linear infinite}
+ .nt-sello-fondo ellipse{stroke-dasharray:1;animation:nt-trazo 2.4s .3s var(--nt-salida) both}
+ /* Contenido: secciones, tarjetas de inicio y sesiones del calendario entran en cascada */
+ .nt-inicio-tarjeta{animation:nt-m-subir .5s var(--nt-salida) both;transition:border-color .2s,background-color .2s,transform .25s var(--nt-salida)}
+ .nt-inicio-tarjeta:nth-child(2){animation-delay:.06s}.nt-inicio-tarjeta:nth-child(3){animation-delay:.12s}
+ .nt-inicio-tarjeta:hover{transform:translateY(-3px);border-color:var(--nt-ink,#252724)}
+ .nt-session:hover{border-color:var(--nt-ink,#252724)}
+}
+@media(prefers-reduced-motion:reduce){.nt-orbit,.orb{animation:none!important}}
+
+/* ── Vista del alumno ─────────────────────────────────────────────────────────────────────── */
+.al-marca{gap:10px;font-size:19px}
+.al-sello{width:42px;height:42px}
+.al-hoy-card{position:relative;overflow:hidden;isolation:isolate}
+.al-hoy-orbitas{position:absolute;z-index:-1;right:-70px;top:-60px;width:230px;height:230px;color:currentColor;opacity:.16;pointer-events:none}
+.al-hoy-orbitas svg{display:block;width:100%;height:100%}
+.al-hoy-orbitas svg>g:not(.orbs){display:none}
+@media(prefers-reduced-motion:no-preference){
+ .al-sello .orb ellipse,.al-hoy-orbitas .orb ellipse{stroke-dasharray:1;animation:nt-trazo 1.6s var(--nt-salida) both}
+ .al-sello .o2 ellipse,.al-hoy-orbitas .o2 ellipse{animation-delay:.15s}.al-sello .o3 ellipse,.al-hoy-orbitas .o3 ellipse{animation-delay:.3s}
+ .al-sello .o1,.al-fondo .o1,.al-hoy-orbitas .o1{animation:nt-orbita 60s linear infinite}
+ .al-sello .o2,.al-fondo .o2,.al-hoy-orbitas .o2{animation:nt-orbita-inv 80s linear infinite}
+ .al-sello .o3,.al-fondo .o3,.al-hoy-orbitas .o3{animation:nt-orbita 100s linear infinite}
+ .al-hoy-card:active{transform:scale(.99)}
+ .al-pestana{transition:background-color .25s,color .25s}
+ .al-pestana svg{transition:transform .3s var(--nt-salida)}
+ .al-pestana:hover svg{transform:scale(1.12)}
+ .al-dia-sesiones>*{transition:border-color .2s,transform .25s var(--nt-salida)}
+ .al-dia-sesiones>*:active{transform:scale(.99)}
+}

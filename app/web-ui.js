@@ -148,3 +148,25 @@ function botonFiltros(){
  fila.append(b);
 }
 new MutationObserver(botonFiltros).observe(document.querySelector('main'),{childList:true,subtree:true});
+
+// ── Barra lateral que se oculta (queda solo con íconos) y sello de fondo ───────────────────────────
+// Se recuerda en este equipo. Atajo: tecla «[». En celular la barra ya es una franja compacta.
+{
+ const raiz=document.documentElement,rail=document.querySelector('.office-rail');
+ let mini=false;try{mini=localStorage.getItem('nt-barra-mini')==='1';}catch{}
+ // El texto de cada botón va en su propio span, para ocultarlo con transición y mostrarlo como globo.
+ const envolver=()=>{for(const b of rail.querySelectorAll('nav>button')){
+  if(!b.querySelector('.nt-nav-txt')){const t=[...b.childNodes].filter(n=>n.nodeType===3&&n.nodeValue.trim());if(t.length){const s=document.createElement('span');s.className='nt-nav-txt';s.textContent=t.map(n=>n.nodeValue).join('').trim();t.forEach(n=>n.remove());b.append(s);}}
+  const txt=b.querySelector('.nt-nav-txt')?.textContent||'';if(txt&&b.dataset.ntTip!==txt){b.dataset.ntTip=txt;if(!b.getAttribute('aria-label'))b.setAttribute('aria-label',txt);}}};
+ envolver();new MutationObserver(envolver).observe(rail,{childList:true,subtree:true});
+ const boton=document.createElement('button');boton.type='button';boton.className='nt-rail-toggle';
+ const pintar=()=>{raiz.classList.toggle('nt-rail-mini',mini);boton.innerHTML=icon(mini?'chevron-right':'chevron-left',{size:16});
+  boton.setAttribute('aria-label',mini?'Mostrar la barra lateral':'Ocultar la barra lateral');boton.title=(mini?'Mostrar':'Ocultar')+' la barra lateral ( [ )';boton.setAttribute('aria-expanded',String(!mini));};
+ const cambiar=()=>{mini=!mini;try{localStorage.setItem('nt-barra-mini',mini?'1':'0');}catch{}raiz.classList.add('nt-rail-anima');pintar();setTimeout(()=>raiz.classList.remove('nt-rail-anima'),450);};
+ boton.addEventListener('click',cambiar);rail.append(boton);pintar();
+ document.addEventListener('keydown',e=>{if(e.key!=='['||e.metaKey||e.ctrlKey||e.altKey)return;const t=e.target;if(t.closest?.('input,textarea,select,[contenteditable],dialog'))return;e.preventDefault();cambiar();});
+ // Sello NT de fondo: sus tres órbitas giran lento detrás del contenido.
+ const fondo=document.createElement('div');fondo.className='nt-sello-fondo';fondo.setAttribute('aria-hidden','true');
+ fondo.innerHTML=(document.querySelector('.office-wordmark svg')?.outerHTML||'').replace(/class="[^"]*nt-mark[^"]*"/,'class="nt-mark"');
+ document.body.prepend(fondo);
+}
