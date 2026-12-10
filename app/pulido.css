@@ -1,0 +1,39 @@
+/* Pulido con Impeccable (diciembre 2026): corrige los anti-patrones que se ven en la app.
+   Va al final de todas las hojas. Reglas: sin franjas laterales de color, sin rótulos en mayúsculas sobre los
+   títulos (las mayúsculas espaciadas son solo del documento del paciente), texto de al menos 12 px. */
+
+/* ── Sin rótulos sobre los títulos: repetían el menú o la sección ────────────────────────────── */
+.nt-eyebrow,main .section-top .eyebrow,.nt-alumnos-ceja,.nt-acceso-eyebrow{display:none!important}
+/* Lo que sí informa (código del paciente, método, tipo de programa) queda como dato, sin mayúsculas */
+#program-patient-code,.method-badge,.nt-program-number span,.survey-panel .eyebrow,.flow-panel .eyebrow:not(.section-top .eyebrow){text-transform:none!important;letter-spacing:.01em!important;font-size:12.5px!important}
+
+/* Barra lateral: rótulos de grupo en tipo normal, no en mayúsculas espaciadas */
+.office-rail .rail-caption{text-transform:none!important;letter-spacing:.01em!important;font-size:12.5px!important;color:#b9bdb2!important}
+.office-rail .nt-nav-caption{text-transform:none!important;letter-spacing:.01em!important;font-size:12.5px!important;font-weight:600!important;color:#a7ab9f!important}
+html.nt-rail-mini .office-rail .nt-nav-caption{font-size:0!important}
+.header-note{text-transform:none!important;letter-spacing:.01em!important;font-size:12.5px!important}
+.nt-weekday{text-transform:none!important;letter-spacing:.02em!important;font-size:12.5px!important}
+.nt-acceso-caption{text-transform:none!important;letter-spacing:.01em!important;font-size:12.5px!important}
+.nt-exercise-category{letter-spacing:.01em!important;font-size:12px!important}
+
+/* ── Sin franjas laterales de color ──────────────────────────────────────────────────────────── */
+/* Menú: la sección activa se marca con el fondo, no con una raya */
+.office-rail nav button.active,.office-rail nav [data-tab].active{box-shadow:none!important}
+/* Sesiones del calendario: borde completo y fino; el estado ya lo dice la etiqueta */
+.nt-session,.nt-session.completed,.nt-session.published,.nt-session.draft{border-left-width:1px!important;border-left-color:var(--nt-line,#d6d4c9)!important}
+.measure-progress{border-left:0!important}
+
+/* ── Texto: nada por debajo de 12 px en la interfaz ──────────────────────────────────────────── */
+html body main th,html body .nt-badge,html body main small,html body .nt-session-type,html body .measure-purpose,html body label.field,.nt-button.text,.nt-quickpick-label,.patient-code,.patients-table button.quiet,label.nt-field,
+#program-save-status,.export-hint,#flow-description,.survey-badge,.patients-message,#patients-count,.rail-end .nt-button.text{font-size:12px!important}
+.nt-pick-avatar{font-size:11.5px!important}
+
+/* Tipografía: una sola familia (Avenir Next), sin cursivas en serif dentro de los títulos */
+.portion-head h2 em,.nt-studio h1 em{font-family:inherit!important}
+
+/* Páginas públicas de la app (acceso): títulos equilibrados */
+.nt-acceso-caja h1,.nt-acceso-caja h2,.nt-acceso-lema h2{text-wrap:balance}
+
+/* ── Vista del alumno: la marca del día en tipo normal ───────────────────────────────────────── */
+.al-hoy-card .al-meta,.al-sesion-cab .al-meta,.al-etiqueta{text-transform:none!important;letter-spacing:.01em!important}
+.nt-session-type,.nt-session-type~span{text-transform:none!important;letter-spacing:.01em!important}

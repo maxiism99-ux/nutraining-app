@@ -290,17 +290,14 @@ html.nt-vt body>main{view-transition-name:nt-main}
 @keyframes nt-vt-in{from{opacity:0;transform:translateY(12px)}}
 @keyframes nt-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes nt-fade{from{opacity:0}}
+@keyframes nt-sello-entra{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
 @keyframes nt-breathe{0%,100%{opacity:.35;transform:scale(.94)}50%{opacity:1;transform:none}}
 @media(prefers-reduced-motion:no-preference){
  ::view-transition-old(nt-main){animation:.12s ease-in both nt-vt-out}
  ::view-transition-new(nt-main){animation:.3s .12s var(--nt-salida) both nt-vt-in}
  ::view-transition-old(nt-main),::view-transition-new(nt-main){mix-blend-mode:normal}
- .nt-mark ellipse{stroke-dasharray:1;animation:nt-draw 1.3s var(--nt-salida) both}
- .nt-mark .o2 ellipse{animation-delay:.1s}.nt-mark .o3 ellipse{animation-delay:.2s}
- .nt-mark .nt-monogram{animation:nt-fade .5s .45s both}
- .nt-mark .nt-orbit{transition:transform 1s var(--nt-salida)}
- .office-wordmark:hover .o1,.brandmark:hover .o1{transform:rotate(40deg)}
- .office-wordmark:hover .o2,.brandmark:hover .o2{transform:rotate(-55deg)}
- .office-wordmark:hover .o3,.brandmark:hover .o3{transform:rotate(70deg)}
+ /* El sello NT entra entero y nunca se deforma: sin dibujar ni girar sus órbitas */
+ .office-wordmark .nt-mark,.brandmark .nt-mark{animation:nt-sello-entra .7s var(--nt-salida) both;transition:transform .3s var(--nt-salida)}
+ .office-wordmark:hover .nt-mark,.brandmark:hover .nt-mark{transform:scale(1.05)}
  .nt-loading::before{content:"";display:block;width:56px;height:56px;margin:0 auto 18px;background:currentColor;-webkit-mask:url(brand/nt.svg) center/contain no-repeat;mask:url(brand/nt.svg) center/contain no-repeat;animation:nt-breathe 1.6s ease-in-out infinite}
 }

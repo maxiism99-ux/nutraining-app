@@ -30,7 +30,7 @@
  if(!quieto&&puedeVer){
   raiz.classList.add('mov');
   var vistos=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;e.target.classList.add('visto');vistos.unobserve(e.target);});},{rootMargin:'0px 0px -12% 0px',threshold:.15});
-  [].forEach.call(document.querySelectorAll('.antes,.funciona,.telefono-zona,.recibe'),function(el){vistos.observe(el);});
+  [].forEach.call(document.querySelectorAll('.antes,.funciona,.telefono-zona,.recibe,.final'),function(el){vistos.observe(el);});
  }
  function enPantalla(el,fn){if(!puedeVer){fn(true);return;}new IntersectionObserver(function(es){fn(es[0].isIntersecting);},{threshold:.25}).observe(el);}
  [].forEach.call(document.querySelectorAll('.orbitas'),function(el){enPantalla(el,function(v){el.classList.toggle('corriendo',v);});});

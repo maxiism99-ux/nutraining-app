@@ -57,7 +57,7 @@ function pintarAcceso(aviso='',error=false,reenviar=''){
  caja.innerHTML=`<div class="nt-acceso-marco">
   <aside class="nt-acceso-panel">
    <button type="button" class="nt-acceso-logo" data-elegir aria-label="NuTraining: elegir cómo entrar (alumno o profesional)"><span class="nt-acceso-sello">${SELLO}</span><span class="nt-acceso-nombre">NuTraining</span></button>
-   <p class="nt-acceso-caption">NUTRICIÓN + ENTRENAMIENTO</p>
+   <p class="nt-acceso-caption">Nutrición + entrenamiento</p>
    <div class="nt-acceso-lema">
     <h2>${lema[0]}</h2>
     <ul>${lema[1].map(([n,t])=>`<li>${icon(n,{size:20})}${t}</li>`).join('')}</ul>

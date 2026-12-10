@@ -523,3 +523,61 @@ html[data-nt-hub] body>header{display:none!important}
 @media(prefers-reduced-motion:no-preference){.al-menu[open] .al-menu-lista{animation:nt-sube .18s ease-out}}
 .al-fase-plegada:not([open]) .al-flecha{transform:none!important}
 .al-fase-plegada[open] .al-flecha{transform:rotate(180deg)!important}
+
+/* ── Pestañas: tres (Entrenamiento, Alimentación, Mensajes) ───────────────────────────────── */
+.al-pestanas.tres{grid-template-columns:repeat(3,1fr)}
+.al-pestanas.tres .al-pestanas-fondo{width:calc((100% - 8px)/3);transform:translateX(calc(var(--al-tab,0)*100%))}
+.al-msj-nuevos{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#994733;color:#fff;font-size:12px;font-weight:700;line-height:1}
+:root[data-theme=dark] .al-msj-nuevos{background:#e8a48f;color:#202321}
+
+
+
+/* ── «¿Terminaste?» plegado: una línea hasta que la persona lo abre ───────────────────────── */
+details.al-feedback{padding:0}
+.al-feedback-cab{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 14px;list-style:none;cursor:pointer}
+.al-feedback-cab::-webkit-details-marker{display:none}
+.al-feedback-icono{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;background:var(--al-elev);color:var(--al-acento)}
+.al-feedback.es-hecha .al-feedback-icono{background:var(--al-boton);color:var(--al-boton-tinta)}
+.al-feedback-txt{flex:1;min-width:0;display:grid;gap:1px}
+.al-feedback-txt strong{font-size:15px;font-weight:600}
+.al-feedback-txt small{font-size:13px;color:var(--al-suave)}
+.al-feedback-cab .al-flecha{display:grid;color:var(--al-suave);transition:transform .25s}
+details.al-feedback[open] .al-feedback-cab .al-flecha{transform:rotate(180deg)}
+.al-feedback-cuerpo{padding:4px 14px 16px;border-top:1px solid var(--al-linea)}
+.al-feedback-cuerpo .al-hecha-boton{margin-top:12px}
+.al-feedback-pie{gap:8px;flex-wrap:wrap}
+.al-feedback-pie .al-boton{display:inline-flex;align-items:center;gap:6px}
+
+/* ── Mensajes del alumno: conversación con su profesional ─────────────────────────────────── */
+.al-chat{display:flex;flex-direction:column;border:1px solid var(--al-linea);border-radius:4px;background:var(--al-sup);overflow:hidden}
+.al-chat-cab{position:relative;display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--al-linea);overflow:hidden}
+.al-chat-sello{display:block;flex:none;width:42px;height:42px;color:var(--al-tinta)}
+.al-chat-sello svg{display:block;width:100%;height:100%}
+.al-chat-cab strong{display:block;font-size:15.5px;font-weight:600}
+.al-chat-cab small{display:block;font-size:13px;color:var(--al-suave)}
+.al-chat-lista{display:flex;flex-direction:column;gap:8px;max-height:min(58vh,560px);overflow:auto;margin:0;padding:16px 14px;list-style:none}
+.al-chat-dia{align-self:center;margin:6px 0 2px}
+.al-chat-dia span{display:inline-block;padding:3px 12px;border-radius:12px;background:var(--al-elev);font-size:12px;font-weight:600;color:var(--al-suave)}
+.al-burbuja{display:flex;flex-direction:column;gap:5px;max-width:84%;padding:9px 13px 7px;border-radius:14px}
+.al-burbuja.es-profe{align-self:flex-start;border-bottom-left-radius:4px;background:var(--al-elev)}
+.al-burbuja.es-mia{align-self:flex-end;border-bottom-right-radius:4px;background:var(--al-boton);color:var(--al-boton-tinta)}
+.al-burbuja p{margin:0;font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.al-burbuja small{display:flex;align-items:center;justify-content:flex-end;gap:6px;font-size:12px;opacity:.8}
+.al-burbuja small span{display:inline-flex;align-items:center;gap:3px}
+.al-burbuja-sesion{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;opacity:.85}
+.al-burbuja .al-sensacion{align-self:flex-start}
+.al-chat-vacio{margin:0;padding:28px 18px;text-align:center;font-size:14.5px;color:var(--al-suave)}
+.al-chat-escribir{display:flex;align-items:flex-end;gap:8px;padding:10px 12px;border-top:1px solid var(--al-linea)}
+.al-chat-escribir .al-chat-texto{flex:1;min-height:46px;max-height:140px;margin:0;resize:none}
+.al-chat-escribir .al-enviar{flex:none;display:grid;place-items:center;width:46px;min-height:46px;padding:0}
+@media(prefers-reduced-motion:no-preference){.al-burbuja:last-child{animation:al-sube .3s cubic-bezier(.2,.7,.2,1) both}@keyframes al-sube{from{opacity:0;transform:translateY(6px)}}}
+#nt-alumno .al-hecha-boton.es-hecha{color:var(--al-boton-tinta)}
+.al-burbuja.es-mia .al-sensacion{background:color-mix(in srgb,currentColor 18%,transparent);color:inherit}
+.al-burbuja .al-visto{color:inherit;font-weight:600}
+@media(max-width:480px){
+ #nt-alumno .al-pestanas.tres .al-pestana{flex-direction:column;gap:3px;min-height:58px;padding:6px 4px;font-size:13px}
+ #nt-alumno .al-pestanas.tres .al-pestana .al-msj-nuevos{position:absolute;top:5px;right:calc(50% - 26px)}
+ #nt-alumno .al-pestanas.tres .al-punto-nuevo{position:absolute;top:8px;right:calc(50% - 20px)}
+}
+.al-fase-plegada summary>span:first-child{text-transform:none!important;letter-spacing:.01em!important}
+.al-fase h4,.al-fase-plegada summary>span:first-child{text-transform:none!important;letter-spacing:.01em!important;font-size:13px!important}

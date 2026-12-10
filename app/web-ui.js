@@ -105,8 +105,10 @@ const alumnosMod=import('./alumnos-ui.js');
 async function abrirDialogo(){(await alumnosMod).abrirAlumnos();}
 document.addEventListener('nt-alumnos-cambio',()=>cargarAlumnos());
 document.querySelector('#nt-alumnos-abrir').addEventListener('click',abrirDialogo);
-async function abrirMensajesDialogo(){if(!mensajesMod)await cargarMensajesMod();await mensajesMod.abrirMensajes();}
-document.querySelector('#nt-mensajes-abrir').addEventListener('click',abrirMensajesDialogo);
+async function abrirMensajesDialogo(id=null){if(!mensajesMod)await cargarMensajesMod();await mensajesMod.abrirMensajes(typeof id==='string'?id:null);}
+window.ntAbrirMensajes=abrirMensajesDialogo;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-escribir-a]');if(b){e.preventDefault();abrirMensajesDialogo(b.dataset.escribirA);}});
+document.querySelector('#nt-mensajes-abrir').addEventListener('click',()=>abrirMensajesDialogo());
 cargarMensajesMod().catch(()=>{});
 // Celular: la sección abierta queda siempre a la vista en la franja de secciones.
 const franja=document.querySelector('.office-rail nav');
@@ -165,8 +167,16 @@ new MutationObserver(botonFiltros).observe(document.querySelector('main'),{child
  const cambiar=()=>{mini=!mini;try{localStorage.setItem('nt-barra-mini',mini?'1':'0');}catch{}raiz.classList.add('nt-rail-anima');pintar();setTimeout(()=>raiz.classList.remove('nt-rail-anima'),450);};
  boton.addEventListener('click',cambiar);rail.append(boton);pintar();
  document.addEventListener('keydown',e=>{if(e.key!=='['||e.metaKey||e.ctrlKey||e.altKey)return;const t=e.target;if(t.closest?.('input,textarea,select,[contenteditable],dialog'))return;e.preventDefault();cambiar();});
- // Sello NT de fondo: sus tres órbitas giran lento detrás del contenido.
- const fondo=document.createElement('div');fondo.className='nt-sello-fondo';fondo.setAttribute('aria-hidden','true');
- fondo.innerHTML=(document.querySelector('.office-wordmark svg')?.outerHTML||'').replace(/class="[^"]*nt-mark[^"]*"/,'class="nt-mark"');
- document.body.prepend(fondo);
+}
+
+// Piso de 12 px para el texto de la interfaz: lo que quedó más chico en hojas antiguas sube a 12 px.
+// No toca el documento del paciente (vista previa del PDF) ni los íconos.
+{
+ const fuera='svg,.client-document,.nt-pdf-preview,[data-pdf],iframe,.nt-sello-fondo';
+ let pendiente=0;
+ const ajustar=()=>{pendiente=0;for(const m of document.querySelectorAll('main,dialog[open]'))for(const e of m.querySelectorAll('*')){if(e.dataset.ntPiso||e.closest(fuera)||!e.childNodes.length)continue;
+   if(![...e.childNodes].some(n=>n.nodeType===3&&n.nodeValue.trim()))continue;
+   const t=parseFloat(getComputedStyle(e).fontSize);if(t>0&&t<12){e.style.setProperty('font-size','12px','important');e.dataset.ntPiso='1';}}};
+ const pedir=()=>{if(!pendiente)pendiente=setTimeout(()=>requestAnimationFrame(ajustar),250);};
+ new MutationObserver(pedir).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open','hidden','class']});pedir();
 }
