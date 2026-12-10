@@ -317,9 +317,9 @@ html.nt-alumno body{margin:0;background:var(--al-fondo,#f3efe6)}
 @media(max-width:520px){.al-feedback-pie .al-boton{width:100%}}
 
 /* ── Alumnos como sección propia (centro de accesos) ─────────────────────────────────────── */
-html[data-nt-hub] main>*:not(.nt-barra-cuenta):not(#nt-alumnos){display:none!important}
+html[data-nt-hub] main>*:not(.nt-barra-cuenta):not(#nt-alumnos):not(#nt-consulta){display:none!important}
 html[data-nt-hub] body>header{display:none!important}
-.nt-hub.nt-alumnos{display:block;width:auto;max-width:1240px;max-height:none;margin:0;padding:40px 44px 64px;border:0;border-radius:0;background:none;box-shadow:none}
+.nt-hub.nt-alumnos,.nt-hub.nt-consulta{display:block;width:auto;max-width:1240px;max-height:none;margin:0;padding:40px 44px 64px;border:0;border-radius:0;background:none;box-shadow:none}
 .nt-hub[hidden]{display:none!important}
 .nt-hub-cab{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding-bottom:22px;border-bottom:1px solid var(--nt-line,#d6d4c9)}
 .nt-hub-cab h1{margin:6px 0 0;font-size:44px;font-weight:400;letter-spacing:-.02em;line-height:1.05;color:var(--nt-ink,#252724)}
@@ -581,3 +581,169 @@ details.al-feedback[open] .al-feedback-cab .al-flecha{transform:rotate(180deg)}
 }
 .al-fase-plegada summary>span:first-child{text-transform:none!important;letter-spacing:.01em!important}
 .al-fase h4,.al-fase-plegada summary>span:first-child{text-transform:none!important;letter-spacing:.01em!important;font-size:13px!important}
+
+/* ================= Mi consulta ================= */
+.nt-consulta{--cs-s1:#1b5690;--cs-s2:#b85a2e;--cs-ok:#3f6b3a;--cs-alerta:#a3402b}
+:root[data-theme=dark] .nt-consulta{--cs-s1:#6a9edb;--cs-s2:#df7f4c;--cs-ok:#9cc58f;--cs-alerta:#ef8a72}
+.nt-consulta .nt-hub-pestanas{margin-top:20px}
+.cs-tab-n{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:2px;border-radius:10px;background:var(--area-soft,#e5e8dd);color:var(--nt-ink,#252724);font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.cs-tab-n:empty{display:none}
+.cs-tab-n.es-alerta{background:var(--cs-alerta);color:#fff}
+.nt-consulta .cs-aviso{margin:12px 0 0;min-height:0}
+.nt-consulta .cs-aviso:empty{display:none}
+.cs-vista{padding-top:24px}
+.cs-vista[hidden]{display:none!important}
+
+/* Hero: la cifra grande y tres métricas separadas por filetes, sin cajas */
+.cs-hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr);gap:32px;align-items:end;padding:4px 0 28px;border-bottom:1px solid var(--nt-line,#d6d4c9)}
+.cs-hero-principal{display:flex;flex-direction:column;gap:6px}
+.cs-hero-principal>span,.cs-metrica>span{font-size:13px;color:var(--nt-muted,#63685f)}
+.cs-hero-principal strong{font-size:52px;font-weight:400;letter-spacing:-.025em;line-height:1;color:var(--nt-ink,#252724);font-variant-numeric:tabular-nums}
+.cs-hero-principal small{font-size:13.5px;color:var(--nt-muted,#63685f);max-width:42ch}
+.cs-metricas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.cs-metrica{display:flex;flex-direction:column;gap:4px;padding:0 20px;border-left:1px solid var(--nt-line,#d6d4c9)}
+.cs-metrica strong{font-size:26px;font-weight:500;letter-spacing:-.01em;color:var(--nt-ink,#252724);font-variant-numeric:tabular-nums;line-height:1.15}
+.cs-metrica small{font-size:12.5px;color:var(--nt-muted,#63685f)}
+.cs-metrica small b{display:inline-flex;align-items:center;gap:3px;font-weight:600}
+.cs-metrica .es-sube{color:var(--cs-ok)}.cs-metrica .es-baja{color:var(--cs-alerta)}
+.cs-metrica.es-alerta strong{color:var(--cs-alerta)}
+
+/* Paneles: título y bajada, sin marco */
+.cs-panel{padding:28px 0;border-bottom:1px solid var(--nt-line,#d6d4c9)}
+.cs-panel:last-child{border-bottom:0}
+.cs-panel-cab{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:14px}
+.cs-panel-cab h2{margin:0;font-size:20px;font-weight:500;letter-spacing:-.01em;color:var(--nt-ink,#252724)}
+.cs-panel-cab p{margin:4px 0 0;font-size:13.5px;color:var(--nt-muted,#63685f)}
+.nt-consulta .cs-link{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 6px;border:0;border-radius:4px;background:none;color:var(--area-action,#172a3d);font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px;transition:text-decoration-color .15s}
+.nt-consulta .cs-link:hover{text-decoration-color:currentColor}
+:root[data-theme=dark] .nt-consulta .cs-link{color:#e7e1d4}
+
+/* Gráfico */
+.cs-leyenda{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 10px;font-size:12.5px;color:var(--nt-muted,#63685f)}
+.cs-leyenda span{display:inline-flex;align-items:center;gap:7px}
+.cs-leyenda i,.cs-tip i{display:inline-block;width:10px;height:10px;border-radius:2px}
+i.cs-cobrado{background:var(--cs-s1)}i.cs-pendiente{background:var(--cs-s2)}
+i.cs-proyectado{background:repeating-linear-gradient(45deg,var(--cs-s1) 0 1.5px,transparent 1.5px 4px);box-shadow:inset 0 0 0 1px var(--cs-s1)}
+i.cs-meta-i{width:16px;height:0;border-top:1.5px dashed var(--nt-muted,#63685f);border-radius:0}
+.cs-lienzo{position:relative}
+.cs-grafico{display:block;width:100%;height:auto;overflow:visible}
+.cs-grid{stroke:var(--nt-line,#d6d4c9);stroke-width:1}
+.cs-eje{font-size:11.5px;fill:var(--nt-muted,#63685f);font-variant-numeric:tabular-nums}
+.cs-eje.es-actual{fill:var(--nt-ink,#252724);font-weight:600}
+path.cs-cobrado{fill:var(--cs-s1)}path.cs-pendiente{fill:var(--cs-s2)}
+path.cs-proyectado{fill:url(#cs-trama);stroke:var(--cs-s1);stroke-width:1}
+.cs-trama-fondo{fill:var(--nt-surface,#fbf8f1)}.cs-trama-linea{stroke:var(--cs-s1);stroke-width:1.5}
+.cs-hit{fill:transparent}
+.cs-col path{transition:opacity .15s}
+.cs-lienzo:has(.cs-col.es-hover) .cs-col:not(.es-hover) path{opacity:.45}
+.cs-meta{stroke:var(--nt-muted,#63685f);stroke-width:1.5;stroke-dasharray:5 4}
+.cs-meta-txt{font-size:11.5px;font-weight:600;fill:var(--nt-ink,#252724);paint-order:stroke;stroke:var(--nt-bg,#f3efe6);stroke-width:4px;stroke-linejoin:round}
+.cs-tip{position:absolute;z-index:3;display:grid;gap:4px;min-width:170px;padding:10px 12px;border:1px solid var(--nt-line,#d6d4c9);border-radius:4px;background:var(--nt-surface,#fbf8f1);box-shadow:0 8px 24px rgb(20 22 20/.12);font-size:12.5px;color:var(--nt-ink,#252724);pointer-events:none}
+.cs-tip b{font-weight:600;margin-bottom:2px}
+.cs-tip span{display:flex;align-items:center;gap:7px}
+.cs-tip em{margin-left:auto;font-style:normal;font-weight:600;font-variant-numeric:tabular-nums}
+.cs-tabla-graf{margin-top:14px}
+
+/* Tablas */
+.cs-tabla{width:100%;border-collapse:collapse;font-size:13.5px;color:var(--nt-ink,#252724);font-variant-numeric:tabular-nums}
+.cs-tabla th,.cs-tabla td{padding:12px 14px;border-bottom:1px solid var(--nt-line,#d6d4c9);text-align:left;vertical-align:middle;font-weight:400}
+.cs-tabla thead th{padding-top:8px;padding-bottom:8px;font-size:12.5px;font-weight:600;color:var(--nt-muted,#63685f)}
+.cs-tabla tr.es-actual th,.cs-tabla tr.es-actual td{font-weight:600}
+.cs-tabla-scroll{overflow-x:auto;margin-top:16px}
+
+/* Completa tu consulta */
+.nt-consulta .cs-potencial{display:flex;align-items:center;gap:14px;width:100%;margin:4px 0 18px;padding:16px 18px;border:1px solid var(--nt-line,#d6d4c9);border-radius:4px;background:var(--area-soft,#e5e8dd);color:var(--nt-ink,#252724);font:inherit;font-size:14.5px;line-height:1.45;text-align:left;cursor:pointer;transition:background-color .15s,transform .15s}
+.nt-consulta .cs-potencial:hover{transform:translateY(-1px)}
+.cs-potencial>svg:first-child{flex:none;color:var(--cs-s1)}
+.cs-potencial>span{flex:1}
+.cs-potencial b{font-weight:600}
+.cs-medidores{display:grid;gap:2px;margin:0;padding:0;list-style:none}
+.nt-consulta .cs-medidores button{display:grid;grid-template-columns:28px minmax(0,1.4fr) 76px minmax(120px,2fr) 84px;align-items:center;gap:14px;width:100%;min-height:52px;padding:6px 8px;border:0;border-bottom:1px solid var(--nt-line,#d6d4c9);border-radius:0;background:none;color:var(--nt-ink,#252724);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.nt-consulta .cs-medidores button:hover:not(:disabled){background:var(--nt-raised,rgba(0,0,0,.03))}
+.nt-consulta .cs-medidores button:disabled{cursor:default;opacity:.6}
+.cs-medidor-icono{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--area-soft,#e5e8dd);color:var(--area-text,#48533d)}
+.cs-medidor-n{font-size:13px;color:var(--nt-muted,#63685f);font-variant-numeric:tabular-nums;text-align:right}
+.cs-medidor-n b{font-size:16px;font-weight:600;color:var(--nt-ink,#252724)}
+.cs-barra{position:relative;display:block;height:8px;border-radius:4px;background:var(--nt-line,#d6d4c9);overflow:hidden}
+.cs-barra i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--cs-s1)}
+.cs-medidor-falta{font-size:12.5px;font-weight:600;color:var(--cs-s2);text-align:right}
+
+/* Pacientes */
+.cs-herr{margin-top:0}
+.nt-consulta .nt-hub-chip span{margin-left:4px;font-variant-numeric:tabular-nums;opacity:.7}
+.cs-cartera th[scope=row]{min-width:200px}
+.cs-cartera tbody tr:hover{background:var(--nt-raised,rgba(0,0,0,.025))}
+.cs-persona{display:flex;align-items:center;gap:10px}
+.cs-persona .nt-mensaje-avatar{width:34px;height:34px;font-size:12px;flex:none}
+.cs-persona>span:last-child{display:flex;flex-direction:column;min-width:0}
+.cs-persona b{font-weight:600}
+.cs-persona small,.cs-dato small{font-size:12px;color:var(--nt-muted,#63685f)}
+.cs-puntos{display:flex;gap:3px;margin:8px 0 0 44px}
+.cs-puntos i{width:14px;height:4px;border-radius:2px;background:var(--nt-line,#d6d4c9)}
+.cs-puntos i.es-lleno{background:var(--cs-s1)}
+.cs-dato{display:flex;flex-direction:column;gap:1px}
+.cs-dato.es-ok{flex-direction:row;align-items:center;gap:6px;color:var(--cs-ok)}
+.cs-dato.es-ok b{color:var(--nt-ink,#252724);font-weight:500}
+.cs-dato:has(>svg){flex-direction:row;flex-wrap:wrap;align-items:center;gap:2px 6px}
+.cs-dato:has(>svg) small{flex-basis:100%;padding-left:20px}
+.cs-dato b{font-weight:500}
+.cs-dato.es-atrasado b{color:var(--cs-alerta)}
+.cs-mini{display:flex;flex-wrap:wrap;gap:0 2px;margin:2px 0 0 -6px}
+.nt-consulta .cs-mini .cs-link{min-height:26px;font-size:12px;font-weight:500}
+.nt-consulta .cs-hueco{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border:1px dashed var(--nt-muted,#63685f);border-radius:4px;background:transparent;color:var(--nt-ink,#252724);font:inherit;font-size:12.5px;font-weight:600;white-space:nowrap;cursor:pointer;transition:background-color .15s,border-color .15s}
+.nt-consulta .cs-hueco:hover{border-style:solid;border-color:var(--nt-ink,#252724);background:var(--nt-surface,#fbf8f1)}
+.cs-nada{color:var(--nt-muted,#63685f);font-size:12.5px}
+.cs-cartera tr.es-inactivo{opacity:.7}
+.cs-asignar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:280px}
+.cs-asignar select,.cs-asignar input{min-height:36px;padding:0 8px;border:1px solid var(--nt-line,#d6d4c9);border-radius:4px;background:var(--nt-surface,#fbf8f1);color:var(--nt-ink,#252724);font:inherit;font-size:13px}
+.cs-asignar select{flex:1 1 160px}
+.cs-asignar button{min-height:36px}
+
+/* Planes */
+.cs-planes{display:grid;margin:0;padding:0;list-style:none;border-top:1px solid var(--nt-line,#d6d4c9)}
+.cs-plan{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.4fr) auto;align-items:center;gap:20px;padding:18px 4px;border-bottom:1px solid var(--nt-line,#d6d4c9)}
+.cs-plan.es-editando{display:block}
+.cs-plan.es-archivado{opacity:.65}
+.cs-plan-nombre,.cs-plan-precio,.cs-plan-uso{display:flex;flex-direction:column;gap:4px;min-width:0}
+.cs-plan-nombre b{font-size:16px;font-weight:600;color:var(--nt-ink,#252724)}
+.cs-plan-precio b{font-size:20px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--nt-ink,#252724)}
+.cs-plan small{font-size:12.5px;color:var(--nt-muted,#63685f)}
+.cs-plan-uso>span:first-child{font-size:13px;color:var(--nt-muted,#63685f)}
+.cs-plan-uso>span b{font-size:15px;color:var(--nt-ink,#252724)}
+.cs-plan-acc{display:flex;gap:4px}
+.cs-archivados{margin-top:18px}
+.cs-archivados summary{cursor:pointer;font-size:13.5px;color:var(--nt-muted,#63685f);padding:8px 0}
+.cs-form-acc{display:flex;gap:8px;flex-wrap:wrap}
+.nt-consulta .cs-plan-form{grid-template-columns:1fr}
+.cs-plan.es-editando .cs-plan-form{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
+
+@media(max-width:1180px){.cs-hero{grid-template-columns:1fr;gap:22px}.cs-metrica:first-child{padding-left:0;border-left:0}}
+@media(max-width:760px){
+ .nt-hub.nt-consulta{padding:22px 16px 48px;max-width:100%}
+ .nt-consulta .nt-hub-pestanas{overflow-x:auto;scrollbar-width:none;margin-left:-16px;margin-right:-16px;padding:0 16px}
+ .nt-consulta .nt-hub-pestanas button{flex:none;padding:0 12px}
+ .cs-hero-principal strong{font-size:42px}
+ .cs-metricas{grid-template-columns:1fr 1fr;row-gap:16px}
+ .cs-metrica{padding:0 14px}.cs-metrica:nth-child(3){grid-column:1/-1;padding-left:0;border-left:0;padding-top:14px;border-top:1px solid var(--nt-line,#d6d4c9)}
+ .cs-metrica strong{font-size:22px}
+ .nt-consulta .cs-medidores button{grid-template-columns:28px minmax(0,1fr) auto;row-gap:6px}
+ .cs-medidores .cs-barra{grid-column:2/-1}.cs-medidor-falta{grid-column:2/-1;text-align:left}
+ .cs-plan{grid-template-columns:1fr auto;gap:10px 16px}.cs-plan-uso{grid-column:1/-1}.cs-plan-acc{grid-column:1/-1}
+ .cs-plan.es-editando .cs-plan-form{grid-template-columns:1fr}
+ /* La cartera se vuelve tarjetas: cada dato con su etiqueta */
+ .cs-cartera thead{display:none}
+ .cs-cartera,.cs-cartera tbody,.cs-cartera tr,.cs-cartera th,.cs-cartera td{display:block}
+ .cs-cartera tr{padding:14px 0;border-bottom:1px solid var(--nt-line,#d6d4c9)}
+ .cs-cartera th,.cs-cartera td{padding:6px 0;border:0}
+ .cs-cartera td{display:grid;grid-template-columns:110px minmax(0,1fr);align-items:center;gap:10px}
+ .cs-cartera td::before{content:attr(data-col);font-size:12.5px;color:var(--nt-muted,#63685f)}
+ .cs-asignar{min-width:0}
+}
+@media(prefers-reduced-motion:reduce){.nt-consulta .cs-potencial:hover{transform:none}}
+
+.nt-consulta .cs-tabla th,.nt-consulta .cs-tabla td{text-transform:none;letter-spacing:normal;background:transparent;color:var(--nt-ink,#252724)}
+.nt-consulta .cs-tabla thead th{color:var(--nt-muted,#63685f);font-size:12.5px;font-weight:600}
+.nt-consulta .cs-tabla th[scope=row] small{color:var(--nt-muted,#63685f)}
+
+.nt-consulta .cs-panel-cab .cs-link{white-space:nowrap}
+@media(max-width:760px){.nt-consulta .cs-cartera td>.cs-hueco{justify-self:start}}

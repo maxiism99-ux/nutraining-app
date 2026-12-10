@@ -19,12 +19,7 @@ const hub=document.createElement('section');hub.id='nt-alumnos';hub.className='n
 hub.innerHTML=`<div class="nt-hub-cab"><div><span class="nt-alumnos-ceja">Espacio de trabajo</span><h1 id="nt-alumnos-titulo">Alumnos</h1>
  <p class="nt-alumnos-sub">Accesos, correos y lo que cada alumno ve hoy en su celular. Solo ven lo <b>publicado</b> y su pauta <b>vigente</b>.</p></div>
  <button type="button" class="primary nt-hub-nuevo" data-nuevo>${icon('plus',{size:16})}<span>Nuevo acceso</span></button></div>
-<div class="nt-hub-pestanas" role="tablist" aria-label="Apartados de alumnos">
- <button type="button" role="tab" id="nt-tab-accesos" aria-controls="nt-vista-accesos" aria-selected="true" data-vista="accesos">${icon('users',{size:16})}Accesos</button>
- <button type="button" role="tab" id="nt-tab-pagos" aria-controls="nt-vista-pagos" aria-selected="false" tabindex="-1" data-vista="pagos">${icon('wallet',{size:16})}Pagos y cobros</button>
-</div>
-<div id="nt-vista-pagos" class="nt-hub-vista" role="tabpanel" aria-labelledby="nt-tab-pagos" hidden></div>
-<div id="nt-vista-accesos" class="nt-hub-vista" role="tabpanel" aria-labelledby="nt-tab-accesos">
+<div id="nt-vista-accesos" class="nt-hub-vista">
 <div class="nt-hub-resumen" aria-live="polite"></div>
 <div class="nt-hub-cuerpo">
  <div class="nt-hub-principal">
@@ -49,7 +44,7 @@ hub.innerHTML=`<div class="nt-hub-cab"><div><span class="nt-alumnos-ceja">Espaci
 </div></div>`;
 const $=s=>hub.querySelector(s);
 const aviso=(t,error=false)=>{const p=$('.nt-alumnos-aviso');p.textContent=t;p.classList.toggle('es-error',error);};
-let pagosMod=null,cobros=new Map(),vista='accesos';
+let pagosMod=null,cobros=new Map();
 let alumnos=[],fichas=[],correos=new Map(),porAlumno=new Map(),filtro='todos',busqueda='',editando=null;
 const botonCrear=()=>{$('.nt-alumnos-form button[type=submit] span').textContent=$('#nt-alumno-crear').checked?'Crear cuenta y acceso':'Dar acceso';};
 const avisarCambio=()=>document.dispatchEvent(new CustomEvent('nt-alumnos-cambio'));
@@ -129,7 +124,6 @@ async function cargar(){
   porAlumno=new Map();for(const m of msj.mensajes||[]){const x=porAlumno.get(m.patientId)||{total:0,noLeidos:0};x.total++;if(!m.leido)x.noLeidos++;porAlumno.set(m.patientId,x);}
  }catch(e){aviso(e.message,true);}
  pintarLista();pintarSinAcceso();
- if(vista==='pagos'&&pagosMod)await pagosMod.pintarPagos($('#nt-vista-pagos'),fichas);
 }
 
 // La sección vive dentro de <main>: al abrirla se ocultan las demás vistas; al tocar otra sección se cierra.
@@ -146,6 +140,7 @@ function montar(){
  if(nav)new MutationObserver(()=>{if(hub.hidden)return;nav.querySelectorAll('button.active').forEach(b=>{if(b!==boton){b.classList.remove('active');b.dataset.ntAntes='1';}});}).observe(nav,{subtree:true,attributes:true,attributeFilter:['class']});
 }
 function cerrar(){if(hub.hidden)return;hub.hidden=true;delete document.documentElement.dataset.ntHub;boton?.classList.remove('active');boton?.removeAttribute('aria-current');document.querySelectorAll('.office-rail nav button[data-nt-antes]').forEach(b=>{b.classList.add('active');delete b.dataset.ntAntes;});}
+export async function darAccesoA(patientId){await abrirAlumnos();const sel=$('#nt-alumno-ficha');sel.value=patientId;sel.dispatchEvent(new Event('change'));$('#nt-vista-accesos .nt-hub-lado').scrollIntoView({behavior:'smooth',block:'start'});$('#nt-alumno-correo').focus();}
 export async function abrirAlumnos(){
  montar();
  if(hub.hidden){
@@ -189,27 +184,17 @@ hub.addEventListener('submit',async e=>{
 });
 
 // Ir a resolver lo que falta: abre la sección con la persona ya elegida.
-async function ir(area,patientId){
+export async function ir(area,patientId){
  const seccion=area==='entrenamiento'?'Planificación':'Evaluación y plan',b=[...document.querySelectorAll('.office-rail nav button')].find(x=>x.textContent.trim()===seccion);
  b?.click();
  const selector=area==='entrenamiento'?`[data-nt="pick-person"][data-id="${CSS.escape(patientId)}"]`:`[data-pick-patient="${CSS.escape(patientId)}"]`;
  for(let i=0;i<30;i++){const p=document.querySelector(selector);if(p){if(p.getAttribute('aria-pressed')!=='true')p.click();return;}await new Promise(r=>setTimeout(r,100));}
 }
 
-async function mostrarVista(v){
- vista=v;for(const b of hub.querySelectorAll('[data-vista]')){const si=b.dataset.vista===v;b.setAttribute('aria-selected',String(si));b.tabIndex=si?0:-1;}
- const cambiar=()=>{$('#nt-vista-accesos').hidden=v!=='accesos';$('#nt-vista-pagos').hidden=v!=='pagos';
-  $('.nt-hub-nuevo span').textContent=v==='pagos'?'Nuevo cobro':'Nuevo acceso';};
- if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.startViewTransition(cambiar);else cambiar();
- if(v==='pagos'){pagosMod??=await import('./pagos-ui.js');await pagosMod.pintarPagos($('#nt-vista-pagos'),fichas,()=>cargar());}
-}
-hub.querySelector('.nt-hub-pestanas').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const t=[...hub.querySelectorAll('[data-vista]')],i=t.indexOf(document.activeElement);if(i<0)return;const n=t[(i+(e.key==='ArrowRight'?1:t.length-1))%t.length];n.focus();n.click();});
 hub.addEventListener('click',async e=>{
  const t=e.target.closest('button');if(!t)return;
- if(t.dataset.vista){await mostrarVista(t.dataset.vista);return;}
- if(t.dataset.verPagos){await mostrarVista('pagos');const s=hub.querySelector('[data-alumno-pago]');if(s){s.value=t.dataset.verPagos;s.dispatchEvent(new Event('change',{bubbles:true}));}return;}
+ if(t.dataset.verPagos){document.dispatchEvent(new CustomEvent('nt-abrir-consulta',{detail:{cobrosDe:t.dataset.verPagos}}));return;}
  if(t.dataset.filtro){filtro=t.dataset.filtro;pintarLista();return;}
- if(t.matches('[data-nuevo]')&&vista==='pagos'){const f=hub.querySelector('#nt-pago-ficha');f?.closest('section')?.scrollIntoView({behavior:'smooth',block:'start'});f?.focus();return;}
  if(t.matches('[data-nuevo]')){$('#nt-vista-accesos .nt-hub-lado').scrollIntoView({behavior:'smooth',block:'start'});$('#nt-alumno-ficha').focus();return;}
  if(t.matches('[data-dar]')){const sel=$('#nt-alumno-ficha');sel.value=t.dataset.dar;sel.dispatchEvent(new Event('change'));$('#nt-alumno-correo').focus();return;}
  if(t.matches('[data-mensajes]')){document.getElementById('nt-mensajes-abrir')?.click();return;}

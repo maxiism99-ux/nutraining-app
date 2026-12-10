@@ -37,3 +37,7 @@ html body main th,html body .nt-badge,html body main small,html body .nt-session
 /* ── Vista del alumno: la marca del día en tipo normal ───────────────────────────────────────── */
 .al-hoy-card .al-meta,.al-sesion-cab .al-meta,.al-etiqueta{text-transform:none!important;letter-spacing:.01em!important}
 .nt-session-type,.nt-session-type~span{text-transform:none!important;letter-spacing:.01em!important}
+
+/* Barra superior: el menú de la cuenta (inicial) alineado con Mensajes, Alumnos y el tema */
+.nt-barra-cuenta>.nt-cuenta-menu,.nt-barra-cuenta .nt-cuenta-menu{margin:0!important;align-self:center}
+.nt-barra-cuenta .nt-cuenta-menu>summary{height:40px;min-height:40px;box-sizing:border-box}

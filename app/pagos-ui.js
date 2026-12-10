@@ -18,7 +18,7 @@ const MEDIOS={transferencia:'Transferencia',efectivo:'Efectivo',tarjeta:'Tarjeta
 const pedir=async(ruta,opciones={})=>{const r=await fetch(ruta,{...opciones,headers:{'Content-Type':'application/json'}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'No se pudo completar.');return d;};
 export const estadoDe=p=>p.pagado?'pagado':p.vence<hoy()?'vencido':'pendiente';
 
-let raiz=null,pagos=[],fichas=[],escala='meses',filtro='abiertos',alumno='',pagando=null,alCambiar=()=>{};
+let compacto=false,raiz=null,pagos=[],fichas=[],escala='meses',filtro='abiertos',alumno='',pagando=null,alCambiar=()=>{};
 
 function resumen(){
  const h=hoy(),m=mes(h),a=h.slice(0,4),suma=f=>pagos.filter(f).reduce((s,p)=>s+p.monto,0);
@@ -87,7 +87,8 @@ function formulario(){
 function pintar(){
  if(!raiz)return;
  const foco=document.activeElement?.id,previo=raiz.querySelector('.nt-pago-form');const guardado=previo?Object.fromEntries([...previo.querySelectorAll('input,select')].map(i=>[i.id,i.type==='checkbox'?i.checked:i.value])):null;
- raiz.innerHTML=`<div class="nt-pago-resumen">${resumen()}</div>
+ raiz.innerHTML=compacto?`<div class="nt-hub-cuerpo"><div class="nt-hub-principal"><section class="nt-pago-cobros" aria-label="Cobros">${lista()}</section></div>
+ <aside class="nt-hub-lado">${formulario()}</aside></div>`:`<div class="nt-pago-resumen">${resumen()}</div>
  <div class="nt-hub-cuerpo"><div class="nt-hub-principal"><section class="nt-hub-panel nt-pago-grafico">${grafico()}</section><section class="nt-pago-cobros" aria-label="Cobros">${lista()}</section></div>
  <aside class="nt-hub-lado">${formulario()}</aside></div>`;
  if(guardado){for(const [id,v] of Object.entries(guardado)){const i=raiz.querySelector('#'+CSS.escape(id));if(!i)continue;if(i.type==='checkbox')i.checked=v;else i.value=v;}raiz.querySelector('.nt-pago-medio').hidden=!raiz.querySelector('#nt-pago-ya').checked;}
@@ -98,8 +99,10 @@ let ultimoAviso=['',false];
 const aviso=(t,error=false)=>{ultimoAviso=[t,error];const p=raiz.querySelector('.nt-pago-aviso');if(p){p.textContent=t;p.classList.toggle('es-error',error);}};
 
 export async function cargarPagos(){try{pagos=(await pedir('/api/pagos')).pagos;}catch{pagos=[];}return pagos;}
-export async function pintarPagos(contenedor,lasFichas,cambio){
- fichas=lasFichas||[];alCambiar=cambio||alCambiar;
+export function filtrarCobros(patientId){alumno=patientId||'';filtro='todos';pintar();}
+export function pagosCargados(){return pagos;}
+export async function pintarPagos(contenedor,lasFichas,cambio,opciones={}){
+ compacto=!!opciones.compacto;fichas=lasFichas||[];alCambiar=cambio||alCambiar;
  if(raiz!==contenedor){raiz=contenedor;escuchar();}
  if(!raiz.childElementCount)raiz.innerHTML='<p class="nt-alumnos-vacio">Cargando cobros…</p>';
  await cargarPagos();pintar();

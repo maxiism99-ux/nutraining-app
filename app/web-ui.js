@@ -102,6 +102,8 @@ archivo.addEventListener('change',async()=>{const f=archivo.files[0];if(!f)retur
 document.querySelector('#nt-salir').addEventListener('click',async()=>{try{await flush();}catch{}await window.ntSupabase.auth.signOut();});
 // «Alumnos» es una sección propia del menú (centro de accesos); el botón de arriba y la tarjeta de Inicio llevan a ella.
 const alumnosMod=import('./alumnos-ui.js');
+// «Mi consulta» (planes, cobros y lo que falta por paciente) va justo después de Alumnos en el menú.
+alumnosMod.then(()=>import('./consulta-ui.js')).catch(()=>{});
 async function abrirDialogo(){(await alumnosMod).abrirAlumnos();}
 document.addEventListener('nt-alumnos-cambio',()=>cargarAlumnos());
 document.querySelector('#nt-alumnos-abrir').addEventListener('click',abrirDialogo);
