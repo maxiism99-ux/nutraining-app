@@ -165,6 +165,17 @@ function precargarPro(){
  if(precargado)return;precargado=true;
  for(const m of MODULOS_PRO){const l=document.createElement('link');l.rel='modulepreload';l.href=m;document.head.append(l);}
 }
+// Errores de la página: se avisan al servidor (máximo 10 por visita, sin repetir el mismo) para verlos en Administración.
+let reportando=false;
+function reportarErrores(rol){
+ if(reportando)return;reportando=true;
+ const vistos=new Set();let enviados=0;
+ const enviar=(mensaje,detalle)=>{const m=String(mensaje||'').slice(0,500);if(!m||/ResizeObserver loop|Script error\.?$|AbortError|Load failed|Failed to fetch|NetworkError/i.test(m))return;
+  const clave=m+'|'+String(detalle||'').split('\n')[0];if(vistos.has(clave)||enviados>=10)return;vistos.add(clave);enviados++;
+  fetch('/api/errores',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mensaje:m,detalle:String(detalle||'').slice(0,2000),ruta:(location.pathname+location.search).slice(0,200)+(rol==='alumno'?'':' · '+(document.querySelector('.office-rail nav button.active')?.textContent.trim()||''))})}).catch(()=>{});};
+ addEventListener('error',e=>{if(e.error||e.message)enviar(e.message||String(e.error),e.error?.stack||`${e.filename||''}:${e.lineno||''}:${e.colno||''}`);});
+ addEventListener('unhandledrejection',e=>{const r=e.reason;enviar(r?.message||String(r),r?.stack||'');});
+}
 let abierta=false;
 async function abrirApp(session){
  if(abierta)return;abierta=true;
@@ -178,7 +189,8 @@ async function abrirApp(session){
  try{const r=await fetch('/api/cuenta');if(r.ok){const c=await r.json();rol=c.rol||'profesional';
   // Cuenta creada por su entrenador con contraseña temporal: primero elige una propia.
   if(c.claveTemporal){abierta=false;modo='temporal';if(rol==='alumno')publico='alumno';mostrarAcceso();pintarAcceso();return;}
-  window.ntCuenta.tambienAlumno=!!c.tambienAlumno;window.ntCuenta.tambienProfesional=!!c.tambienProfesional;}}catch(e){console.warn('Cuenta:',e);}
+  window.ntCuenta.tambienAlumno=!!c.tambienAlumno;window.ntCuenta.tambienProfesional=!!c.tambienProfesional;window.ntCuenta.admin=!!c.admin;window.ntCuenta.perfil=c.perfil||null;}}catch(e){console.warn('Cuenta:',e);}
+ reportarErrores(rol);
  try{localStorage.setItem('nt-acceso-perfil',rol==='alumno'?'alumno':'profesional');}catch{}
  if(rol==='alumno'){
   root.classList.add('nt-alumno');

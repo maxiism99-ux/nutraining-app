@@ -317,7 +317,7 @@ html.nt-alumno body{margin:0;background:var(--al-fondo,#f3efe6)}
 @media(max-width:520px){.al-feedback-pie .al-boton{width:100%}}
 
 /* ── Alumnos como sección propia (centro de accesos) ─────────────────────────────────────── */
-html[data-nt-hub] main>*:not(.nt-barra-cuenta):not(#nt-alumnos):not(#nt-consulta){display:none!important}
+html[data-nt-hub] main>*:not(.nt-barra-cuenta):not(#nt-alumnos):not(#nt-consulta):not(#nt-admin){display:none!important}
 html[data-nt-hub] body>header{display:none!important}
 .nt-hub.nt-alumnos,.nt-hub.nt-consulta{display:block;width:auto;max-width:1240px;max-height:none;margin:0;padding:40px 44px 64px;border:0;border-radius:0;background:none;box-shadow:none}
 .nt-hub[hidden]{display:none!important}

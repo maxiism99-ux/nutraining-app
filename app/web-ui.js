@@ -2,6 +2,7 @@
 import {programPatient,saveProgram} from './program-ui.js';
 import {saveFile} from './file-download.js';
 import {icon} from './icons.js';
+import {avatar} from './perfil-ui.js';
 async function flush(){if(window.nuTrainingProgramFlush)await window.nuTrainingProgramFlush();if(programPatient()||document.querySelector('[data-key="name"]')?.value.trim())await saveProgram({quiet:true});}
 window.nuTrainingFlush=flush;
 const notice=t=>{const n=document.querySelector('#notice');if(n)n.textContent=t;};
@@ -11,8 +12,10 @@ const correo=window.ntCuenta?.email||'',esc=v=>String(v).replace(/[&<>"']/g,c=>(
 const bar=document.createElement('div');bar.className='desktop-bar nt-barra-cuenta';
 bar.innerHTML=`<button id="nt-mensajes-abrir" class="nt-alumnos-boton" type="button">${icon('message-circle',{size:16})}<span class="nt-barra-texto">Mensajes</span><span class="nt-alumnos-pendientes" hidden></span></button>
 <button id="nt-alumnos-abrir" class="nt-alumnos-boton" type="button">${icon('users',{size:16})}<span class="nt-barra-texto">Alumnos</span><span class="nt-alumnos-pendientes" hidden></span></button>
-<details class="nt-cuenta-menu"><summary aria-label="Tu cuenta: ${esc(correo)}" title="${esc(correo)}"><span class="nt-cuenta-inicial" aria-hidden="true">${esc((correo[0]||'N').toUpperCase())}</span></summary>
-<div class="nt-cuenta-lista"><p>Sesión iniciada como<b>${esc(correo)}</b></p>
+<details class="nt-cuenta-menu"><summary aria-label="Tu cuenta: ${esc(correo)}" title="${esc(correo)}"><span class="nt-cuenta-foto">${avatar(window.ntCuenta?.perfil,correo,40,'nt-cuenta-inicial')}</span></summary>
+<div class="nt-cuenta-lista"><p>Sesión iniciada como<b>${esc(window.ntCuenta?.perfil?.nombre||correo)}</b>${window.ntCuenta?.perfil?.nombre?`<small>${esc(correo)}</small>`:''}</p>
+<button id="nt-mi-perfil" type="button">${icon('user-round',{size:16})}Mi perfil y foto</button>
+${window.ntCuenta?.admin?`<button id="nt-abrir-admin" type="button">${icon('shield',{size:16})}Administración</button>`:''}
 <form class="nt-consulta-nombre" novalidate><label for="nt-consulta-nombre">Nombre de tu consulta <small>(lo ven tus alumnos)</small></label><div><input id="nt-consulta-nombre" maxlength="80" autocomplete="organization" placeholder="Ej.: Nutrición y Movimiento"><button type="submit">Guardar</button></div><span class="nt-consulta-aviso" role="status"></span></form>
 <button id="nt-instalar-app" type="button" hidden>${icon('download',{size:16})}Instalar la app</button>
 <button id="desktop-backup" type="button">${icon('download',{size:16})}Crear respaldo</button>
@@ -23,6 +26,11 @@ document.querySelector('main').prepend(bar);
 // El botón de modo claro/oscuro se une a la barra de cuenta (una sola zona de controles arriba a la derecha).
 const tema=document.getElementById('nt-theme-switch');if(tema)bar.append(tema);
 const menu=bar.querySelector('.nt-cuenta-menu');
+// Mi perfil: foto y nombre visible (los ven sus alumnos). La foto reemplaza la inicial del botón de cuenta.
+bar.querySelector('#nt-mi-perfil').addEventListener('click',async()=>{try{await (await import('./perfil-ui.js')).abrirPerfil();}catch(e){notice(e.message);}});
+document.addEventListener('nt-perfil-cambio',e=>{const p=e.detail||{};bar.querySelector('.nt-cuenta-foto').innerHTML=avatar(p,correo,40,'nt-cuenta-inicial');const l=bar.querySelector('.nt-cuenta-lista>p');l.innerHTML=`Sesión iniciada como<b>${esc(p.nombre||correo)}</b>${p.nombre?`<small>${esc(correo)}</small>`:''}`;});
+// Administración: solo para cuentas administradoras (lo decide el servidor en cada pedido).
+if(window.ntCuenta?.admin){const adminMod=import('./admin-ui.js');bar.querySelector('#nt-abrir-admin').addEventListener('click',async()=>(await adminMod).abrirAdmin());}
 import('./ir-a-ui.js').catch(()=>{});
 // Instalar la app (Android: aviso del navegador; iPhone: pasos para «Agregar a inicio»).
 import('./instalar.js').then(({puedeInstalar,instalar,alCambiar})=>{const b=bar.querySelector('#nt-instalar-app');const ver=()=>{b.hidden=!puedeInstalar();};ver();alCambiar(ver);b.addEventListener('click',()=>instalar());});

@@ -85,7 +85,7 @@ function pintarResumen(){
 function tarjeta(a){
  const m=porAlumno.get(a.patientId),ed=editando===a.id;
  return `<li class="nt-alumnos-tarjeta nt-hub-alumno${a.activo?'':' es-pendiente'}" data-id="${esc(a.id)}">
-  <div class="nt-hub-alumno-cab"><span class="nt-mensaje-avatar" aria-hidden="true">${esc(iniciales(a.nombre))}</span>
+  <div class="nt-hub-alumno-cab">${a.foto?`<img class="nt-mensaje-avatar nt-avatar" src="${esc(a.foto)}" alt="">`:`<span class="nt-mensaje-avatar" aria-hidden="true">${esc(iniciales(a.nombre))}</span>`}
    <div class="nt-alumnos-quien"><strong>${esc(a.nombre)}</strong>
     ${ed?`<form class="nt-hub-correo" data-correo-form="${esc(a.id)}" novalidate><label class="sr-only" for="nt-correo-${esc(a.id)}">Nuevo correo de ${esc(a.nombre)}</label><input id="nt-correo-${esc(a.id)}" type="email" value="${esc(a.email)}" autocomplete="off" required><button type="submit" class="primary">Guardar</button><button type="button" class="quiet" data-cancelar-correo>Cancelar</button></form>`
      :`<span class="nt-hub-email">${icon('mail',{size:14})}<span>${esc(a.email)}</span><button type="button" class="nt-hub-editar" data-editar="${esc(a.id)}" aria-label="Cambiar el correo de ${esc(a.nombre)}">Cambiar</button></span>`}

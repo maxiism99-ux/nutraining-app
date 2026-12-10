@@ -42,7 +42,7 @@ let filtro='';
 function persona(c){
  const ult=c.mensajes.at(-1),previa=ult?(ult.autor==='profesional'?'Tú: ':'')+ult.texto:(c.activo?'Sin mensajes todavía':'');
  return `<li><button type="button" class="nt-chat-persona${c.patientId===actual?' es-actual':''}${c.noLeidos?' tiene-nuevos':''}" data-conv="${esc(c.patientId)}" aria-current="${c.patientId===actual?'true':'false'}">
-  <span class="nt-mensaje-avatar" aria-hidden="true">${esc(iniciales(c.nombre))}</span>
+  ${c.foto?`<img class="nt-mensaje-avatar nt-avatar" src="${esc(c.foto)}" alt="">`:`<span class="nt-mensaje-avatar" aria-hidden="true">${esc(iniciales(c.nombre))}</span>`}
   <span class="nt-chat-persona-txt"><span class="nt-chat-persona-fila"><strong>${esc(c.nombre)}</strong><time>${esc(corto(ult?.fecha))}</time></span>
    <span class="nt-chat-persona-fila"><span class="nt-chat-previa">${esc(previa)}</span>${c.noLeidos?`<span class="nt-chat-cuenta" aria-label="${c.noLeidos} sin leer">${c.noLeidos}</span>`:''}</span></span>
  </button></li>`;
@@ -107,7 +107,7 @@ function pintarHilo(){
  const b=borradores.get(c.patientId)||'';
  h.innerHTML=`<header class="nt-chat-cab">
    <button type="button" class="nt-chat-volver" data-volver aria-label="Volver a la lista">${icon('chevron-left')}</button>
-   <span class="nt-mensaje-avatar" aria-hidden="true">${esc(iniciales(c.nombre))}</span>
+   ${c.foto?`<img class="nt-mensaje-avatar nt-avatar" src="${esc(c.foto)}" alt="">`:`<span class="nt-mensaje-avatar" aria-hidden="true">${esc(iniciales(c.nombre))}</span>`}
    <div class="nt-chat-quien"><h3>${esc(c.nombre)}</h3><p>${c.activo?'Alumno con cuenta activa':'Sin acceso de alumno'}</p></div>
    <button type="button" class="quiet nt-chat-plan" data-ver="${esc(c.patientId)}">${icon('calendar-days',{size:16})}<span>Ver su planificación</span></button>
    <button type="button" class="nt-alumnos-cerrar nt-chat-cerrar" data-cerrar aria-label="Cerrar">${icon('x')}</button>

@@ -3,6 +3,7 @@
 // Se actualiza sola: escucha su contador de cambios por Supabase Realtime y, de respaldo, vuelve a
 // consultar al volver a la pestaña y cada minuto.
 import {icon} from './icons.js';
+import {avatar,abrirPerfil} from './perfil-ui.js';
 import {iconoAlimento,imagenAlimento} from './food-visual.js';
 import {puedeInstalar,instalar,alCambiar as alCambiarInstalar,ocultadoHace,ocultar as ocultarInstalar,esIOS} from './instalar.js';
 
@@ -363,7 +364,7 @@ function conversacion(){
   onkeydown:e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();enviarChat();}}});
  area.value=estado.chat;
  return h('section',{class:'al-chat','aria-label':'Conversación con tu profesional'},
-  h('div',{class:'al-chat-cab'},sello('al-chat-sello'),h('div',{},h('strong',{},d.entrenadores?.join(' y ')||'Tu profesional'),h('small',{},'Te responde aquí mismo. Cuéntale dudas, molestias o cómo vas.'))),
+  h('div',{class:'al-chat-cab'},d.profesionales?.[0]?.foto?deHtml(avatar(d.profesionales[0],'',40,'al-chat-sello')):sello('al-chat-sello'),h('div',{},h('strong',{},d.profesionales?.[0]?.nombre||d.entrenadores?.join(' y ')||'Tu profesional'),d.profesionales?.[0]?.especialidad?h('span',{class:'al-chat-esp'},d.profesionales[0].especialidad):null,h('small',{},'Te responde aquí mismo. Cuéntale dudas, molestias o cómo vas.'))),
   items.length?h('ol',{class:'al-chat-lista','aria-live':'polite'},items):h('p',{class:'al-chat-vacio'},'Aún no se han escrito. Puedes preguntarle lo que quieras sobre tu plan.'),
   h('div',{class:'al-chat-pie'},
    estado.selector?selector():null,
@@ -414,7 +415,7 @@ function pintar(){queueMicrotask(insignia);
    h('div',{class:'al-saludo'},
     h('p',{class:'al-hola'},d?.nombre?'Hola, '+d.nombre.split(' ')[0]:'Tu entrenamiento'),
     h('h1',{},estado.vista==='nutricion'?'Tu alimentación':estado.vista==='mensajes'?'Mensajes':inicio===actual?'Tu semana':inicio<actual?'Semana anterior':'Próxima semana'),
-    d?.entrenadores?.length?h('p',{class:'al-entrenador'},'Tu plan con '+d.entrenadores.join(' y ')):null),
+    d?.entrenadores?.length?h('p',{class:'al-entrenador'},d.profesionales?.[0]?.foto?deHtml(avatar(d.profesionales[0],'',28,'al-entrenador-foto')):null,'Tu plan con '+(d.profesionales?.[0]?.nombre||d.entrenadores.join(' y '))):null),
    avisoInstalar(),
    estado.error&&estado.datos?h('p',{class:'al-sin-red',role:'status'},'Sin conexión: ves lo último que se cargó. Se pondrá al día sola cuando vuelva internet.'):null,
    pestanas(),
@@ -434,10 +435,13 @@ function pintar(){queueMicrotask(insignia);
 }
 
 // Menú de la cuenta: instalar la app y cerrar sesión (lejos de los botones que se usan siempre).
+const deHtml=html=>{const t=document.createElement('template');t.innerHTML=html.trim();return t.content.firstElementChild;};
 function menuCuenta(){
- const d=h('details',{class:'al-menu'},h('summary',{class:'al-icono','aria-label':'Más opciones'},ico('ellipsis')),
+ const p=window.ntCuenta?.perfil;
+ const d=h('details',{class:'al-menu'},h('summary',{class:'al-icono'+(p?.foto?' al-icono-foto':''),'aria-label':'Tu cuenta y más opciones'},p?.foto?deHtml(avatar(p,window.ntCuenta?.email,32)):ico('ellipsis')),
   h('div',{class:'al-menu-lista'},
-   window.ntCuenta?.email?h('p',{class:'al-menu-correo'},window.ntCuenta.email):null,
+   window.ntCuenta?.email?h('p',{class:'al-menu-correo'},p?.nombre?h('b',{},p.nombre):null,window.ntCuenta.email):null,
+   h('button',{type:'button',onclick:async()=>{d.open=false;try{await abrirPerfil();}catch(e){avisar(e.message);}}},ico('user-round',18),'Mi perfil y foto'),
    puedeInstalar()?h('button',{type:'button',onclick:()=>{d.open=false;instalar();}},ico('download',18),'Instalar la app'):null,
    window.ntCuenta?.tambienProfesional?h('button',{type:'button',onclick:()=>window.ntCambiarPerfil('profesional')},ico('users',18),'Ir a mi consulta'):null,
    h('button',{type:'button',class:'al-menu-salir',onclick:()=>window.ntSupabase.auth.signOut()},ico('log-out',18),'Cerrar sesión')));
@@ -452,6 +456,7 @@ function avisoInstalar(){
 document.addEventListener('click',e=>{const m=document.querySelector('.al-menu[open]');if(m&&!m.contains(e.target))m.open=false;});
 alCambiarInstalar(()=>{if(app&&!app.hidden)pintar();});
 
+document.addEventListener('nt-perfil-cambio',()=>{if(app&&!app.hidden)pintar();});
 function avisar(texto){const a=app.querySelector('.al-aviso');if(!a)return;a.textContent=texto;a.classList.add('se-ve');clearTimeout(avisar.t);avisar.t=setTimeout(()=>{a.classList.remove('se-ve');setTimeout(()=>{a.textContent='';},300);},6000);}
 
 function cambiarTema(){
