@@ -126,12 +126,13 @@ function feedback(s,lista=hecha(s.id)){
   h('p',{class:'al-cierre-sub'},lista?'Quedó marcada en este teléfono. Para que tu profesional lo sepa, cuéntale cómo te fue:':'Elige cómo te sentiste y escríbele. Lo verá en sus mensajes.'),
   previos.length?h('ol',{class:'al-mensajes'},previos.map(m=>h('li',{class:'al-mensaje'},
    m.sensacion?h('span',{class:'al-sensacion es-'+m.sensacion},nombreSensacion(m.sensacion)):null,
-   h('p',{},m.texto),
+   m.registro?.length?tablaRegistro(m.registro):h('p',{},m.texto),
    h('small',{},cuando(m.fecha)+' · ',m.leido?h('span',{class:'al-visto'},ico('check',14),'Visto'):'Enviado'),
    m.respuesta?h('div',{class:'al-respuesta'},h('span',{class:'al-meta'},'Tu profesional'+(m.respondido?' · '+cuando(m.respondido):'')),h('p',{},m.respuesta)):null))):null,
   h('div',{class:'al-sensaciones',role:'group','aria-label':'¿Cómo te fue?'},SENSACIONES.map(([v,t])=>h('button',{type:'button',class:'al-chip-sens es-'+v,'aria-pressed':b.sensacion===v?'true':'false',onclick:()=>{b.sensacion=b.sensacion===v?'':v;estado.borradores.set(s.id,b);estado.fbAbiertos.add(s.id);pintar();}},t))),
   estado.datos?.vinculado&&partes.length?h('div',{class:'al-fb-partes',role:'group','aria-label':'Sobre qué parte'},h('span',{class:'al-fb-partes-tit'},'Sobre'),
    [['','Toda la sesión'],...partes.map(x=>[x,x])].map(([v,t])=>h('button',{type:'button',class:'al-chip-parte','aria-pressed':(b.parte||'')===v?'true':'false',onclick:()=>{b.parte=v;estado.borradores.set(s.id,b);estado.fbAbiertos.add(s.id);const txt=document.getElementById('al-msj-'+s.id)?.value;if(txt!=null)b.texto=txt;pintar();document.getElementById('al-msj-'+s.id)?.focus({preventScroll:true});}},t))):null,
+  estado.datos?.vinculado?registroSesion(s,b):null,
   h('label',{class:'al-oculto',for:'al-msj-'+s.id},'Mensaje para tu profesional'),
   area,
   h('div',{class:'al-feedback-pie'},
@@ -139,11 +140,26 @@ function feedback(s,lista=hecha(s.id)){
    h('button',{type:'button',class:'al-boton al-enviar','data-enviar':s.id,onclick:e=>enviarMensaje(s,e.currentTarget)},ico('send',16),'Enviar a mi profesional'))));
  return d;
 }
+// «Lo que hiciste»: series, repeticiones y carga reales de cada ejercicio. Viaja con el mensaje y tu profesional lo ve en su progreso.
+function registroSesion(s,b){
+ const ej=(s.blocks||[]).filter(x=>x.kind==='exercise'&&String(x.title||'').trim());if(!ej.length)return null;
+ b.registro=b.registro||{};const n=Object.values(b.registro).filter(r=>r.carga||r.series||r.reps).length;
+ const campo=(x,k,etq,ph,modo)=>{const t=String(x.title).trim(),r=b.registro[t]||{};return h('label',{class:'al-reg-campo'},h('span',{},etq),h('input',{type:'text',inputmode:modo,maxlength:k==='series'?'10':'40',autocomplete:'off',placeholder:ph||'—',value:r[k]||'',oninput:e=>{const v=e.target.value;b.registro[t]={...(b.registro[t]||{}),[k]:v};estado.borradores.set(s.id,b);}}));};
+ return h('details',{class:'al-registro',open:estado.regAbiertos?.has(s.id)||n>0,ontoggle:e=>{estado.regAbiertos=estado.regAbiertos||new Set();e.currentTarget.open?estado.regAbiertos.add(s.id):estado.regAbiertos.delete(s.id);}},
+  h('summary',{},ico('list-checks',16),h('span',{},'Anotar lo que hiciste'),n?h('small',{},n+(n===1?' ejercicio':' ejercicios')):h('small',{},'opcional'),h('span',{class:'al-flecha'},ico('chevron-down'))),
+  h('p',{class:'al-nota'},'Escribe las series, repeticiones y carga que hiciste de verdad. Deja vacío lo que no quieras anotar.'),
+  h('ol',{class:'al-reg-lista'},ej.map(x=>h('li',{class:'al-reg-fila'},
+   h('span',{class:'al-reg-nombre'},String(x.title).trim(),x.sets||x.reps||x.load?h('small',{},'Plan: '+[x.sets&&x.reps?x.sets+' × '+x.reps:x.sets||x.reps,x.load].filter(Boolean).join(' · ')):null),
+   h('div',{class:'al-reg-campos'},campo(x,'series','Series',corto(x.sets),'numeric'),campo(x,'reps','Reps',corto(x.reps),'text'),campo(x,'carga','Carga',corto(x.load),'text'))))));
+}
+function tablaRegistro(r){return h('ul',{class:'al-reg-enviado'},r.map(x=>h('li',{},h('span',{},x.parte),h('strong',{},[x.series&&x.reps?x.series+' × '+x.reps:x.series?x.series+' series':x.reps?x.reps+' reps':'',x.carga].filter(Boolean).join(' · ')))));}
+const registroParaEnviar=b=>Object.entries(b.registro||{}).map(([parte,r])=>({parte,carga:String(r.carga||'').trim(),series:String(r.series||'').trim(),reps:String(r.reps||'').trim()})).filter(r=>r.carga||r.series||r.reps);
 async function enviarMensaje(s,boton){
  const b=estado.borradores.get(s.id)||{texto:'',sensacion:''},texto=(document.getElementById('al-msj-'+s.id)?.value||b.texto).trim();
- if(!texto){avisar('Escribe un mensaje antes de enviarlo.');document.getElementById('al-msj-'+s.id)?.focus();return;}
+ const registro=registroParaEnviar(b);
+ if(!texto&&!registro.length){avisar('Escribe un mensaje o anota lo que hiciste antes de enviarlo.');document.getElementById('al-msj-'+s.id)?.focus();return;}
  boton.disabled=true;
- try{const r=await fetch('/api/alumno/mensajes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId:s.id,texto,sensacion:b.sensacion,parte:b.parte||''})}),d=await r.json().catch(()=>({}));
+ try{const r=await fetch('/api/alumno/mensajes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId:s.id,texto,sensacion:b.sensacion,parte:b.parte||'',registro})}),d=await r.json().catch(()=>({}));
   if(!r.ok)throw new Error(d.error||'No se pudo enviar. Intenta de nuevo.');
   estado.datos.mensajes=[d.mensaje,...(estado.datos.mensajes||[])];estado.borradores.delete(s.id);pintar();avisar('Mensaje enviado. Tu profesional lo verá en sus mensajes.');}
  catch(e){boton.disabled=false;avisar(e.message||'No se pudo enviar.');}
@@ -196,7 +212,8 @@ function cuerpo(){
   h('p',{class:'al-cuenta'},deLaSemana.length?`${deLaSemana.length} sesi${deLaSemana.length===1?'ón':'ones'} esta semana · ${hechas} hecha${hechas===1?'':'s'}`:'Sin sesiones publicadas esta semana'),
   deLaSemana.length?h('div',{class:'al-progreso',role:'progressbar','aria-label':'Sesiones hechas esta semana','aria-valuemin':'0','aria-valuemax':String(deLaSemana.length),'aria-valuenow':String(hechas)},h('span',{style:'width:'+Math.round(hechas/deLaSemana.length*100)+'%'})):null,
   hoyCard(d,t,dias),
-  h('ol',{class:'al-dias'},dias.map(dia=>{
+  (()=>{const pasados=dias.filter(dia=>dia<t&&dias.includes(t)),ses=deLaSemana.filter(x=>pasados.includes(x.date)).length;return pasados.length&&!estado.verPasados?h('button',{type:'button',class:'al-ver-pasados',onclick:()=>{estado.verPasados=true;pintar();}},ico('history',16),h('span',{},'Ver días anteriores'),h('small',{},ses?ses+(ses===1?' sesión':' sesiones')+' · '+deLaSemana.filter(x=>pasados.includes(x.date)&&hecha(x.id)).length+' hecha'+(deLaSemana.filter(x=>pasados.includes(x.date)&&hecha(x.id)).length===1?'':'s'):'sin sesiones')):null;})(),
+  h('ol',{class:'al-dias'},dias.filter(dia=>estado.verPasados||!dias.includes(t)||dia>=t).map(dia=>{
    const delDia=deLaSemana.filter(s=>s.date===dia);
    return h('li',{class:'al-dia al-entra'+(dia===t?' es-hoy':'')+(delDia.length?'':' sin-sesion')+(dia<t?' es-pasado':''),style:'--i:'+dias.indexOf(dia)},
     h('div',{class:'al-dia-cab'},h('h3',{},diaSemana(dia)),h('span',{class:'al-fecha'},diaMes(dia)),dia===t?h('span',{class:'al-hoy'},'Hoy'):null),
@@ -227,6 +244,7 @@ function nutricion(){
     h('div',{class:'al-comida-cab'},h('h3',{},m.nombre),m.horario.trim()?h('span',{class:'al-fecha'},m.horario):null),
     m.intercambios.length?h('ul',{class:'al-chips'},m.intercambios.map(x=>h('li',{},num(x.porciones,2)+' P '+x.nombre.toLowerCase()))):h('p',{class:'al-nota'},'Sin porciones asignadas'),
     m.ejemplo?h('p',{class:'al-texto'},m.ejemplo):null)))));
+  {const lc=listaCompras(p);if(lc)partes.push(h('section',{class:'al-nut-bloque al-entra',...paso()},lc));}
   if(p.indicaciones)partes.push(h('section',{class:'al-nut-bloque al-entra',...paso()},h('h2',{},'Indicaciones de tu profesional'),h('p',{class:'al-texto al-indicaciones'},p.indicaciones)));
  }
  if(e)partes.push(h('section',{class:'al-nut-bloque al-entra',...paso()},h('h2',{},'Tu última evaluación'),h('p',{class:'al-nota'},'Mediciones del '+fechaLarga(e.fecha)+'.'),
@@ -237,6 +255,25 @@ function nutricion(){
  return h('div',{class:'al-nutricion'},partes);
 }
 
+// Lista de compras desde la pauta: porciones de la semana por grupo, repartidas entre los alimentos que elijas.
+const COMPRAS='nt-compras';
+const leerCompras=()=>{try{return JSON.parse(localStorage.getItem(COMPRAS)||'{}')||{};}catch{return {};}};
+const guardarCompras=c=>{try{localStorage.setItem(COMPRAS,JSON.stringify(c));}catch{}};
+function cantidadCompra(a,porciones){const g=Number(a.gramos)||0,total=g*porciones;if(!total)return num(porciones,1)+' P';return total>=1000?num(total/1000,1)+' kg':Math.round(total/10)*10+' g';}
+function listaCompras(p){
+ const grupos=(p.grupos||[]).filter(g=>!g.libre&&Number(g.porciones)>0&&g.alimentos.length);if(!grupos.length)return null;
+ const c=leerCompras(),dias=Number(c._dias)||7;
+ const elegidos=g=>{const lista=(c[g.id]||[]).filter(n=>g.alimentos.some(a=>a.nombre===n));return lista.length?lista:[g.alimentos[0].nombre];};
+ const texto=()=>'Lista de compras · '+dias+' días\n'+grupos.map(g=>{const el=elegidos(g),pp=g.porciones*dias/el.length;return g.nombre+'\n'+el.map(n=>{const a=g.alimentos.find(x=>x.nombre===n);return '- '+n+': '+cantidadCompra(a,pp);}).join('\n');}).join('\n')+'\n'+(p.grupos||[]).filter(g=>g.libre).map(g=>g.nombre+': a gusto').join('\n');
+ return h('details',{class:'al-compras',open:!!estado.comprasAbierta,ontoggle:e=>{estado.comprasAbierta=e.currentTarget.open;}},
+  h('summary',{},h('span',{class:'al-compras-tit'},ico('shopping-cart',18),h('span',{},'Lista de compras')),h('small',{},'Para '+dias+' días'),h('span',{class:'al-flecha'},ico('chevron-down'))),
+  h('p',{class:'al-nota'},'Elige qué vas a comprar de cada grupo. La cantidad reparte tus porciones de esos días entre lo que marques y está en el mismo estado que en tu pauta (por ejemplo, arroz cocido).'),
+  h('div',{class:'al-compras-dias',role:'group','aria-label':'Días que cubre la compra'},[3,7,14].map(d=>h('button',{type:'button','aria-pressed':d===dias?'true':'false',onclick:()=>{c._dias=d;guardarCompras(c);pintar();}},d+' días'))),
+  h('div',{class:'al-compras-grupos'},grupos.map(g=>{const el=elegidos(g),pp=g.porciones*dias/el.length;return h('fieldset',{class:'al-compras-grupo'},
+   h('legend',{},g.nombre,h('small',{},num(g.porciones*dias,1)+' P en '+dias+' días')),
+   h('ul',{},g.alimentos.map(a=>{const marcado=el.includes(a.nombre);return h('li',{},h('label',{class:marcado?'es-marcado':''},h('input',{type:'checkbox',checked:marcado,onchange:e=>{const actual=elegidos(g),sig=e.target.checked?[...actual,a.nombre]:actual.filter(n=>n!==a.nombre);c[g.id]=sig.length?sig:actual;guardarCompras(c);pintar();}}),h('span',{},a.nombre),marcado?h('strong',{},cantidadCompra(a,pp)):h('small',{},a.medida||'')));})));})),
+  h('button',{type:'button',class:'al-boton',onclick:async e=>{const t=texto();try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({title:'Lista de compras',text:t});}else{await navigator.clipboard.writeText(t);avisar('Lista copiada. Pégala en tus notas o en un chat.');}}catch(err){if(err?.name!=='AbortError')avisar('No se pudo copiar la lista.');}}},ico('copy',16),'Compartir lista'));
+}
 const VISTAS=['entreno','nutricion','mensajes'];
 const sinVer=()=>(estado.datos?.mensajes||[]).filter(m=>m.autor==='profesional'&&!m.leido).length;
 function pestanas(){
@@ -262,7 +299,7 @@ function preguntar(s,parte){
 function verSesion(m){
  const s=estado.datos?.sesiones.find(x=>x.id===m.sessionId);
  if(!s){avisar('Esa sesión ya no está disponible.');return;}
- estado.semana=lunes(s.date);estado.abiertas.add(s.id);irA('entreno');
+ estado.semana=lunes(s.date);if(s.date<hoy())estado.verPasados=true;estado.abiertas.add(s.id);irA('entreno');
  setTimeout(()=>{const d=document.getElementById('al-detalle-'+s.id);if(!d)return;
   const bloque=m.parte?[...d.querySelectorAll('[data-parte]')].find(x=>x.dataset.parte===m.parte):null;
   if(bloque){bloque.closest('details')?.setAttribute('open','');bloque.classList.add('al-senalado');}
@@ -356,7 +393,10 @@ async function verMensajes(){
  try{await fetch('/api/alumno/mensajes/vistos',{method:'POST'});}catch{}
 }
 
-function pintar(){
+// Número en el ícono de la app instalada y en la pestaña: mensajes de tu profesional sin leer.
+let tituloBase='';
+function insignia(){const n=sinVer();if(!tituloBase)tituloBase=document.title.replace(/^\(\d+\) /,'');document.title=(n?`(${n}) `:'')+tituloBase;try{if('setAppBadge' in navigator)(n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{});}catch{}}
+function pintar(){queueMicrotask(insignia);
  const d=estado.datos,inicio=estado.semana,fin=mover(inicio,6),actual=lunes(hoy());
  const fi=fecha(inicio),ff=fecha(fin),mes=x=>x.toLocaleDateString('es-CL',{month:'long'});
  const rango=fi.getMonth()===ff.getMonth()?fi.getDate()+' al '+ff.getDate()+' de '+mes(ff):fi.getDate()+' de '+mes(fi)+' al '+ff.getDate()+' de '+mes(ff);

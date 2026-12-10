@@ -856,3 +856,46 @@ path.cs-proyectado{fill:url(#cs-trama);stroke:var(--cs-s1);stroke-width:1}
 /* El sello de «Hoy» queda arriba a la derecha y el texto no pasa por encima */
 #nt-alumno .al-hoy-card .al-hoy-orbitas{top:12px;right:12px;margin-top:0;width:76px;height:76px;opacity:.16}
 #nt-alumno .al-hoy-card .al-meta,#nt-alumno .al-hoy-card h2{padding-right:84px}
+
+/* Anotar lo que hiciste */
+#nt-alumno .al-registro{margin:10px 0;border:1px solid var(--al-linea,var(--nt-line));border-radius:4px;background:var(--al-sup)}
+#nt-alumno .al-registro>summary{display:flex;align-items:center;gap:8px;padding:12px 14px;cursor:pointer;list-style:none;font-weight:600;font-size:15px}
+#nt-alumno .al-registro>summary::-webkit-details-marker{display:none}
+#nt-alumno .al-registro>summary small{margin-left:auto;font-weight:400;font-size:13px;color:var(--al-suave,var(--nt-muted))}
+#nt-alumno .al-registro>summary .al-flecha{margin-left:4px;transition:transform .2s}
+#nt-alumno .al-registro[open]>summary .al-flecha{transform:rotate(180deg)}
+#nt-alumno .al-registro>.al-nota{margin:0 14px 8px}
+#nt-alumno .al-reg-lista{list-style:none;margin:0;padding:0 14px 12px;display:grid;gap:12px}
+#nt-alumno .al-reg-fila{display:grid;gap:6px;padding-top:10px;border-top:1px solid var(--al-linea,var(--nt-line))}
+#nt-alumno .al-reg-nombre{display:grid;gap:1px;font-weight:600;font-size:14.5px}
+#nt-alumno .al-reg-nombre small{font-weight:400;font-size:12.5px;color:var(--al-suave,var(--nt-muted))}
+#nt-alumno .al-reg-campos{display:grid;grid-template-columns:.8fr 1fr 1.3fr;gap:8px}
+#nt-alumno .al-reg-campo{display:grid;gap:3px;font-size:12px;color:var(--al-suave,var(--nt-muted))}
+#nt-alumno .al-reg-campo input{width:100%;min-height:44px;padding:0 10px;border:1px solid var(--al-linea,var(--nt-line));border-radius:4px;background:var(--al-fondo,transparent);color:inherit;font:inherit;font-size:16px}
+#nt-alumno .al-reg-enviado{list-style:none;margin:4px 0;padding:0;display:grid;gap:2px;font-size:14px}
+#nt-alumno .al-reg-enviado li{display:flex;justify-content:space-between;gap:10px}
+#nt-alumno .al-reg-enviado strong{white-space:nowrap}
+#nt-alumno .al-reg-campo input::placeholder{color:var(--al-suave);opacity:.55}
+#nt-alumno .al-ver-pasados{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;margin:4px 0 10px;padding:0 14px;border:1px dashed var(--al-linea);border-radius:4px;background:none;color:var(--al-tinta);font:inherit;font-size:15px;font-weight:500;cursor:pointer;text-align:left}
+#nt-alumno .al-ver-pasados small{margin-left:auto;font-weight:400;font-size:13px;color:var(--al-suave)}
+#nt-alumno .al-ver-pasados:hover{border-style:solid}
+
+/* Lista de compras */
+#nt-alumno .al-compras>summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;min-height:44px}
+#nt-alumno .al-compras>summary::-webkit-details-marker{display:none}
+#nt-alumno .al-compras-tit{display:inline-flex;align-items:center;gap:8px;font-size:19px;font-weight:600;color:var(--al-tinta)}
+#nt-alumno .al-compras>summary small{margin-left:auto;font-size:13px;color:var(--al-suave)}
+#nt-alumno .al-compras[open]>summary .al-flecha{transform:rotate(180deg)}
+#nt-alumno .al-compras-dias{display:flex;gap:6px;margin:10px 0 14px}
+#nt-alumno .al-compras-dias button{flex:1;min-height:40px;border:1px solid var(--al-linea);border-radius:4px;background:none;color:var(--al-tinta);font:inherit;font-size:14px}
+#nt-alumno .al-compras-dias button[aria-pressed=true]{background:var(--al-tinta);border-color:var(--al-tinta);color:var(--al-sup)}
+#nt-alumno .al-compras-grupos{display:grid;gap:14px;margin-bottom:14px}
+#nt-alumno .al-compras-grupo{margin:0;padding:0;border:0;border-top:1px solid var(--al-linea)}
+#nt-alumno .al-compras-grupo legend{display:flex;justify-content:space-between;align-items:baseline;gap:10px;width:100%;padding:10px 0 4px;font-weight:600;font-size:15px}
+#nt-alumno .al-compras-grupo legend small{font-weight:400;font-size:12.5px;color:var(--al-suave)}
+#nt-alumno .al-compras-grupo ul{list-style:none;margin:0;padding:0}
+#nt-alumno .al-compras-grupo label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14.5px;color:var(--al-suave);cursor:pointer}
+#nt-alumno .al-compras-grupo label.es-marcado{color:var(--al-tinta)}
+#nt-alumno .al-compras-grupo input{width:20px;height:20px;flex:none;accent-color:var(--al-tinta)}
+#nt-alumno .al-compras-grupo label strong{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
+#nt-alumno .al-compras-grupo label small{margin-left:auto;font-size:12.5px;text-align:right}

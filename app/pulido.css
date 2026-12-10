@@ -244,3 +244,118 @@ dialog.nt-ir-a::backdrop{backdrop-filter:none!important;-webkit-backdrop-filter:
 .nt-session .nt-session-tools{flex-wrap:nowrap;gap:0!important;padding:4px!important}
 .nt-session .nt-session-tools .nt-icono-sesion{width:30px;min-width:30px}
 article.nt-session{border-left:1px solid var(--nt-line)!important}
+
+/* ---- Pauta por intercambios: tabla única comidas × grupos ---- */
+.daily-summary[hidden],#portion-balance,.portion-announcement:empty{display:none!important}
+#meal-table-wrap{padding:0!important;overflow-x:auto;border:1px solid var(--nt-line)!important;border-radius:4px!important;background:var(--nt-surface)!important}
+#meal-table{width:100%;min-width:760px;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}
+#meal-table .pauta-col-comida{width:200px}#meal-table .pauta-col-grupo{width:auto}#meal-table .pauta-col-kcal{width:76px}#meal-table .pauta-col-prep{width:24%}
+#meal-table th,#meal-table td{padding:8px 10px!important;border:0!important;border-bottom:1px solid var(--nt-line)!important;background:transparent!important;text-align:center;vertical-align:middle}
+#meal-table thead th{position:sticky;top:0;z-index:1;background:var(--nt-surface)!important;font-size:12.5px!important;font-weight:600;color:var(--nt-muted)!important;text-transform:none!important;letter-spacing:0!important;border-bottom:1px solid var(--nt-ink)!important}
+#meal-table thead th:first-child,#meal-table tbody td:first-child,#meal-table tfoot th{text-align:left}
+#meal-table thead th:last-child,#meal-table td.meal-preparation{text-align:left}
+#meal-table .pauta-grupo{display:inline-flex;align-items:center;gap:6px;padding:4px 6px!important;margin:-4px -6px;min-height:0!important;border:0!important;border-radius:4px!important;background:none!important;color:var(--nt-ink)!important;font:inherit;font-weight:600;line-height:1.25;text-align:left;cursor:pointer}
+#meal-table .pauta-grupo:hover,#meal-table .pauta-grupo:focus-visible{background:var(--nt-raised,#ece8dd)!important}
+#meal-table .pauta-grupo .exchange-dot{flex:none}
+#meal-table tbody tr:hover td{background:color-mix(in srgb,var(--nt-raised,#ece8dd) 45%,transparent)!important}
+#meal-table .pauta-comida{display:grid;grid-template-columns:1fr auto;gap:2px 6px;align-items:center}
+#meal-table .pauta-nombre{grid-column:1;width:100%;min-height:32px!important;padding:4px 6px!important;border:1px solid transparent!important;border-radius:4px!important;background:none!important;font-weight:600;font-size:14px!important;color:var(--nt-ink)!important}
+#meal-table .pauta-nombre:hover,#meal-table .pauta-nombre:focus{border-color:var(--nt-line)!important;background:var(--nt-surface)!important}
+#meal-table .pauta-horas{grid-column:1;display:flex;align-items:center;gap:4px;padding-left:6px;color:var(--nt-muted);font-size:12.5px}
+#meal-table .pauta-horas input{width:auto;min-height:26px!important;padding:0 2px!important;border:1px solid transparent!important;border-radius:4px!important;background:none!important;color:var(--nt-muted)!important;font-size:12.5px!important}
+#meal-table .pauta-horas input:hover,#meal-table .pauta-horas input:focus{border-color:var(--nt-line)!important;color:var(--nt-ink)!important}
+#meal-table .meal-actions{grid-column:2;grid-row:1/3;display:flex;flex-direction:column;gap:2px}
+#meal-table .pauta-icono{display:grid;place-items:center;width:28px;height:28px;min-height:28px!important;padding:0!important;border:0!important;border-radius:4px!important;background:none!important;color:var(--nt-muted)!important;opacity:.5}
+#meal-table tr:hover .pauta-icono,#meal-table .pauta-icono:focus-visible{opacity:1}
+#meal-table .pauta-icono:hover:not(:disabled){background:var(--nt-raised,#ece8dd)!important;color:var(--nt-ink)!important}
+#meal-table .pauta-borrar:hover{color:var(--nt-danger,#994733)!important}
+#meal-table .pauta-icono:disabled{opacity:.2}
+#meal-table .portion-cell input{width:100%;max-width:72px;min-height:36px!important;margin:auto;padding:0 4px!important;border:1px solid var(--nt-line)!important;border-radius:4px!important;background:var(--nt-surface)!important;color:var(--nt-ink)!important;text-align:center;font-size:15px!important;font-weight:500}
+#meal-table .portion-cell input[value="0"]{color:var(--nt-muted)!important}
+#meal-table .portion-cell input:focus{border-color:var(--nt-ink)!important;outline:2px solid color-mix(in srgb,var(--nt-ink) 18%,transparent);outline-offset:1px}
+#meal-table .pauta-kcal{color:var(--nt-muted);font-size:13.5px}
+#meal-table .meal-preparation textarea{width:100%;min-height:52px!important;padding:6px 8px!important;font-size:13px!important;border-radius:4px!important}
+#meal-table .meal-preparation details{margin-top:4px;font-size:12.5px;color:var(--nt-muted)}
+#meal-table .meal-preparation summary{cursor:pointer;color:var(--nt-muted)}
+#meal-table .meal-preparation details p{margin:4px 0 0;font-size:12.5px}
+#meal-table tfoot th,#meal-table tfoot td{font-size:13.5px!important;color:var(--nt-ink)!important;font-weight:500}
+#meal-table tfoot th{font-weight:600;text-transform:none!important;letter-spacing:0!important}
+#meal-table tfoot tr.pauta-total td,#meal-table tfoot tr.pauta-total th{border-top:1px solid var(--nt-ink)!important;font-weight:600}
+#meal-table tfoot tr.pauta-objetivo td,#meal-table tfoot tr.pauta-objetivo th{color:var(--nt-muted)!important;font-weight:400}
+#meal-table tfoot tr.pauta-diferencia td{font-size:12.5px!important;white-space:nowrap}
+#meal-table tfoot tr.pauta-diferencia td span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#meal-table tfoot .es-ok{color:var(--area-text,#48533d)!important}
+#meal-table tfoot .es-falta{color:var(--warn-ink,#854a37)!important;font-weight:600!important}
+#meal-table tfoot .es-sobra{color:var(--nt-danger,#994733)!important;font-weight:600!important}
+#meal-table tfoot tr:last-child td,#meal-table tfoot tr:last-child th{border-bottom:0!important}
+.pauta-nota{display:flex;flex-wrap:wrap;gap:6px 24px;margin:10px 2px 0;font-size:13px;color:var(--nt-muted)}
+.pauta-nota>span{display:inline-flex;align-items:center;gap:6px}
+.pauta-ver-todos{padding:0!important;min-height:0!important;border:0!important;background:none!important;color:var(--nt-ink)!important;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#meal-table tfoot,#meal-table tfoot tr{background:transparent!important}
+#meal-table .pauta-horas input{width:62px!important}
+#meal-table .pauta-horas input::-webkit-calendar-picker-indicator{display:none}
+#meal-table .meal-name{display:table-cell!important}
+#meal-table .portion-cell input{display:block!important;text-align:center!important}
+#meal-table .pauta-horas input{width:88px!important}
+#meal-table thead th:not(:first-child):not(:last-child){text-align:center!important}
+#meal-table .pauta-grupo{justify-content:center;margin:-4px auto}
+#meal-table .pauta-col-comida{width:230px}
+#meal-table thead th,#meal-table .pauta-grupo{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+#meal-table .pauta-col-prep{width:20%}#meal-table .pauta-col-comida{width:214px}
+
+/* ---- Plantillas de pauta ---- */
+dialog.pauta-plantillas-dialog{width:min(620px,calc(100vw - 32px));max-height:min(640px,86vh);margin:10vh auto auto;padding:24px;border:1px solid var(--nt-ink);border-radius:4px;background:var(--nt-surface);color:var(--nt-ink);box-shadow:none!important;overflow:auto}
+dialog.pauta-plantillas-dialog::backdrop{background:color-mix(in srgb,#1c1d18 38%,transparent)}
+.pauta-plantillas-dialog .card-heading{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:16px}
+.pauta-plantillas-dialog h2{margin:0 0 4px;font-size:22px;font-weight:500}
+.pauta-plantilla-guardar{display:flex;gap:8px;align-items:flex-end;padding:14px 0;border-top:1px solid var(--nt-line);border-bottom:1px solid var(--nt-line)}
+.pauta-plantilla-guardar label{flex:1;display:grid;gap:4px;font-size:13px;color:var(--nt-muted)}
+.pauta-plantilla-guardar input{min-height:40px}
+.pauta-plantillas-lista{list-style:none;margin:8px 0 0;padding:0}
+.pauta-plantillas-lista li{display:flex;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--nt-line)}
+.pauta-plantillas-lista li:last-child{border-bottom:0}
+.pauta-plantillas-lista li>div{flex:1;display:grid;gap:2px;min-width:0}
+.pauta-plantillas-lista li span{font-size:13px;color:var(--nt-muted)}
+.pauta-plantillas-lista [data-borrar-plantilla]{display:grid;place-items:center;width:36px;padding:0!important}
+@media (max-width:620px){.pauta-plantilla-guardar{flex-direction:column;align-items:stretch}}
+.pauta-plantillas-lista [data-borrar-plantilla]{height:36px;min-height:36px!important;border:1px solid var(--nt-line)!important;border-radius:4px!important;background:none!important;color:var(--nt-muted)!important}.pauta-plantillas-lista [data-borrar-plantilla]:hover{color:var(--nt-danger,#994733)!important;border-color:currentColor!important}
+
+/* ---- Copiar semana ---- */
+.nt-copiar-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin:14px 0 8px}
+.nt-copiar-grid .nt-field:first-child{grid-column:1/-1}
+.nt-copiar-resumen{margin:0;color:var(--nt-ink)}
+.nt-copiar-nota{margin:0;font-size:13px;color:var(--nt-muted)}
+@media (max-width:560px){.nt-copiar-grid{grid-template-columns:1fr}}
+
+/* ---- Progreso por ejercicio y atajos del calendario ---- */
+.nt-progreso{font-variant-numeric:tabular-nums}
+.nt-progreso td,.nt-progreso th{text-align:left;white-space:nowrap}
+.nt-progreso td:nth-child(4){white-space:normal}
+.nt-progreso .sube{color:var(--area-text,#48533d);font-weight:600}
+.nt-progreso .baja{color:var(--warn-ink,#854a37);font-weight:600}
+.nt-progreso tr.es-actual td{background:color-mix(in srgb,var(--nt-raised,#ece8dd) 70%,transparent)}
+.nt-progreso-leer{display:inline-grid;place-items:center;width:28px;height:28px;margin-left:6px;vertical-align:middle;opacity:.6}
+.nt-progreso-leer:hover{opacity:1}
+.nt-atajos{display:inline-flex;align-items:center;gap:5px;color:var(--nt-muted)}
+.nt-atajos kbd{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 4px;border:1px solid var(--nt-line);border-radius:4px;background:var(--nt-surface);font:500 11.5px/1 inherit;font-family:inherit;color:var(--nt-ink)}
+.nt-edit-block .nt-block-head>span{text-transform:none!important;letter-spacing:0!important}
+@media (hover:none),(max-width:900px){.nt-atajos{display:none!important}}
+.nt-progreso th{text-transform:none!important;letter-spacing:0!important;font-size:13px!important}
+
+/* ---- Alumnos: un solo formulario de acceso ---- */
+dialog.nt-acceso-dialogo{width:min(480px,calc(100vw - 32px));margin:12vh auto auto;padding:24px;border:1px solid var(--nt-ink);border-radius:4px;background:var(--nt-surface);color:var(--nt-ink);box-shadow:none!important}
+dialog.nt-acceso-dialogo::backdrop{background:color-mix(in srgb,#1c1d18 38%,transparent)}
+.nt-acceso-cab{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.nt-acceso-cab h2{margin:0;font-size:22px;font-weight:500}
+.nt-acceso-cerrar{display:grid;place-items:center;width:36px;height:36px;padding:0!important;border:0!important;border-radius:4px!important;background:none!important;color:var(--nt-muted)!important}
+.nt-acceso-cerrar:hover{background:var(--nt-raised,#ece8dd)!important;color:var(--nt-ink)!important}
+.nt-acceso-intro{margin:4px 0 18px;font-size:14px;color:var(--nt-muted)}
+.nt-acceso-dialogo .nt-alumnos-form{display:grid;gap:14px}
+.nt-acceso-dialogo .nt-alumnos-form button[type=submit]{justify-self:start}
+.nt-acceso-error{margin:0;min-height:1em;font-size:13.5px;color:var(--nt-danger,#994733)}
+.nt-acceso-error:empty{display:none}
+/* Registro real del alumno dentro de un mensaje */
+.nt-registro{list-style:none;margin:6px 0 2px;padding:0;display:grid;gap:2px;font-size:13.5px;font-variant-numeric:tabular-nums}
+.nt-registro li{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid color-mix(in srgb,currentColor 14%,transparent)}
+.nt-registro li:last-child{border-bottom:0}
+.nt-registro b{font-weight:600;white-space:nowrap}

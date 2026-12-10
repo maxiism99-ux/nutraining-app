@@ -7,7 +7,7 @@ export const shift=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()
 export const monday=s=>shift(s,-(new Date(s+'T12:00:00').getDay()+6)%7);
 export const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 export function youtube(value){try{const u=new URL(value);if(u.protocol!=='https:')return '';let id='';if(['youtu.be','www.youtu.be'].includes(u.hostname))id=u.pathname.split('/')[1];else if(['youtube.com','www.youtube.com','m.youtube.com','www.youtube-nocookie.com'].includes(u.hostname))id=u.pathname==='/watch'?u.searchParams.get('v'):['shorts','embed','live'].includes(u.pathname.split('/')[1])?u.pathname.split('/')[2]:'';return /^[a-zA-Z0-9_-]{11}$/.test(id||'')?'https://www.youtube.com/watch?v='+id:'';}catch{return '';}}
-export const kinds=['profiles','programs','sessions','exercises','requirements','logs','templates','deliveries'];
+export const kinds=['profiles','programs','sessions','exercises','requirements','logs','templates','deliveries','pautas'];
 export const emptyData=()=>Object.fromEntries(kinds.map(k=>[k,[]]));
 export const stateNames={draft:'Borrador',approved:'Aprobada',published:'Publicada',completed:'Completada',cancelled:'Cancelada'};
 export const phases=['Calentamiento general','Calentamiento específico','Aproximación','Trabajo principal','Acondicionamiento','Vuelta a la calma'];
@@ -39,6 +39,12 @@ export function newSession(program,date=today()){return {id:uid(),programId:prog
 export function sessionProblems(s){const errors=[];if(!s.title.trim())errors.push('Falta el título');if(!s.blocks.length)errors.push('Añade al menos un bloque');for(const [i,b] of s.blocks.entries()){const p=`Bloque ${i+1}: `;if(!b.title.trim())errors.push(p+'falta el nombre');if(b.kind==='circuit'&&!b.body.trim())errors.push(p+'escribe los ejercicios');if((b.body+' '+b.title).includes('@'))errors.push(p+'hay una mención @ pendiente de seleccionar');}return errors;}
 export const sessionSnapshot=s=>{const {history,revision,updated,...body}=s;return body;};
 export const sessionContent=s=>{const {status,...body}=sessionSnapshot(s);return JSON.stringify(body);};
+// Ajuste de carga al copiar: escala los kilos o libras escritos en la carga y suma o resta series.
+export function ajustarCarga(s,{pct=0,series=0}={}){if(!pct&&!series)return s;const x=structuredClone(s);
+ for(const b of x.blocks){if(b.kind!=='exercise')continue;
+  if(pct&&b.load)b.load=String(b.load).replace(/(\d+(?:[.,]\d+)?)(\s*(?:kg|kgs|lb|lbs|libras|kilos?)\b)/gi,(_,n,u)=>{const v=parseFloat(n.replace(',','.'))*(1+pct/100),r=Math.round(v*2)/2;return String(r).replace('.',',')+u;});
+  if(series&&/^\d+$/.test(String(b.sets||'')))b.sets=String(Math.max(1,Math.min(20,+b.sets+series)));}
+ return x;}
 export function copySession(s,program,date){return {...structuredClone(s),id:uid(),patientId:program.patientId,programId:program.id,date,status:'draft',revision:0,history:[],blocks:s.blocks.map(b=>({...structuredClone(b),id:uid()}))};}
 export function trainingStats(sessions,logs){const scheduled=sessions.filter(s=>s.status!=='cancelled'),completed=scheduled.filter(s=>s.status==='completed');return {scheduled:scheduled.length,completed:completed.length,adherence:scheduled.length?Math.round(completed.length/scheduled.length*100):0,minutes:scheduled.reduce((a,s)=>a+Number(s.duration),0),pain:logs.filter(l=>Number(l.pain)>0).length};}
 export function comparable(a,b){return ['exerciseId','metric','unit','load','standard','conditions'].every(k=>norm(a[k])===norm(b[k]))&&!!a.exerciseId;}
@@ -69,6 +75,10 @@ export function validateTraining(raw,patientIds,{history=false}={}){
  d.logs=arr(raw.logs,30000,l=>{if(!d.sessions.some(s=>s.id===l.sessionId&&s.patientId===l.patientId))fail('Registro sin sesión válida.');return {id:id(l.id),sessionId:id(l.sessionId),patientId:patient(l.patientId),date:date(l.date),rpe:num(l.rpe,0,10),pain:num(l.pain,0,10),recovery:choice(l.recovery,['Buena','Regular','Baja','No evaluada']),comment:str(l.comment,4000),videoUrl:video(l.videoUrl),entries:arr(l.entries||[],100,e=>({...texts(e,['exerciseId','blockId','metric','unit','load','standard','conditions','sets','reps'],200),value:num(e.value,0,1000000)}))};});
  d.templates=arr(raw.templates,2000,t=>({id:id(t.id),name:str(t.name,180),sessions:arr(t.sessions,100,s=>({...checkSession(s),history:[],revision:0}))}));
  d.deliveries=arr(raw.deliveries,30000,e=>({id:id(e.id),patientId:patient(e.patientId),week:date(e.week),filename:str(e.filename,300),created:str(e.created,50),status:choice(e.status,['downloaded']),sessions:arr(e.sessions,100,s=>({id:id(s.id),revision:num(s.revision,1,1000000)}))}));
+ // Plantillas de pauta de nutrición: comidas con sus horarios y porciones por grupo de intercambio.
+ const porciones=x=>Object.fromEntries(Object.entries(x&&typeof x==='object'&&!Array.isArray(x)?x:{}).slice(0,20).map(([k,v])=>{if(!/^[a-z]{1,20}$/.test(k))fail('Grupo inválido.');return [k,num(v,0,100)];}));
+ const hora=x=>{if(x!==''&&!/^\d{2}:\d{2}$/.test(String(x)))fail('Hora inválida.');return String(x);};
+ d.pautas=arr(raw.pautas||[],500,t=>({id:id(t.id),name:str(t.name,120),created:str(t.created||'',50),kcal:num(t.kcal||0,0,20000),counts:porciones(t.counts),meals:arr(t.meals,12,x=>({name:str(x.name,80),time:hora(x.time||''),end:hora(x.end||''),example:str(x.example||'',600),portions:porciones(x.portions)}))}));
  return d;
 }
 
