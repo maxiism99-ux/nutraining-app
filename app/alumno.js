@@ -257,6 +257,7 @@ function menuCuenta(){
   h('div',{class:'al-menu-lista'},
    window.ntCuenta?.email?h('p',{class:'al-menu-correo'},window.ntCuenta.email):null,
    puedeInstalar()?h('button',{type:'button',onclick:()=>{d.open=false;instalar();}},ico('download',18),'Instalar la app'):null,
+   window.ntCuenta?.tambienProfesional?h('button',{type:'button',onclick:()=>window.ntCambiarPerfil('profesional')},ico('users',18),'Ir a mi consulta'):null,
    h('button',{type:'button',class:'al-menu-salir',onclick:()=>window.ntSupabase.auth.signOut()},ico('log-out',18),'Cerrar sesión')));
  return d;
 }

@@ -12,6 +12,9 @@ window.ntSupabase=sb;
 
 // Todo pedido a /api/... va a la API con la sesión.
 const fetchOriginal=window.fetch.bind(window);
+function perfilElegido(){try{return localStorage.getItem('nt-perfil-activo')||'';}catch{return '';}}
+// Cambia entre la consulta y el plan de alumno (solo para quien es las dos cosas).
+window.ntCambiarPerfil=p=>{try{localStorage.setItem('nt-perfil-activo',p);}catch{}location.replace(location.pathname+(p==='alumno'?'?alumno':''));};
 window.fetch=async function(input,init={}){
  const raw=typeof input==='string'?input:input instanceof URL?input.href:input?.url||'';
  if(typeof raw==='string'&&raw.startsWith('/api/')){
@@ -21,6 +24,8 @@ window.fetch=async function(input,init={}){
   headers.set('Authorization','Bearer '+session.access_token);
   // La API corre en la misma región que la base de datos: cada consulta tarda ~1 ms en vez de ~150 ms.
   if(CONFIG.region)headers.set('x-region',CONFIG.region);
+  // Profesional que también es alumno: elige qué ver (lo guarda este equipo).
+  if(perfilElegido()==='alumno')headers.set('x-nt-perfil','alumno');
   const r=await fetchOriginal(CONFIG.api+raw,{...init,method:init.method||(input instanceof Request?input.method:'GET'),headers});
   if(r.status===401){mostrarAcceso('Tu sesión terminó. Vuelve a entrar.');}
   return r;
@@ -113,12 +118,18 @@ caja.addEventListener('submit',async e=>{
  if(modo!=='olvido'&&clave.length<8)return aviso('La contraseña debe tener al menos 8 caracteres.');
  if((modo==='nueva'||modo==='temporal')&&clave!==caja.querySelector('#nt-clave2')?.value)return aviso('Las dos contraseñas no coinciden.');
  boton.disabled=true;
+ // La puerta por la que entra decide qué ve quien es profesional y alumno a la vez.
+ if(modo==='entrar'||modo==='crear'){try{localStorage.setItem('nt-perfil-activo',publico==='alumno'?'alumno':'profesional');}catch{}}
  try{
   if(modo==='entrar'){let {error}=await sb.auth.signInWithPassword({email:correo,password:clave});
-   if(error&&/email not confirmed/i.test(String(error.message||''))&&(await activar(correo)).ok)({error}=await sb.auth.signInWithPassword({email:correo,password:clave}));
+   if(error&&/email not confirmed/i.test(String(error.message||''))){const act=await activar(correo);
+    if(act.ok)({error}=await sb.auth.signInWithPassword({email:correo,password:clave}));
+    else if(publico==='alumno'&&act.error==='no-invitado'){pintarAcceso('Tu cuenta todavía no está conectada a un profesional. Pídele que te dé acceso en NuTraining con este correo y vuelve a entrar.',true);caja.querySelector('#nt-correo').value=correo;return;}}
    if(error)throw error;}
   if(modo==='crear'&&publico==='alumno'){const r=await activar(correo,clave);
    if(r.accion==='creada'){const {error}=await sb.auth.signInWithPassword({email:correo,password:clave});if(error)throw error;return;}
+   // Sin invitación no se crea una cuenta que quede esperando un correo de confirmación: primero lo invita su profesional.
+   if(r.error==='no-invitado'){pintarAcceso('Ese correo todavía no tiene acceso. Pídele a tu profesional que te dé acceso en NuTraining con este mismo correo, o revisa si le diste otro.',true);caja.querySelector('#nt-correo').value=correo;return;}
    if(r.error==='ya-existe'){modo='entrar';pintarAcceso('Ese correo ya tiene cuenta. Entra con tu contraseña o toca «Olvidé mi contraseña».',false,correo);return;}}
   if(modo==='crear'){const {data,error}=await sb.auth.signUp({email:correo,password:clave,options:{emailRedirectTo:volverA(),data:publico==='alumno'?{rol:'alumno'}:{}}});if(error)throw error;if(!data.session){modo='entrar';pintarAcceso('Te enviamos un correo a '+correo+'. Ábrelo y toca «Confirmar»: entrarás directo.',false,correo);return;}}
   if(modo==='olvido'){const {error}=await sb.auth.resetPasswordForEmail(correo,{redirectTo:location.origin+location.pathname});if(error)throw error;modo='entrar';pintarAcceso('Si ese correo tiene cuenta, te llegará un enlace para crear una nueva contraseña.',false);return;}
@@ -166,7 +177,8 @@ async function abrirApp(session){
  let rol='profesional';
  try{const r=await fetch('/api/cuenta');if(r.ok){const c=await r.json();rol=c.rol||'profesional';
   // Cuenta creada por su entrenador con contraseña temporal: primero elige una propia.
-  if(c.claveTemporal){abierta=false;modo='temporal';if(rol==='alumno')publico='alumno';mostrarAcceso();pintarAcceso();return;}}}catch(e){console.warn('Cuenta:',e);}
+  if(c.claveTemporal){abierta=false;modo='temporal';if(rol==='alumno')publico='alumno';mostrarAcceso();pintarAcceso();return;}
+  window.ntCuenta.tambienAlumno=!!c.tambienAlumno;window.ntCuenta.tambienProfesional=!!c.tambienProfesional;}}catch(e){console.warn('Cuenta:',e);}
  try{localStorage.setItem('nt-acceso-perfil',rol==='alumno'?'alumno':'profesional');}catch{}
  if(rol==='alumno'){
   root.classList.add('nt-alumno');

@@ -17,6 +17,7 @@ bar.innerHTML=`<button id="nt-mensajes-abrir" class="nt-alumnos-boton" type="but
 <button id="nt-instalar-app" type="button" hidden>${icon('download',{size:16})}Instalar la app</button>
 <button id="desktop-backup" type="button">${icon('download',{size:16})}Crear respaldo</button>
 <button id="desktop-import" type="button">${icon('upload',{size:16})}Importar respaldo</button>
+${window.ntCuenta?.tambienAlumno?`<button type="button" onclick="window.ntCambiarPerfil('alumno')">${icon('graduation-cap',{size:16})}Ver mi plan de alumno</button>`:''}
 <button id="nt-salir" type="button" class="nt-cuenta-salir">${icon('log-out',{size:16})}Cerrar sesión</button></div></details>`;
 document.querySelector('main').prepend(bar);
 // El botón de modo claro/oscuro se une a la barra de cuenta (una sola zona de controles arriba a la derecha).

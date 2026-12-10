@@ -173,6 +173,7 @@ $('.nt-alumnos-form').addEventListener('submit',async e=>{
   $('#nt-alumno-correo').value='';$('#nt-alumno-ficha').value='';filtro='todos';await cargar();avisarCambio();
   const a=alumnos.find(x=>x.id===d.alumno.id);
   if(d.clave){aviso('');mostrarClave({nombre:a?.nombre||'',email:d.email,clave:d.clave,cuentaNueva:d.cuentaNueva});}
+  else if(d.cuentaExistente)aviso((a?.nombre||'Tu alumno')+' ya tenía cuenta en NuTraining: entra con su contraseña de siempre y ya ve tu plan.');
   else aviso(a?.activo?'Listo: ya puede ver su plan.':'Acceso creado. Copia la invitación y envíasela a tu alumno.');
  }catch(err){if(err.datos?.alumno)await cargar();aviso(err.message,true);}finally{b.disabled=false;}
 });
