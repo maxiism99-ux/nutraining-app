@@ -1,5 +1,6 @@
 import {youtube,monday,shift,sessionProblems} from './program-model.js';
 import {PROGRAM_LOGO_PNG} from './program-brand.js';
+import {tituloEjercicio} from './exercise-title.js';
 export const PDF_DESIGN='midnight-union-v1';
 const clean=v=>String(v??'').replace(/[–—]/g,'-').replace(/\t/g,'  ').replace(/[^\x20-\x7E\xA0-\xFF\n]/g,'');
 const date=(s,options={day:'numeric',month:'long'})=>new Date(s+'T12:00:00').toLocaleDateString('es-CL',options);
@@ -76,8 +77,8 @@ export async function createWeeklyPDF({patient,week,sessions,goal='',programName
   };
   const kind={exercise:'EJERCICIO',circuit:'CIRCUITO LIBRE',table:'TABLA',list:'INDICACIONES',text:'INDICACIONES'}[b.kind]||'BLOQUE';
   add(String(index+1).padStart(2,'0')+' / '+kind,{size:7.5,font:bold,tint:b.kind==='circuit'?color.mint:color.blue,gap:7,heading:true});
-  const titleRef=youtube(b.videoUrl)?[{name:b.title,videoUrl:b.videoUrl}]:[];
-  add(b.title,{size:17,font:bold,mentions:titleRef,gap:10,heading:true});
+  const titulo=tituloEjercicio(b),titleRef=youtube(b.videoUrl)?[{name:titulo,videoUrl:b.videoUrl}]:[];
+  add(titulo,{size:17,font:bold,mentions:titleRef,gap:10,heading:true});
   if(b.kind==='exercise'){
    add([b.reps,b.rest&&'Descanso: '+b.rest].filter(Boolean).join(' · '),{size:12,gap:8});
    add([b.sets&&b.sets+' series',b.load&&'Carga: '+b.load,b.tempo&&'Tempo: '+b.tempo,b.rpe&&'Esfuerzo: '+b.rpe].filter(Boolean).join(' · '),{size:10,tint:color.muted,gap:7});

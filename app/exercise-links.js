@@ -18,12 +18,22 @@ export function exerciseLinkRanges(value,refs=[]){
  const selected=[];for(const m of matches)if(!selected.some(x=>m.start<x.end&&m.end>x.start))selected.push(m);
  return selected.sort((a,b)=>a.start-b.start);
 }
+// ¿El título escrito sigue hablando del ejercicio vinculado? Basta una palabra en común con su nombre,
+// su nombre en inglés o sus alias ("Press banca" sigue siendo Bench Press; "Otro movimiento", no).
+// Conectores, implementos y posiciones no cuentan: "Remo con barra" no es "Press de banca con barra".
+const GENERICAS=new Set('con del los las una uno the and with from para sin por desde hacia barra barras mancuerna mancuernas kettlebell kettlebells polea maquina banda cable dumbbell dumbbells barbell machine band single arm leg mano pierna piernas brazo pie pies sentado sentada pie lado agarre grip alternado alternating'.split(' '));
+const clave=t=>norm(t).split(' ').filter(w=>w.length>2&&!GENERICAS.has(w));
+export function tituloRelacionado(titulo,e){
+ if(!e)return false;const ws=clave([e.name,e.nameEn,e.aliases].filter(Boolean).join(' '));
+ return clave(titulo).some(w=>ws.some(x=>x.startsWith(w)||w.startsWith(x)));
+}
 export function reconcileExerciseLinks(block,library=[],{autoTitle=false}={}){
  const title=norm(block.title),primary=block.exerciseId?library.find(e=>e.id===block.exerciseId):null;
  if(block.kind==='exercise'){
-  if(!title||primary&&norm(primary.name)!==title&&norm(primary.nameEn||'')!==title){block.exerciseId='';block.videoUrl='';block.imageUrl='';}
-  else if(primary?.nameEn&&norm(primary.nameEn)===title&&primary.name)block.title=primary.name;
-  if(autoTitle){
+  // El título es del profesional (otro idioma, una variante): el vínculo se mantiene mientras el título siga
+  // hablando del mismo ejercicio, y se quita al borrarlo, al escribir otro movimiento o con la ×.
+  if(!title||primary&&!tituloRelacionado(block.title,primary)){block.exerciseId='';block.videoUrl='';block.imageUrl='';}
+  if(autoTitle&&!block.exerciseId){
    const exact=title&&!String(block.title).includes('@')&&library.find(e=>e.active!==false&&(norm(e.name)===title||norm(e.nameEn||'')===title)&&(youtube(e.videoUrl)||e.imageUrl));
    block.exerciseId=exact?.id||'';block.videoUrl=exact?youtube(exact.videoUrl):'';block.imageUrl=exact?.imageUrl||'';
   }
