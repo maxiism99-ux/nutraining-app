@@ -1,0 +1,209 @@
+/* Vistas por pestaña (dic 2026): vista rápida de paciente, Pacientes en celular, cabecera del chat,
+   cobros compactos y selector de pacientes deslizable. Va después de pulido.css. Solo presentación. */
+
+/* ---------- Vista rápida de paciente (panel lateral) ---------- */
+.nt-vr{position:fixed;inset:0 0 0 auto;margin:0;width:min(440px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;padding:0;border:0;border-left:1px solid var(--nt-line);border-radius:0;background:var(--nt-surface);color:var(--nt-ink);z-index:60;display:none;flex-direction:column;overflow:hidden}
+.nt-vr[open]{display:flex;animation:nt-vr-entra .22s cubic-bezier(.2,.7,.2,1)}
+.nt-vr::backdrop{background:rgba(20,22,20,.45)}
+@keyframes nt-vr-entra{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.nt-vr[open]{animation:none}}
+.nt-vr-cab{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;padding:20px 20px 16px;border-bottom:1px solid var(--nt-line)}
+.nt-vr-cab h2{margin:0;font-size:22px;font-weight:500;letter-spacing:-.02em;line-height:1.15;overflow-wrap:anywhere}
+.nt-vr-cab p{margin:3px 0 0;font-size:13px;color:var(--nt-muted)}
+.nt-vr-avatar{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--nt-raised);border:1px solid var(--nt-line);font-size:14px;font-weight:600;letter-spacing:.5px}
+.nt-vr-cerrar{display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--nt-line);border-radius:4px;background:transparent;color:var(--nt-ink);cursor:pointer}
+.nt-vr-cerrar:hover{background:var(--nt-raised)}
+.nt-vr-cuerpo{flex:1;overflow-y:auto;padding:16px 20px 24px;display:grid;align-content:start;gap:18px}
+.nt-vr-rapidas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.nt-vr-accion{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid var(--nt-line);border-radius:4px;background:var(--nt-bg);color:var(--nt-ink);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.nt-vr-accion:hover{border-color:var(--nt-muted)}
+.nt-vr-accion:focus-visible,.nt-vr-cerrar:focus-visible,.nt-vr-mensaje:focus-visible,.nt-vr-enlace:focus-visible{outline:2px solid var(--nt-ink);outline-offset:2px}
+.nt-vr-datos{display:grid;margin:0;border-top:1px solid var(--nt-line)}
+.nt-vr-dato{display:grid;grid-template-columns:132px minmax(0,1fr);gap:12px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--nt-line)}
+.nt-vr-dato dt{font-size:12.5px;color:var(--nt-muted)}
+.nt-vr-dato dd{margin:0;font-size:14px;overflow-wrap:anywhere}
+.nt-vr-vacio{color:var(--nt-muted);font-size:13.5px;margin:0}
+.nt-vr .es-alerta{color:var(--nt-danger,#994733)}
+.nt-vr-bloque{display:grid;gap:10px}
+.nt-vr-bloque h3{margin:0;font-size:15px;font-weight:600}
+.nt-vr-bloque-cab{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.nt-vr-pista{font-size:12.5px;color:var(--nt-muted)}
+.nt-vr-insignia{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--nt-ink);color:var(--nt-surface)}
+.nt-vr-sesiones{list-style:none;margin:0;padding:0;border:1px solid var(--nt-line);border-radius:4px;background:var(--nt-bg)}
+.nt-vr-sesiones li{display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--nt-line)}
+.nt-vr-sesiones li:last-child{border-bottom:0}
+.nt-vr-sesiones li.es-hoy{background:var(--nt-raised)}
+.nt-vr-sesiones li.es-hoy .nt-vr-fecha{color:var(--nt-ink);font-weight:600}
+.nt-vr-fecha{font-size:12.5px;color:var(--nt-muted);text-transform:capitalize}
+.nt-vr-sesion{font-size:14px;min-width:0}
+.nt-vr-sesion small{display:block;font-size:12px;color:var(--nt-muted)}
+.nt-vr-estado{font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:4px;background:var(--nt-raised);color:var(--nt-muted);white-space:nowrap}
+.nt-vr-estado.es-completed{color:var(--nt-ink)}
+.nt-vr-estado.es-published{background:transparent;border:1px solid var(--nt-line);color:var(--nt-ink)}
+.nt-vr-mensaje{display:grid;gap:4px;width:100%;text-align:left;padding:12px 14px;border:1px solid var(--nt-line);border-radius:4px;background:var(--nt-bg);color:var(--nt-ink);font:inherit;font-size:14px;cursor:pointer}
+.nt-vr-mensaje small{font-size:12px;color:var(--nt-muted)}
+.nt-vr-mensaje:hover{border-color:var(--nt-muted)}
+.nt-vr-enlace{min-height:32px;padding:0 4px;border:0;background:none;color:var(--nt-ink);font:inherit;font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.nt-vr-cobro{display:flex;align-items:flex-start;gap:8px;margin:0;font-size:14px}
+.nt-vr-cobro svg{flex:none;margin-top:2px;color:var(--nt-muted)}
+.nt-vr-cobro.es-alerta svg{color:currentColor}
+.nt-vr-notas{margin:0;font-size:14px;line-height:1.5;white-space:pre-line;color:var(--nt-ink)}
+.nt-vr-pie{margin:0;padding:10px 20px;border-top:1px solid var(--nt-line);font-size:12px;color:var(--nt-muted);display:flex;gap:6px;align-items:center}
+.nt-vr-pie kbd{font:inherit;font-size:11px;padding:1px 6px;border:1px solid var(--nt-line);border-radius:3px;background:var(--nt-bg)}
+.nt-vr-esqueleto{height:56px;border-radius:4px;background:var(--nt-raised);animation:nt-vr-pulso 1.2s ease-in-out infinite alternate}
+@keyframes nt-vr-pulso{from{opacity:.55}to{opacity:1}}
+.nt-vr-error{display:grid;gap:10px;justify-items:start}
+.nt-vr-ctl-ult{margin:0;font-size:13.5px;color:var(--nt-muted)}
+.nt-vr-ctl-ult b{color:var(--nt-ink);font-weight:600}
+.nt-vr-cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));margin:0;padding:0;list-style:none;border:1px solid var(--nt-line);border-radius:4px;background:var(--nt-bg)}
+.nt-vr-cifras li{display:grid;gap:1px;padding:10px 12px;border-right:1px solid var(--nt-line);font-variant-numeric:tabular-nums}
+.nt-vr-cifras li:last-child{border-right:0}
+.nt-vr-cifras span{font-size:12px;color:var(--nt-muted)}
+.nt-vr-cifras strong{font-size:16px;font-weight:600}
+.nt-vr-cifras small{font-size:12px;color:var(--nt-muted)}
+.nt-vr-proximo{display:grid;gap:8px;padding:12px;border:1px solid var(--nt-line);border-radius:4px;background:var(--nt-bg)}
+.nt-vr-proximo label{font-size:12.5px;font-weight:600;color:var(--nt-muted)}
+.nt-vr-proximo-fila{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.nt-vr-proximo input{min-height:44px;padding:0 10px;border:1px solid var(--nt-line);border-radius:4px;background:var(--nt-surface);color:var(--nt-ink);font:inherit;font-size:14px;font-variant-numeric:tabular-nums;color-scheme:light}
+:root[data-theme=dark] .nt-vr-proximo input{color-scheme:dark}
+.nt-vr-proximo input:focus-visible{outline:2px solid var(--nt-ink);outline-offset:1px}
+.nt-vr-atajos{display:flex;flex-wrap:wrap;gap:6px}
+.nt-vr-atajos button{min-height:36px;padding:0 12px;border:1px solid var(--nt-line);border-radius:999px;background:transparent;color:var(--nt-ink);font:inherit;font-size:13px;cursor:pointer}
+.nt-vr-atajos button:hover{border-color:var(--nt-muted)}
+.nt-vr-atajos button:focus-visible{outline:2px solid var(--nt-ink);outline-offset:2px}
+.nt-vr-aviso{margin:0;font-size:13px;color:var(--nt-muted)}
+.nt-vr-aviso:empty{display:none}
+.nt-vr-accion[disabled]{cursor:progress;opacity:.7}
+.nt-vr-nuevo{justify-self:start}
+.nt-vr-error p{margin:0;color:var(--nt-danger,#994733)}
+/* La fila abierta queda marcada y la lista deja espacio para el panel en escritorio. */
+.nt-table tr.nt-vr-activa td{background:var(--nt-raised)}
+.nt-table .nt-person-link{cursor:pointer}
+@media (min-width:861px){
+ .nt-vr{top:var(--nt-vr-top,0px);height:calc(100dvh - var(--nt-vr-top,0px))}
+ html.nt-vr-abierta body>main{padding-right:440px!important}
+ /* Con el panel abierto, sus botones reemplazan a los de cada fila: la tabla no se aprieta. */
+ html.nt-vr-abierta .nt-table:has(.nt-person-link) th:nth-child(5),html.nt-vr-abierta .nt-table:has(.nt-person-link) td:nth-child(5){display:none}
+}
+@media (max-width:860px){
+ .nt-vr{inset:auto 0 0 0;width:100vw;height:auto;max-height:92dvh;border-left:0;border-top:1px solid var(--nt-line);border-radius:12px 12px 0 0}
+ .nt-vr[open]{animation-name:nt-vr-sube}
+ .nt-vr-pie{display:none}
+ .nt-vr-dato{grid-template-columns:120px minmax(0,1fr)}
+}
+@keyframes nt-vr-sube{from{transform:translateY(32px);opacity:0}to{transform:none;opacity:1}}
+
+/* ---------- Pacientes en celular: cada fila es una tarjeta (sin tabla que se sale de la pantalla) ---------- */
+@media (max-width:680px){
+ .nt-table-wrap:has(.nt-person-link){overflow:visible;border:0;background:none}
+ .nt-table:has(.nt-person-link),.nt-table:has(.nt-person-link) tbody{display:block;width:100%}
+ .nt-table:has(.nt-person-link) thead{display:none}
+ .nt-table:has(.nt-person-link) tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:14px;margin-bottom:10px;border:1px solid var(--nt-line);border-radius:4px;background:var(--nt-surface)}
+ .nt-table:has(.nt-person-link) td{display:block;padding:0!important;border:0!important;min-width:0;height:auto!important}
+ .nt-table:has(.nt-person-link) td:nth-child(1){grid-column:1/-1}
+ .nt-table:has(.nt-person-link) td:nth-child(2){grid-column:1/-1}
+ .nt-table:has(.nt-person-link) td:nth-child(3){font-size:13px;color:var(--nt-muted)}
+ .nt-table:has(.nt-person-link) td:nth-child(3):before{content:'Próximo control: '}
+ .nt-table:has(.nt-person-link) td:nth-child(4){font-size:13px;color:var(--nt-muted);text-align:right}
+ .nt-table:has(.nt-person-link) td:nth-child(4):after{content:' prog.'}
+ .nt-table:has(.nt-person-link) td:nth-child(5){grid-column:1/-1;border-top:1px solid var(--nt-line)!important;padding-top:6px!important}
+ .nt-table:has(.nt-person-link) td:nth-child(5) .nt-actions{display:flex;flex-wrap:wrap;gap:4px}
+ .nt-table:has(.nt-person-link) td:nth-child(5) .nt-actions button{min-height:44px}
+ .nt-table:has(.nt-person-link) td:nth-child(5) .nt-quitar{margin-left:auto}
+ .nt-table:has(.nt-person-link) td[colspan]{grid-column:1/-1}
+ .nt-table tr.nt-vr-activa td{background:none}
+ .nt-table tr.nt-vr-activa{border-color:var(--nt-ink)}
+}
+
+/* ---------- Mensajes: la cabecera del chat tomaba el fondo blanco de los <header> antiguos ---------- */
+.nt-chat-cab{background:transparent!important;color:var(--nt-ink)}
+
+/* ---------- Cobros: una línea por cobro en escritorio y «Marcar pagado» sin competir con todo ---------- */
+.nt-pago-acciones [data-pagar]{background:transparent!important;color:var(--nt-ink)!important;border:1px solid var(--nt-line)!important;font-weight:600}
+.nt-pago-acciones [data-pagar]:hover{border-color:var(--nt-ink)!important}
+.nt-hub .nt-pago-borrar,.nt-alumnos .nt-pago-borrar{background:transparent!important;border:1px solid transparent!important;color:var(--nt-muted)!important;min-height:36px}
+.nt-hub .nt-pago-borrar:hover{border-color:var(--nt-line)!important;color:var(--nt-danger,#994733)!important}
+@media (min-width:1200px){
+ .nt-pago-fila{grid-template-columns:58px minmax(0,1fr) auto auto auto}
+ .nt-pago-acciones{grid-column:auto;flex-wrap:nowrap;justify-content:flex-end}
+ .nt-pago-acciones:has(.nt-pago-marcar){grid-column:2/-1}
+}
+
+/* ---------- Selector de pacientes (Programas, Planificación, Resultados) en celular: una fila deslizable ---------- */
+@media (max-width:680px){
+ .nt-quickpick{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-16px;margin-right:-16px;padding:2px 16px 6px;scroll-padding-inline:16px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 16px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 16px,#000 calc(100% - 28px),transparent)}
+ .nt-quickpick::-webkit-scrollbar{display:none}
+ .nt-quickpick>*{flex:none}
+ .nt-quickpick button.nt-pick{min-height:44px}
+ .nt-quickpick .nt-quickpick-label{display:none}
+ .nt-quickpick .nt-filtros-boton{order:-1;flex:0 0 auto!important;width:auto!important;max-width:none!important;margin:0 4px 0 0!important;padding:0 12px!important;min-height:44px;overflow:visible}
+}
+
+/* ---------- Menú en celular: el borde derecho se desvanece para avisar que la fila sigue ---------- */
+@media (max-width:680px){
+ .office-rail nav{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+}
+
+/* ---------- App del alumno: cuatro pestañas y «Controles» ---------- */
+.al-pestanas.cuatro{grid-template-columns:repeat(4,1fr)}
+#nt-alumno .al-txt-corto{display:none}
+@media(max-width:600px){#nt-alumno .al-txt-corto{display:inline}}
+.al-pestanas.cuatro .al-pestanas-fondo{width:calc((100% - 8px)/4);transform:translateX(calc(var(--al-tab,0)*100%))}
+@media(max-width:600px){
+ #nt-alumno .al-pestanas.cuatro .al-pestana{flex-direction:column;gap:3px;min-height:58px;padding:6px 2px;font-size:13px}
+ #nt-alumno .al-txt-largo{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ #nt-alumno .al-pestanas.cuatro .al-pestana .al-msj-nuevos{position:absolute;top:5px;right:calc(50% - 26px)}
+ #nt-alumno .al-pestanas.cuatro .al-punto-nuevo{position:absolute;top:8px;right:calc(50% - 20px)}
+}
+.al-controles{display:grid;gap:0;margin-top:6px}
+/* Próximo control: tipografía y un tramo fino; nada de cajas. */
+.al-ctl-proximo{padding:6px 0 28px}
+.al-ctl-rotulo{margin:0!important;font-size:14px;font-weight:600;color:var(--al-suave)}
+.al-ctl-fecha{margin:4px 0 0!important;font-size:30px;font-weight:500;letter-spacing:-.025em;line-height:1.1;color:var(--al-tinta)}
+.al-ctl-fecha::first-letter{text-transform:uppercase}
+.al-ctl-fecha.es-sin{color:var(--al-suave)}
+.al-ctl-falta{margin:6px 0 0!important;font-size:15px;color:var(--al-suave)}
+.al-ctl-falta.es-pasado{color:var(--nt-danger,#994733)}
+.al-ctl-tramo{display:grid;gap:8px;margin-top:22px}
+.al-ctl-riel{position:relative;height:2px;background:var(--al-linea)}
+.al-ctl-relleno{position:absolute;inset:0 auto 0 0;width:var(--al-avance);background:var(--al-acento)}
+.al-ctl-hoy{position:absolute;top:50%;left:var(--al-avance);width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--al-fondo);border:2px solid var(--al-acento)}
+.al-ctl-extremos{display:flex;justify-content:space-between;font-size:12.5px;color:var(--al-suave);font-variant-numeric:tabular-nums}
+#nt-alumno .al-ctl-escribir{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:14px;padding:0;border:0;background:none;color:var(--al-tinta);font:inherit;font-size:15px;font-weight:600;text-decoration:underline;text-decoration-color:var(--al-linea);text-underline-offset:5px;cursor:pointer}
+#nt-alumno .al-ctl-escribir:hover{text-decoration-color:currentColor}
+/* Cada parte se abre con una regla de 2 px, como la hoja del plan. */
+.al-ctl-parte{padding:16px 0 26px;border-top:2px solid var(--al-tinta)}
+.al-ctl-cab{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.al-ctl-cab h2{margin:0;font-size:19px;font-weight:600;letter-spacing:-.01em}
+.al-ctl-cab>span{font-size:13.5px;color:var(--al-suave)}
+.al-ctl-medidas-lista{display:grid;margin:10px 0 0;padding:0;list-style:none}
+.al-ctl-medida{display:grid;grid-template-columns:minmax(0,1fr) auto 92px;align-items:baseline;gap:12px;padding:13px 0;border-bottom:1px solid var(--al-linea);font-variant-numeric:tabular-nums}
+.al-ctl-nombre{font-size:15px;color:var(--al-tinta)}
+.al-ctl-nombre small{display:block;margin-top:2px;font-size:12.5px;color:var(--al-suave)}
+.al-ctl-valor{font-size:22px;font-weight:500;letter-spacing:-.02em;text-align:right;white-space:nowrap}
+.al-ctl-valor small{font-size:13px;font-weight:500;letter-spacing:0;color:var(--al-suave)}
+.al-ctl-delta{display:inline-flex;align-items:center;justify-content:flex-end;gap:5px;font-size:13.5px;color:var(--al-suave);white-space:nowrap}
+.al-ctl-delta svg{color:var(--al-acento)}
+.al-ctl-texto{margin:14px 0 0!important;font-size:13.5px;line-height:1.5;color:var(--al-suave)}
+.al-ctl-hist{width:100%;margin-top:10px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.al-ctl-hist th,.al-ctl-hist td{padding:11px 0;border-bottom:1px solid var(--al-linea);background:transparent!important;text-align:right;font-size:15px;text-transform:none!important;letter-spacing:0!important}
+.al-ctl-hist thead th{padding-top:4px;font-size:12.5px;font-weight:600;color:var(--al-suave)}
+.al-ctl-hist th:first-child{text-align:left}
+.al-ctl-hist tbody th{font-weight:500}
+.al-ctl-hist tbody td{color:var(--al-suave)}
+.al-ctl-hist tr.es-ultimo td,.al-ctl-hist tr.es-ultimo th{color:var(--al-tinta);font-weight:600}
+.al-ctl-hist tbody tr:last-child>*{border-bottom:0}
+.al-ctl-detalle{border-top:1px solid var(--al-linea);border-bottom:1px solid var(--al-linea)}
+.al-ctl-detalle summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;font-size:15px;font-weight:600;cursor:pointer;list-style:none}
+.al-ctl-detalle summary::-webkit-details-marker{display:none}
+.al-ctl-detalle .al-flecha{transition:transform .2s}
+.al-ctl-detalle[open] .al-flecha{transform:rotate(180deg)}
+.al-ctl-detalle dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;margin:0;padding:4px 0 18px}
+.al-ctl-detalle dt{font-size:12.5px;color:var(--al-suave)}
+.al-ctl-detalle dd{margin:2px 0 0;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.al-ctl-escribir:focus-visible,.al-ctl-detalle summary:focus-visible{outline:2px solid var(--al-tinta);outline-offset:3px}
+#nt-alumno .al-ir-controles{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;width:100%;min-height:64px;padding:14px 18px;border:1px solid var(--al-linea);border-radius:4px;background:var(--al-sup);color:var(--al-tinta);font:inherit;text-align:left;cursor:pointer}
+#nt-alumno .al-ir-controles strong{display:block;font-size:15.5px}
+#nt-alumno .al-ir-controles small{display:block;margin-top:2px;font-size:13px;color:var(--al-suave)}
+#nt-alumno .al-ir-controles:hover{border-color:var(--al-suave)}
+#nt-alumno .al-ir-controles:focus-visible{outline:2px solid var(--al-tinta);outline-offset:2px}

@@ -32,6 +32,7 @@ document.addEventListener('nt-perfil-cambio',e=>{const p=e.detail||{};bar.queryS
 // Administración: solo para cuentas administradoras (lo decide el servidor en cada pedido).
 if(window.ntCuenta?.admin){const adminMod=import('./admin-ui.js');bar.querySelector('#nt-abrir-admin').addEventListener('click',async()=>(await adminMod).abrirAdmin());}
 import('./ir-a-ui.js').catch(()=>{});
+import('./vista-rapida-ui.js').catch(e=>console.warn('Vista rápida:',e));
 // Instalar la app (Android: aviso del navegador; iPhone: pasos para «Agregar a inicio»).
 import('./instalar.js').then(({puedeInstalar,instalar,alCambiar})=>{const b=bar.querySelector('#nt-instalar-app');const ver=()=>{b.hidden=!puedeInstalar();};ver();alCambiar(ver);b.addEventListener('click',()=>instalar());});
 document.addEventListener('click',e=>{if(menu.open&&!menu.contains(e.target))menu.open=false;});
