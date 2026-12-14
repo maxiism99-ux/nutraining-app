@@ -1,0 +1,131 @@
+/* Evaluación y plan, más ordenada (dic 2026).
+   – Cada paso muestra su resultado (peso, grasa, energía, porciones) y la franja de cifras desaparece.
+   – Los pasos quedan a la vista al bajar: se cambia de paso con un toque desde cualquier parte.
+   – Nombre, fecha, estado y «Publicar» del plan en una sola línea.
+   – El selector de pacientes ocupa una sola fila (se desliza), con «Nuevo» primero.
+   – «Qué medir y para qué» se pliega: es una guía, no un dato de la toma. */
+html body #profile-overview{display:none}
+html body .consultation-steps{position:sticky;top:var(--nt-pasos-top,76px);z-index:20;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 22px;background:var(--nt-surface,#fbf8f1)}
+html body .consultation-steps button{font-size:14px!important;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:12px;row-gap:2px;align-items:center;min-height:64px;padding:10px 16px;text-align:left;font-size:14px;font-weight:600;line-height:1.25}
+html body .consultation-steps button>span{grid-row:1/3;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font-size:12.5px;font-variant-numeric:tabular-nums}
+html body .consultation-steps .step-dato{grid-column:2;font-size:13px!important;font-weight:500;color:var(--nt-muted,#63685f);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body .consultation-steps button.step-listo .step-dato{color:var(--nt-ink,#252724);font-weight:600}
+html body .consultation-steps button.current .step-dato,html body .consultation-steps button[aria-current=step] .step-dato{color:var(--area-text,#48533d)}
+html body .consultation-steps button.step-listo:not(.current)>span{background:var(--area-soft,#e5e8dd)!important;color:var(--area-text,#48533d)!important;border-color:transparent!important}
+html body .consultation-steps button:focus-visible{outline:2px solid var(--area,#56604b);outline-offset:-2px}
+
+html body .plan-metadata{grid-template-columns:minmax(200px,1fr) 170px 160px auto;align-items:end;gap:16px;padding:14px 18px}
+html body .plan-metadata .nt-pauta-publicar{grid-column:auto;flex-wrap:nowrap;align-self:end;min-height:44px}
+html body .plan-metadata .nt-pauta-publicar small{max-width:18ch;line-height:1.3}
+
+html body #nt-patient-picker.nt-quickpick,html body #nt-studio .nt-quickpick{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent)}
+html body .nt-quickpick::-webkit-scrollbar{display:none}
+html body .nt-quickpick>*{flex:none}
+html body .nt-quickpick .nt-quickpick-label{order:-3}
+html body .nt-quickpick .nt-quickpick-search{order:-2}
+html body .nt-quickpick .nt-pick-new{order:-1}
+
+html body .measurement-guide{margin:0 0 18px;padding:0;border:1px solid var(--nt-line,#d6d4c9);border-radius:4px;background:var(--nt-surface,#fbf8f1)}
+html body .measurement-guide>summary{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;min-height:48px;padding:12px 16px;cursor:pointer;list-style:none}
+html body .measurement-guide>summary::-webkit-details-marker{display:none}
+html body .measurement-guide>summary::before{content:'';align-self:center;width:8px;height:8px;border-right:1.75px solid currentColor;border-bottom:1.75px solid currentColor;transform:rotate(-45deg);transition:transform .15s;color:var(--nt-muted,#63685f)}
+html body .measurement-guide[open]>summary::before{transform:rotate(45deg)}
+html body .measurement-guide>summary h3{margin:0;font-size:15px;font-weight:600}
+html body .measurement-guide>summary span{font-size:13px;color:var(--nt-muted,#63685f)}
+html body .measurement-guide>:not(summary){margin-left:16px;margin-right:16px}
+html body .measurement-guide>p{margin-bottom:14px}
+
+@media(max-width:1100px){html body .plan-metadata{grid-template-columns:minmax(0,1fr) 160px 150px}html body .plan-metadata .nt-pauta-publicar{grid-column:1/-1}}
+@media(max-width:760px){
+ html body .consultation-steps{position:static;display:flex;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory}
+ html body .consultation-steps button{flex:0 0 auto;min-width:min(62vw,220px);scroll-snap-align:start;min-height:60px}
+ html body .plan-metadata{grid-template-columns:1fr 1fr}
+ html body .plan-metadata label:first-child{grid-column:1/-1}
+ html body .plan-metadata .nt-pauta-publicar{flex-wrap:wrap}
+ html body .plan-metadata .nt-pauta-publicar small{max-width:none}
+}
+@media(prefers-reduced-motion:reduce){html body .measurement-guide>summary::before{transition:none}}
+@media(max-width:760px){
+ html body .program-context-actions{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+ html body .program-context-actions #program-save-status{grid-column:1/-1;order:5}
+ html body .program-context-actions #program-save{order:-2}html body .program-context-actions #program-new{order:-1}
+ html body .program-context-actions button{justify-content:center;min-height:44px;margin:0!important}
+}
+
+/* Planificación (dic 2026): Semana · Lista · Mes con íconos, los siete días de un vistazo y una lista por días.
+   La semana muestra «Lun 7» en cada columna; en el celular los días se apilan (sin desplazarse de lado). */
+html body .nt-vistas .nt-button{display:inline-flex;align-items:center;gap:6px}
+html body .nt-semana-franja{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:0 0 14px;padding:0;list-style:none}
+html body .nt-franja-dia{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;align-items:baseline;column-gap:8px;row-gap:4px;min-height:58px;padding:8px 10px;border:1px solid var(--nt-line,#d6d4c9);border-radius:4px;background:var(--nt-surface,#fbf8f1);color:var(--nt-ink,#252724);text-decoration:none;transition:background-color .15s,border-color .15s}
+html body .nt-franja-dia:hover{background:var(--nt-raised,#f3efe6)}
+html body .nt-franja-dia:focus-visible{outline:2px solid var(--area-action,#172a3d);outline-offset:2px}
+html body .nt-franja-nombre{font-size:12.5px;color:var(--nt-muted,#63685f)}
+html body .nt-franja-dia b{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1}
+html body .nt-franja-puntos{grid-column:1/-1;display:flex;gap:3px;min-height:6px}
+html body .nt-franja-puntos i{width:6px;height:6px;border-radius:50%;background:var(--nt-muted,#63685f)}
+html body .nt-franja-puntos i.published{background:var(--area-action,#172a3d)}
+html body .nt-franja-puntos i.completed,html body .nt-franja-puntos i.approved{background:var(--brand-olive,#56604b)}
+html body .nt-franja-puntos i.draft{background:transparent;box-shadow:inset 0 0 0 1.5px var(--nt-muted,#63685f)}
+:root[data-theme=dark] body .nt-franja-puntos i.published{background:#bbcbe0}
+:root[data-theme=dark] body .nt-franja-puntos i.completed{background:#b9c9a4}
+html body .nt-franja-dia small{grid-column:1/-1;font-size:12px;color:var(--nt-ink,#252724);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body .nt-franja-dia.es-libre small{color:var(--nt-muted,#63685f)}
+html body .nt-franja-dia.es-hoy{border-color:var(--nt-ink,#252724);box-shadow:inset 0 0 0 1px var(--nt-ink,#252724)}
+html body .nt-calendar.week .nt-day-label{display:flex;align-items:baseline;gap:6px}
+html body .nt-day-name{font-size:13px;font-weight:600;color:var(--nt-muted,#63685f)}
+html body .nt-calendar.week .nt-day.today .nt-day-name{color:var(--nt-ink,#252724)}
+html body .nt-day-label[id],html body .nt-agenda-dia{scroll-margin-top:150px}
+/* Lista por días */
+html body .nt-agenda{border:1px solid var(--nt-line,#d6d4c9);border-radius:4px;background:var(--nt-surface,#fbf8f1)}
+html body .nt-agenda-dia{display:grid;grid-template-columns:168px minmax(0,1fr);gap:18px;padding:16px 18px;border-top:1px solid var(--nt-line,#d6d4c9)}
+html body .nt-agenda-dia:first-child{border-top:0}
+html body .nt-agenda-dia.es-hoy{background:var(--area-soft,#e5e8dd)}
+html body .nt-agenda-fecha{display:flex;flex-direction:column;gap:2px;padding-top:6px}
+html body .nt-agenda-fecha b{font-size:15px;font-weight:600;color:var(--nt-ink,#252724)}
+html body .nt-agenda-fecha span{font-size:13px;color:var(--nt-muted,#63685f);font-variant-numeric:tabular-nums}
+html body .nt-agenda-fecha small{align-self:flex-start;margin-top:4px;padding:2px 8px;border-radius:4px;background:var(--nt-ink,#252724);color:var(--nt-surface,#fbf8f1);font-size:11.5px;font-weight:600}
+html body .nt-agenda-sesiones{display:grid;gap:8px;min-width:0}
+html body .nt-agenda-libre{margin:0;padding:8px 0 0;font-size:13.5px;color:var(--nt-muted,#63685f)}
+html body .nt-agenda .nt-session{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center}
+html body .nt-agenda .nt-session-grip{align-self:stretch;display:flex;align-items:center}
+html body .nt-agenda .nt-session-open{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;row-gap:2px;padding:10px 12px}
+html body .nt-agenda .nt-session-type{grid-column:1;justify-content:flex-start;gap:8px}
+html body .nt-agenda .nt-session h3{grid-column:1;margin:0;font-size:15px}
+html body .nt-agenda .nt-session-open>small{grid-column:1}
+html body .nt-agenda .nt-session-exercises{grid-column:1;flex-direction:row;flex-wrap:wrap;gap:2px 14px;margin:4px 0 0}
+html body .nt-agenda .nt-session-exercises small{display:inline;margin-left:6px}
+html body .nt-agenda .nt-badge{grid-column:2;grid-row:1/span 4;align-self:center}
+html body .nt-agenda .nt-session-tools{display:flex;flex-wrap:nowrap;border-top:0;padding:0 6px}
+html body .nt-agenda .nt-add-day{justify-self:start}
+@media(max-width:760px){
+ html body .nt-semana-franja{gap:4px;margin-left:-2px;margin-right:-2px}
+ html body .nt-franja-dia{grid-template-columns:1fr;justify-items:center;padding:6px 2px;min-height:62px;text-align:center}
+ html body .nt-franja-dia small{display:none}
+ html body .nt-franja-puntos{justify-content:center}
+ html body .nt-calendar-scroll:has(.nt-calendar.week){overflow:visible}
+ html body .nt-calendar.week{grid-template-columns:1fr!important}
+ html body .nt-calendar.week .nt-day{min-height:0}
+ html body .nt-agenda-dia{grid-template-columns:1fr;gap:8px;padding:14px}
+ html body .nt-agenda-fecha{flex-direction:row;align-items:baseline;gap:8px;padding:0}
+ html body .nt-agenda-fecha small{margin:0}
+ html body .nt-agenda .nt-session{grid-template-columns:minmax(0,1fr)}
+ html body .nt-agenda .nt-session-grip{display:none}
+ html body .nt-agenda .nt-session-tools{justify-content:flex-end;border-top:1px solid var(--nt-line,#d6d4c9);padding:2px 4px}
+}
+html body .nt-day.today .nt-day-label>span.nt-day-name{display:inline;width:auto;height:auto;background:none;border-radius:0;color:var(--nt-ink,#252724)}
+html body .nt-agenda .nt-add-day{justify-self:start;width:auto!important;min-height:36px;padding:0 10px!important;border:0!important;font-size:13px!important;font-weight:600}
+html body .nt-agenda .nt-add-day:hover{background:var(--nt-raised,#f3efe6)!important}
+@media(min-width:761px){html body .nt-semana-franja:has(+.nt-calendar-scroll){display:none}}
+/* Celular, vista Semana: cada día apilado con sus sesiones compactas (igual que la lista por días). */
+@media(max-width:760px){
+ html body .nt-calendar.week .nt-day{padding:12px 14px}
+ html body .nt-calendar.week .nt-session-grip{display:none}
+ html body .nt-calendar.week .nt-session-open{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:2px;padding:10px 12px}
+ html body .nt-calendar.week .nt-session-type{grid-column:1;justify-content:flex-start;gap:8px}
+ html body .nt-calendar.week .nt-session h3{grid-column:1;margin:0;font-size:15px}
+ html body .nt-calendar.week .nt-session-exercises{grid-column:1;flex-direction:row;flex-wrap:wrap;gap:2px 12px;margin:4px 0 0}
+ html body .nt-calendar.week .nt-session-exercises small{display:inline;margin-left:6px}
+ html body .nt-calendar.week .nt-badge{grid-column:2;grid-row:1/span 4;align-self:center}
+ html body .nt-calendar.week .nt-session-tools{justify-content:flex-end;padding:2px 4px}
+ html body .nt-calendar.week .nt-add-day{min-height:40px}
+}

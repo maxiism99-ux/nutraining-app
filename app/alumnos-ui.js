@@ -35,7 +35,7 @@ hub.innerHTML=`<div class="nt-hub-cab"><div><span class="nt-alumnos-ceja">Espaci
   <section class="nt-hub-panel nt-hub-sin" aria-labelledby="nt-hub-sin-titulo"><h2 id="nt-hub-sin-titulo">Fichas sin acceso</h2><div class="nt-hub-sin-lista"></div></section>
  </aside>
 </div></div>
-  <dialog class="nt-acceso-dialogo" aria-labelledby="nt-hub-nuevo-titulo"><div class="nt-acceso-cab"><h2 id="nt-hub-nuevo-titulo">Nuevo acceso</h2><button type="button" class="nt-acceso-cerrar" data-cerrar-acceso aria-label="Cerrar">${icon('x',{size:18})}</button></div><p class="nt-acceso-intro">El alumno verá en su celular lo que publiques y su pauta vigente.</p>
+  <dialog class="nt-acceso-dialogo" aria-labelledby="nt-hub-nuevo-titulo"><div class="nt-acceso-cab"><h2 id="nt-hub-nuevo-titulo">Nuevo acceso</h2><button type="button" class="nt-acceso-cerrar" data-cerrar-acceso aria-label="Cerrar">${icon('x',{size:16})}</button></div><p class="nt-acceso-intro">El alumno verá en su celular lo que publiques y su pauta vigente.</p>
    <form class="nt-alumnos-form" novalidate>
     <div class="nt-alumnos-campo"><label for="nt-alumno-ficha">Ficha del alumno</label><select id="nt-alumno-ficha" required></select></div>
     <div class="nt-alumnos-campo"><label for="nt-alumno-correo">Correo del alumno</label><input id="nt-alumno-correo" type="email" autocomplete="off" placeholder="alumno@correo.cl" required></div>
@@ -75,27 +75,44 @@ function estadoAreas(a){
 const pendiente=a=>!!(a.falta?.borradores||a.falta?.pautaBorrador);
 const FILTROS=[['todos','Todos',()=>true],['activos','Cuenta activa',a=>a.activo],['por-activar','Por activar',a=>!a.activo],['por-publicar','Por publicar',pendiente],['mensajes','Con mensajes',a=>(porAlumno.get(a.patientId)?.noLeidos||0)>0]];
 
+// Los filtros llevan su cantidad: un toque filtra, sin una franja de cifras aparte.
 function pintarResumen(){
- const activos=alumnos.filter(a=>a.activo).length,pub=alumnos.filter(pendiente).length,msj=[...porAlumno.values()].reduce((n,x)=>n+x.noLeidos,0);
- const dato=(n,t,f,icono)=>`<button type="button" class="nt-hub-dato${filtro===f?' es-activo':''}" data-filtro="${f}" aria-pressed="${filtro===f}"><span class="nt-hub-dato-icono" aria-hidden="true">${icon(icono,{size:18})}</span><strong>${n}</strong><span>${t}</span></button>`;
- $('.nt-hub-resumen').innerHTML=dato(alumnos.length,'con acceso','todos','users')+dato(activos,'cuenta activa','activos','circle-check')+dato(alumnos.length-activos,'por activar','por-activar','clock')+dato(pub,'por publicar','por-publicar','send')+dato(msj,'mensajes sin leer','mensajes','message-circle');
- $('.nt-hub-filtros').innerHTML=FILTROS.map(([id,t])=>`<button type="button" class="nt-hub-chip" data-filtro="${id}" aria-pressed="${filtro===id}">${t}</button>`).join('');
+ $('.nt-hub-resumen').innerHTML='';$('.nt-hub-resumen').hidden=true;
+ $('.nt-hub-filtros').innerHTML=FILTROS.map(([id,t,f])=>`<button type="button" class="nt-hub-chip" data-filtro="${id}" aria-pressed="${filtro===id}">${t}<span>${alumnos.filter(f).length}</span></button>`).join('');
 }
 
+// Selección múltiple: casilla por alumno, «Seleccionar todo» sobre lo filtrado y una barra con acciones en bloque.
+let elegidos=new Set(),ultimoMarcado=null,visibles=[],confirmarQuitar=false;
+const elegidosVisibles=()=>visibles.filter(a=>elegidos.has(a.id));
+
 function tarjeta(a){
- const m=porAlumno.get(a.patientId),ed=editando===a.id;
- return `<li class="nt-alumnos-tarjeta nt-hub-alumno${a.activo?'':' es-pendiente'}" data-id="${esc(a.id)}">
+ const m=porAlumno.get(a.patientId),ed=editando===a.id,sel=elegidos.has(a.id);
+ const principal=a.activo?`<button type="button" class="quiet" data-escribir-a="${esc(a.patientId)}">${icon('message-circle',{size:16})}Escribirle</button>`:`<button type="button" class="quiet" data-copiar="${esc(a.id)}">${icon('copy',{size:16})}Copiar invitación</button>`;
+ const mas=`${a.activo?`<button type="button" data-avisar="${esc(a.id)}">${icon('mail',{size:16})}Avisarle por correo</button>`:''}<button type="button" data-clave="${esc(a.id)}">${icon('key-round',{size:16})}<span>${a.activo?'Nueva contraseña temporal':'Crearle la cuenta'}</span></button><button type="button" class="nt-alumnos-quitar" data-quitar="${esc(a.id)}">${icon('user-x',{size:16})}<span>Quitar acceso</span></button>`;
+ return `<li class="nt-alumnos-tarjeta nt-hub-alumno nt-fila${a.activo?'':' es-pendiente'}${sel?' es-elegido':''}" data-id="${esc(a.id)}">
+  <label class="nt-elegir-fila"><input type="checkbox" data-elegir="${esc(a.id)}"${sel?' checked':''}><span class="sr-only">Seleccionar a ${esc(a.nombre)}</span></label>
   <div class="nt-hub-alumno-cab">${a.foto?`<img class="nt-mensaje-avatar nt-avatar" src="${esc(a.foto)}" alt="">`:`<span class="nt-mensaje-avatar" aria-hidden="true">${esc(iniciales(a.nombre))}</span>`}
-   <div class="nt-alumnos-quien"><strong>${esc(a.nombre)}</strong>
+   <div class="nt-alumnos-quien"><strong>${esc(a.nombre)}${m?.total?` <button type="button" class="nt-hub-msj${m.noLeidos?' es-nuevo':''}" data-mensajes aria-label="Mensajes de ${esc(a.nombre)}: ${m.noLeidos} sin leer">${icon('message-circle',{size:16})}${m.noLeidos?m.noLeidos+' nuevo'+(m.noLeidos===1?'':'s'):m.total}</button>`:''}</strong>
     ${ed?`<form class="nt-hub-correo" data-correo-form="${esc(a.id)}" novalidate><label class="sr-only" for="nt-correo-${esc(a.id)}">Nuevo correo de ${esc(a.nombre)}</label><input id="nt-correo-${esc(a.id)}" type="email" value="${esc(a.email)}" autocomplete="off" required><button type="submit" class="primary">Guardar</button><button type="button" class="quiet" data-cancelar-correo>Cancelar</button></form>`
-     :`<span class="nt-hub-email">${icon('mail',{size:14})}<span>${esc(a.email)}</span><button type="button" class="nt-hub-editar" data-editar="${esc(a.id)}" aria-label="Cambiar el correo de ${esc(a.nombre)}">Cambiar</button></span>`}
+     :`<span class="nt-hub-email"><span>${esc(a.email)}</span><button type="button" class="nt-hub-editar" data-editar="${esc(a.id)}" aria-label="Cambiar el correo de ${esc(a.nombre)}">Cambiar</button></span>`}
     ${a.activo?`<span class="nt-alumnos-estado es-activo">${icon('circle-check',{size:16})}Cuenta activa${a.desde?` · desde ${esc(fecha(a.desde))}`:''}</span>`:`<span class="nt-alumnos-estado">${icon('clock',{size:16})}Falta que cree su cuenta</span>`}
    </div>
-   ${m?.total?`<button type="button" class="nt-hub-msj${m.noLeidos?' es-nuevo':''}" data-mensajes aria-label="Mensajes de ${esc(a.nombre)}: ${m.noLeidos} sin leer">${icon('message-circle',{size:16})}${m.noLeidos?m.noLeidos+' nuevo'+(m.noLeidos===1?'':'s'):m.total}</button>`:''}
   </div>
-  ${estadoAreas(a)}
-  ${(()=>{const c=cobros.get(a.patientId);return c?`<button type="button" class="nt-hub-cobro es-${c.estado}" data-ver-pagos="${esc(a.patientId)}">${icon(c.estado==='vencido'?'clock':'calendar-days',{size:14})}${c.estado==='vencido'?'Pago vencido':'Próximo pago'}: ${esc(new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0}).format(c.monto))} · ${esc(fecha(c.vence))}</button>`:'';})()}
-  <div class="nt-alumnos-acciones">${a.activo?`<button type="button" class="quiet" data-escribir-a="${esc(a.patientId)}">${icon('message-circle',{size:16})}Escribirle</button>`:''}${a.activo?`<button type="button" class="quiet" data-avisar="${esc(a.id)}">${icon('mail',{size:16})}Avisarle por correo</button>`:`<button type="button" class="quiet" data-copiar="${esc(a.id)}">${icon('copy',{size:16})}Copiar invitación</button>`}<button type="button" class="quiet" data-clave="${esc(a.id)}">${icon('key-round',{size:16})}<span>${a.activo?'Nueva contraseña temporal':'Crearle la cuenta'}</span></button><button type="button" class="nt-alumnos-quitar" data-quitar="${esc(a.id)}">Quitar acceso</button></div></li>`;
+  <div class="nt-fila-areas">${estadoAreas(a)}
+  ${(()=>{const c=cobros.get(a.patientId);return c?`<button type="button" class="nt-hub-cobro es-${c.estado}" data-ver-pagos="${esc(a.patientId)}">${icon(c.estado==='vencido'?'clock':'calendar-days',{size:16})}${c.estado==='vencido'?'Pago vencido':'Próximo pago'}: ${esc(new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0}).format(c.monto))} · ${esc(fecha(c.vence))}</button>`:'';})()}</div>
+  <div class="nt-alumnos-acciones">${principal}<details class="nt-mas"><summary aria-label="Más acciones para ${esc(a.nombre)}" title="Más acciones">${icon('ellipsis',{size:20})}</summary><div class="nt-mas-menu" role="group" aria-label="Más acciones para ${esc(a.nombre)}">${mas}</div></details></div></li>`;
+}
+
+function pintarBarra(){
+ const caja=$('.nt-bloque'),sel=elegidosVisibles(),n=sel.length,todo=$('[data-elegir-todo]');
+ if(todo){todo.checked=n>0&&n===visibles.length;todo.indeterminate=n>0&&n<visibles.length;}
+ const tt=$('.nt-elegir-todo-texto');if(tt)tt.textContent=n?`${n} de ${visibles.length} seleccionados`:`Seleccionar todo (${visibles.length})`;
+ if(!caja)return;caja.hidden=!n;caja.closest('.nt-lista-cab').classList.toggle('es-seleccion',!!n);if(!n){confirmarQuitar=false;return;}
+ const invitar=sel.filter(a=>!a.activo),avisar=sel.filter(a=>a.activo),publicar=sel.filter(a=>a.falta?.borradores);
+ const b=(accion,ic,texto,lista,clase='quiet')=>lista.length?`<button type="button" class="${clase}" data-bloque="${accion}">${icon(ic,{size:16})}${texto}${lista.length!==n?` <span class="nt-bloque-n">${lista.length}</span>`:''}</button>`:'';
+ caja.innerHTML=`<div class="nt-bloque-acciones">${b('publicar','send','Publicar borradores',publicar,'nt-bloque-principal')}${b('copiar','copy','Copiar invitaciones',invitar)}${b('avisar','mail','Avisar por correo',avisar)}
+  <button type="button" class="nt-bloque-peligro${confirmarQuitar?' es-confirmar':''}" data-bloque="quitar">${icon('user-x',{size:16})}${confirmarQuitar?`Confirmar: quitar ${n===1?'1 acceso':n+' accesos'}`:'Quitar acceso'}</button></div>
+  <button type="button" class="nt-bloque-cerrar" data-bloque="limpiar" aria-label="Quitar la selección">${icon('x',{size:16})}</button>`;
 }
 
 function pintarLista(){
@@ -103,10 +120,48 @@ function pintarLista(){
  const caja=$('.nt-alumnos-lista'),f=FILTROS.find(x=>x[0]===filtro)?.[2]||(()=>true),q=busqueda.toLowerCase();
  const lista=alumnos.filter(f).filter(a=>!q||a.nombre.toLowerCase().includes(q)||a.email.toLowerCase().includes(q))
   .sort((x,y)=>((porAlumno.get(y.patientId)?.noLeidos||0)-(porAlumno.get(x.patientId)?.noLeidos||0))||(Number(pendiente(y))-Number(pendiente(x)))||x.nombre.localeCompare(y.nombre,'es'));
+ visibles=lista;const ids=new Set(alumnos.map(a=>a.id));elegidos=new Set([...elegidos].filter(id=>ids.has(id)));
  caja.innerHTML=!alumnos.length?`<div class="nt-mensajes-vacio">${icon('users',{size:20})}<p><b>Aún no das acceso a ningún alumno.</b><br>Pulsa «Nuevo acceso» y elige la ficha y su correo.</p></div>`
-  :lista.length?`<ul class="nt-alumnos-tarjetas">${lista.map(tarjeta).join('')}</ul>`
+  :lista.length?`<div class="nt-lista-cab"><label class="nt-elegir-todo"><input type="checkbox" data-elegir-todo><span class="nt-elegir-todo-texto"></span></label><div class="nt-bloque" hidden></div></div>
+   <ul class="nt-alumnos-tarjetas nt-filas">${lista.map(tarjeta).join('')}</ul>`
   :`<p class="nt-alumnos-vacio">Ningún alumno coincide con ${q?'tu búsqueda':'este filtro'}.</p>`;
+ pintarBarra();
 }
+
+async function accionBloque(accion,boton){
+ const sel=elegidosVisibles();if(!sel.length)return;
+ if(accion==='limpiar'){elegidos.clear();confirmarQuitar=false;pintarLista();return;}
+ if(accion==='copiar'){const xs=sel.filter(a=>!a.activo),texto=xs.map(a=>`Para ${a.nombre} (${a.email}):\n\n${invitacion(a)}`).join('\n\n— — —\n\n');
+  try{await navigator.clipboard.writeText(texto);aviso(xs.length===1?'Invitación copiada para '+xs[0].nombre+'.':xs.length+' invitaciones copiadas, una tras otra con el nombre de cada alumno.');}catch{aviso('No se pudo copiar. Envíales este enlace: '+ENLACE_CREAR+' y que creen su cuenta con su correo.',true);}return;}
+ boton.disabled=true;
+ try{
+  if(accion==='avisar'){let ok=0;const errores=[];for(const a of sel.filter(a=>a.activo)){try{await pedir('/api/alumnos/'+a.id+'/avisar',{method:'POST'});ok++;}catch(e){errores.push(a.nombre+': '+e.message);}}
+   aviso((ok?`Listo: ${ok===1?'le enviamos un correo a 1 alumno':'les enviamos un correo a '+ok+' alumnos'} para que revisen su plan.`:'')+(errores.length?' No se pudo avisar a '+errores.join('; '):''),!!errores.length&&!ok);return;}
+  if(accion==='publicar'){if(!window.ntPublicarBorradores)throw new Error('Abre Planificación una vez y vuelve a intentarlo.');let pub=0,faltan=0;
+   for(const a of sel.filter(a=>a.falta?.borradores)){const r=await window.ntPublicarBorradores(a.patientId);pub+=r.publicadas;faltan+=r.faltan;}
+   await cargar();avisarCambio();aviso((pub?`${pub===1?'1 sesión publicada':pub+' sesiones publicadas'}: tus alumnos ya las ven.`:'No había borradores listos.')+(faltan?` ${faltan===1?'1 sesión tiene':faltan+' sesiones tienen'} datos pendientes y quedó en borrador.`:''),!pub&&!!faltan);return;}
+  if(accion==='quitar'){if(!confirmarQuitar){confirmarQuitar=true;pintarBarra();aviso(`Pulsa de nuevo para quitarle el acceso a ${sel.length===1?sel[0].nombre:sel.length+' alumnos'}. Dejarán de ver su plan; sus fichas no se borran.`);return;}
+   confirmarQuitar=false;let ok=0;for(const a of sel){try{await pedir('/api/alumnos/'+a.id,{method:'DELETE'});ok++;}catch(e){aviso(e.message,true);}}
+   elegidos.clear();await cargar();avisarCambio();aviso(ok===1?'Acceso quitado a 1 alumno.':`Acceso quitado a ${ok} alumnos. Ya no ven su plan.`);return;}
+ }catch(err){aviso(err.message,true);}finally{boton.disabled=false;}
+}
+
+hub.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.matches('[data-elegir-todo]')){if(t.checked)visibles.forEach(a=>elegidos.add(a.id));else visibles.forEach(a=>elegidos.delete(a.id));confirmarQuitar=false;hub.querySelectorAll('[data-elegir]').forEach(c=>{c.checked=elegidos.has(c.dataset.elegir);c.closest('.nt-fila').classList.toggle('es-elegido',c.checked);});pintarBarra();return;}
+ if(t.matches('[data-elegir]')){
+  const id=t.dataset.elegir,i=visibles.findIndex(a=>a.id===id);
+  // Mayúscula + clic marca el tramo desde el último alumno marcado.
+  if(e.shiftKey!==undefined&&hub.dataset.shift==='1'&&ultimoMarcado!=null){const j=visibles.findIndex(a=>a.id===ultimoMarcado);if(j>=0){const [d,h]=i<j?[i,j]:[j,i];for(const a of visibles.slice(d,h+1))t.checked?elegidos.add(a.id):elegidos.delete(a.id);}}
+  if(t.checked)elegidos.add(id);else elegidos.delete(id);ultimoMarcado=id;confirmarQuitar=false;
+  hub.querySelectorAll('[data-elegir]').forEach(c=>{c.checked=elegidos.has(c.dataset.elegir);c.closest('.nt-fila').classList.toggle('es-elegido',c.checked);});pintarBarra();}
+});
+hub.addEventListener('click',e=>{hub.dataset.shift=e.shiftKey?'1':'0';},true);
+hub.addEventListener('keydown',e=>{if(e.key==='Escape'&&elegidos.size&&!document.querySelector('dialog[open]')){elegidos.clear();confirmarQuitar=false;pintarLista();}
+ // Cmd/Ctrl + A sobre la lista selecciona todo lo filtrado.
+ if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='a'&&!e.target.closest('input[type=search],input[type=email],textarea,select')&&e.target.closest('.nt-alumnos-lista')){e.preventDefault();visibles.forEach(a=>elegidos.add(a.id));pintarLista();}});
+// Un solo menú «Más» abierto a la vez; se cierra al tocar fuera.
+document.addEventListener('click',e=>{hub.querySelectorAll('details.nt-mas[open]').forEach(d=>{if(!d.contains(e.target))d.open=false;});});
 
 function pintarSinAcceso(){
  const con=new Set(alumnos.map(a=>a.patientId)),sin=fichas.filter(p=>!con.has(p.id));
@@ -198,6 +253,7 @@ hub.addEventListener('click',async e=>{
  const t=e.target.closest('button');if(!t)return;
  if(t.dataset.verPagos){document.dispatchEvent(new CustomEvent('nt-abrir-consulta',{detail:{cobrosDe:t.dataset.verPagos}}));return;}
  if(t.dataset.filtro){filtro=t.dataset.filtro;pintarLista();return;}
+ if(t.dataset.bloque){await accionBloque(t.dataset.bloque,t);return;}
  if(t.matches('[data-nuevo]')){abrirAcceso();return;}
  if(t.closest('[data-cerrar-acceso]')){$('.nt-acceso-dialogo').close();return;}
  if(t.matches('[data-dar]')){abrirAcceso(t.dataset.dar);return;}

@@ -1,0 +1,211 @@
+/* Liquid glass: capa de vidrio translúcido estilo iOS sobre la paleta de NuTraining.
+   Se carga al final. Todo cuelga de html.nt-glass (lo pone brand-boot.js al inicio);
+   sin esa clase la app queda tal como antes.
+   - Solo los contenedores de primer nivel desenfocan (barra, encabezado, tarjetas, diálogos).
+     Lo que va dentro de ellos es translúcido sin desenfoque: vidrio sobre vidrio se ve sucio y cuesta en el celular.
+   - Respaldo opaco si el navegador no tiene backdrop-filter, si se pide menos transparencia o más contraste.
+   - El documento del paciente (PDF, hoja del plan) no se toca: es papel. */
+
+html.nt-glass{
+ --lg-papel:251 248 241;          /* papel #fbf8f1 */
+ --lg-hueso:243 239 230;          /* hueso #f3efe6 */
+ --lg-grafito:37 39 36;           /* grafito #252724 */
+ --lg-fill:rgb(var(--lg-papel) / .58);
+ --lg-fill-denso:rgb(var(--lg-papel) / .78);
+ --lg-fill-suave:rgb(var(--lg-papel) / .42);
+ --lg-borde:rgb(255 255 255 / .7);
+ --lg-filo:inset 0 1px 0 rgb(255 255 255 / .85),inset 0 -1px 0 rgb(var(--lg-grafito) / .04);
+ --lg-sombra:0 1px 2px rgb(var(--lg-grafito) / .05),0 10px 30px -12px rgb(var(--lg-grafito) / .14);
+ --lg-blur:blur(22px) saturate(170%);
+ --lg-blur-fuerte:blur(30px) saturate(180%);
+ --lg-radio:18px;
+ --lg-radio-chico:12px;
+ --lg-rail:rgb(var(--lg-grafito) / .94);
+ /* superficies de la app: translúcidas en vez de papel macizo */
+ --nt-surface:rgb(var(--lg-papel) / .62);
+ --nt-raised:rgb(233 229 220 / .7);
+ --input-bg:rgb(255 253 248 / .72);
+ --area-soft:rgb(225 231 232 / .75);
+ --calendar-cell:transparent;
+}
+html.nt-glass[data-theme=dark]{
+ --lg-papel:40 44 40;             /* superficie oscura #282c28 */
+ --lg-hueso:32 35 33;
+ --lg-fill:rgb(var(--lg-papel) / .55);
+ --lg-fill-denso:rgb(var(--lg-papel) / .8);
+ --lg-fill-suave:rgb(var(--lg-papel) / .4);
+ --lg-borde:rgb(255 255 255 / .11);
+ --lg-filo:inset 0 1px 0 rgb(255 255 255 / .1),inset 0 -1px 0 rgb(0 0 0 / .2);
+ --lg-sombra:0 1px 2px rgb(0 0 0 / .25),0 14px 36px -14px rgb(0 0 0 / .55);
+ --lg-rail:rgb(24 26 24 / .7);
+ --nt-surface:rgb(var(--lg-papel) / .6);
+ --nt-raised:rgb(49 54 47 / .7);
+ --input-bg:rgb(34 39 33 / .7);
+ --area-soft:rgb(53 58 52 / .75);
+}
+
+/* Fondo ambiente: luz muy tenue de los acentos de marca para que el vidrio tenga algo que refractar. */
+html.nt-glass{background:var(--nt-bg)}
+html.nt-glass body{background:transparent!important}
+html.nt-glass body::before{content:"";position:fixed;inset:-10vmax;z-index:-1;pointer-events:none;
+ background:
+  radial-gradient(42vmax 34vmax at 88% 6%,rgb(23 42 61 / .22),transparent 70%),
+  radial-gradient(40vmax 36vmax at 8% 92%,rgb(86 96 75 / .26),transparent 70%),
+  radial-gradient(30vmax 26vmax at 55% 55%,rgb(154 93 71 / .1),transparent 70%),
+  var(--nt-bg)}
+html.nt-glass[data-theme=dark] body::before{
+ background:
+  radial-gradient(42vmax 34vmax at 88% 6%,rgb(182 213 244 / .1),transparent 70%),
+  radial-gradient(40vmax 36vmax at 8% 92%,rgb(199 211 183 / .09),transparent 70%),
+  radial-gradient(30vmax 26vmax at 55% 55%,rgb(229 180 156 / .05),transparent 70%),
+  var(--nt-bg)}
+html.nt-glass body[data-brand-area=nutrition]::before{background:
+  radial-gradient(44vmax 36vmax at 85% 8%,rgb(86 96 75 / .2),transparent 70%),
+  radial-gradient(40vmax 34vmax at 6% 90%,rgb(154 93 71 / .1),transparent 70%),
+  var(--nt-bg)}
+html.nt-glass[data-theme=dark] body[data-brand-area=nutrition]::before{background:
+  radial-gradient(44vmax 36vmax at 85% 8%,rgb(199 211 183 / .11),transparent 70%),
+  radial-gradient(40vmax 34vmax at 6% 90%,rgb(229 180 156 / .06),transparent 70%),
+  var(--nt-bg)}
+
+/* ---------- Material de vidrio ---------- */
+/* :where() deja la especificidad baja para que las excepciones de abajo ganen */
+html.nt-glass :where(
+ .office-rail,body>header,
+ .nt-inicio-tarjeta,.nt-panel,.nt-attention-panel,.nt-program-card,.nt-exercise-card,.nt-hub-panel,
+ .nt-table-wrap,.nt-calendar-scroll,.card,.patient-database,.patient-toolbar,.plan-metadata,.database-heading,
+ .consultation-steps,.flow-footer,.nt-alumnos-tarjetas,.nt-chat-lista,.nt-chat-hilo,
+ dialog,.nt-mas-menu,.nt-exportar-lista,.nt-cuenta-menu[open]>:not(summary),.nt-toast
+){
+ -webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);
+}
+/* Tarjetas y paneles */
+html.nt-glass :is(.nt-inicio-tarjeta,.nt-panel,.nt-attention-panel,.nt-program-card,.nt-exercise-card,.nt-hub-panel,
+ .nt-table-wrap,.nt-calendar-scroll,.card,.patient-database,.plan-metadata,.nt-alumnos-tarjetas,.nt-chat-hilo){
+ background:var(--lg-fill)!important;border:1px solid var(--lg-borde)!important;border-radius:var(--lg-radio)!important;
+ box-shadow:var(--lg-filo),var(--lg-sombra)!important;
+}
+html.nt-glass .nt-calendar-scroll,html.nt-glass .nt-table-wrap{overflow:auto;background:var(--lg-fill-denso)!important}
+html.nt-glass :is(.nt-table-wrap,.nt-calendar-scroll) :is(table,.nt-calendar){background:transparent!important;border:0!important}
+html.nt-glass .nt-table td{background:transparent!important}
+html.nt-glass .nt-table th{background:rgb(var(--lg-papel) / .5)!important}
+/* La alerta de Inicio mantiene su filo de color */
+html.nt-glass .nt-inicio-tarjeta.es-alerta{border-color:color-mix(in srgb,var(--area-text) 55%,transparent)!important}
+
+/* Texto que usaba la superficie como color (sobre fondos de tinta): sigue macizo */
+html.nt-glass :is(.nt-vr-insignia,#portion-balance .portion-step-choice button.chosen,.nt-pick[aria-pressed=true],.nt-button.accent.nt-danger,.nt-day.today .nt-day-label>span:not(.nt-day-name)){color:rgb(var(--lg-papel))!important}
+html.nt-glass:not([data-theme=dark]) #notice:not(:empty){color:rgb(var(--lg-papel))!important}
+html.nt-glass .nt-toast{color:#f3efe6!important}
+html.nt-glass #notice:not(:empty){-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);border-radius:var(--lg-radio-chico)}
+html.nt-glass .nt-pick{border-radius:999px!important}
+html.nt-glass .plan-history{background:var(--lg-fill)!important;border:1px solid var(--lg-borde)!important;border-radius:var(--lg-radio)!important;box-shadow:var(--lg-filo)!important}
+
+/* Elementos dentro del vidrio: translúcidos, sin desenfoque propio */
+html.nt-glass :is(.nt-session,.nt-day,.nt-pick,.nt-segment,.patient-segment,.source-note,.daily-summary){-webkit-backdrop-filter:none;backdrop-filter:none}
+html.nt-glass .nt-session{background:rgb(var(--lg-papel) / .7)!important;border-radius:var(--lg-radio-chico)!important;border:1px solid var(--lg-borde)!important;box-shadow:var(--lg-filo)!important}
+html.nt-glass .nt-day{background:transparent!important}
+html.nt-glass .nt-day.today{background:rgb(var(--lg-papel) / .45)!important}
+html.nt-glass .card .card,html.nt-glass .card .table-scroll{background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* Barra lateral: grafito de marca, ahora vidrio ahumado */
+html.nt-glass .office-rail{background:var(--lg-rail)!important;-webkit-backdrop-filter:var(--lg-blur-fuerte);backdrop-filter:var(--lg-blur-fuerte);
+ box-shadow:inset -1px 0 0 rgb(255 255 255 / .08)!important;border:0!important}
+html.nt-glass .office-rail nav button{border-radius:var(--lg-radio-chico)!important}
+html.nt-glass .office-rail nav button.active{background:rgb(255 255 255 / .12)!important;box-shadow:inset 0 1px 0 rgb(255 255 255 / .14)!important}
+html.nt-glass .nt-rail-toggle{background:rgb(var(--lg-grafito) / .8)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-color:rgb(255 255 255 / .16)!important}
+
+/* Encabezado: vidrio sobre el contenido que pasa por debajo */
+html.nt-glass body>header{background:rgb(var(--lg-hueso) / .55)!important;border-bottom:1px solid var(--lg-borde)!important;
+ box-shadow:0 1px 0 rgb(var(--lg-grafito) / .06)!important}
+html.nt-glass[data-theme=dark] body>header{box-shadow:0 1px 0 rgb(0 0 0 / .3)!important}
+
+/* Botones de la barra superior: cápsulas de vidrio, como la barra de herramientas de iOS */
+html.nt-glass :is(.nt-barra-cuenta .nt-alumnos-boton,.nt-theme-switch,.nt-filtros-boton,summary.nt-alumnos-boton){
+ background:var(--lg-fill)!important;-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);
+ border:1px solid var(--lg-borde)!important;border-radius:999px!important;box-shadow:var(--lg-filo),var(--lg-sombra)!important}
+
+/* Botones: cápsulas. Los de acción conservan el color de área, con brillo de vidrio encima */
+html.nt-glass :is(.nt-button,button.primary,button.quiet,.nt-hub-nuevo,.nt-alumnos-ir,.nt-publicar-rango,#flow-next){border-radius:999px!important}
+html.nt-glass :is(.nt-button.accent,button.primary,.nt-hub-nuevo,.nt-publicar-rango){
+ box-shadow:inset 0 1px 0 rgb(255 255 255 / .22),inset 0 -1px 0 rgb(0 0 0 / .18),0 6px 16px -8px rgb(var(--lg-grafito) / .45)!important}
+html.nt-glass :is(.nt-button.subtle,button.quiet,.nt-pick:not([aria-pressed=true]),.nt-alumnos-ir){
+ background:rgb(var(--lg-papel) / .55)!important;border-color:var(--lg-borde)!important;box-shadow:var(--lg-filo)!important}
+html.nt-glass :is(.nt-segment,.patient-segment){border-radius:999px!important;background:rgb(var(--lg-grafito) / .06)!important;padding:3px!important}
+html.nt-glass[data-theme=dark] :is(.nt-segment,.patient-segment){background:rgb(255 255 255 / .06)!important}
+html.nt-glass :is(.nt-segment,.patient-segment)>*{border-radius:999px!important}
+html.nt-glass :is(.nt-segment,.patient-segment)>:is(.active,[aria-pressed=true],[aria-selected=true]){
+ background:rgb(var(--lg-papel) / .9)!important;box-shadow:var(--lg-filo),0 2px 8px -3px rgb(var(--lg-grafito) / .3)!important}
+
+/* Campos */
+html.nt-glass :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){border-radius:var(--lg-radio-chico)!important}
+html.nt-glass :is(input[type=search],#nt-search,#patients-search,.nt-chat-buscar){border-radius:999px!important}
+
+/* Pasos y pie fijos de Evaluación y plan */
+html.nt-glass :is(.consultation-steps,.flow-footer,.patient-toolbar,.database-heading){background:var(--lg-fill-denso)!important;border-color:var(--lg-borde)!important}
+html.nt-glass .consultation-steps{border-radius:var(--lg-radio)!important}
+
+/* Diálogos, menús y avisos: vidrio más denso para leer bien */
+html.nt-glass dialog{background:var(--lg-fill-denso)!important;-webkit-backdrop-filter:var(--lg-blur-fuerte);backdrop-filter:var(--lg-blur-fuerte);
+ border:1px solid var(--lg-borde)!important;border-radius:22px!important;box-shadow:var(--lg-filo),0 30px 80px -20px rgb(0 0 0 / .35)!important}
+html.nt-glass dialog::backdrop{background:rgb(var(--lg-grafito) / .28)!important;-webkit-backdrop-filter:blur(6px)!important;backdrop-filter:blur(6px)!important}
+html.nt-glass :is(.nt-mas-menu,.nt-exportar-lista,.nt-cuenta-menu[open]>:not(summary)){background:var(--lg-fill-denso)!important;
+ border:1px solid var(--lg-borde)!important;border-radius:14px!important;box-shadow:var(--lg-filo),0 16px 40px -12px rgb(0 0 0 / .28)!important}
+html.nt-glass .nt-toast{background:rgb(var(--lg-grafito) / .82)!important;-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);border-radius:999px!important;border:1px solid rgb(255 255 255 / .14)!important}
+html.nt-glass .nt-chat-lista{background:var(--lg-fill-suave)!important}
+
+
+/* ---------- App del alumno ---------- */
+html.nt-glass #nt-alumno{--al-sup:rgb(var(--lg-papel) / .62);--al-elev:rgb(233 229 220 / .6);background:transparent!important}
+html.nt-glass[data-theme=dark] #nt-alumno{--al-elev:rgb(49 54 47 / .6)}
+html.nt-glass #nt-alumno .al-barra{background:rgb(var(--lg-hueso) / .55)!important;-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);border-bottom-color:var(--lg-borde)!important}
+html.nt-glass #nt-alumno .al-icono{border-radius:999px!important;background:var(--lg-fill)!important;border-color:var(--lg-borde)!important;box-shadow:var(--lg-filo)!important}
+html.nt-glass #nt-alumno .al-pestanas{border-radius:999px!important;background:var(--lg-fill)!important;border:1px solid var(--lg-borde)!important;
+ -webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);box-shadow:var(--lg-filo),var(--lg-sombra)!important;padding:5px!important}
+html.nt-glass #nt-alumno .al-pestanas>*,html.nt-glass #nt-alumno .al-pestanas-fondo{border-radius:999px!important}
+html.nt-glass #nt-alumno .al-pestanas-fondo{box-shadow:inset 0 1px 0 rgb(255 255 255 / .2),0 4px 12px -4px rgb(var(--lg-grafito) / .45)}
+html.nt-glass #nt-alumno :is(.al-sesion,.al-chat){background:var(--lg-fill)!important;border:1px solid var(--lg-borde)!important;border-radius:var(--lg-radio)!important;
+ box-shadow:var(--lg-filo),var(--lg-sombra)!important;overflow:hidden}
+html.nt-glass #nt-alumno .al-sesion.esta-abierta{background:var(--lg-fill-denso)!important;border-color:color-mix(in srgb,var(--al-tinta) 40%,transparent)!important}
+html.nt-glass #nt-alumno :is(.al-feedback,.al-registro){background:rgb(var(--lg-papel) / .5)!important;border-radius:var(--lg-radio-chico)!important;border-color:var(--lg-borde)!important}
+html.nt-glass #nt-alumno .al-bloque{border-radius:var(--lg-radio-chico)!important}
+html.nt-glass #nt-alumno .al-hoy-card{border-radius:22px!important;box-shadow:inset 0 1px 0 rgb(255 255 255 / .18),inset 0 -1px 0 rgb(0 0 0 / .25),0 18px 40px -18px rgb(23 42 61 / .6)!important}
+html.nt-glass #nt-alumno :is(.al-boton,.al-chip-parte,.al-hecha-boton){border-radius:999px!important}
+html.nt-glass #nt-alumno .al-hecha-boton{background:var(--lg-fill)!important;box-shadow:var(--lg-filo)!important}
+html.nt-glass #nt-alumno .al-boton{box-shadow:inset 0 1px 0 rgb(255 255 255 / .2),0 6px 14px -8px rgb(var(--lg-grafito) / .5)}
+html.nt-glass #nt-alumno .al-menu-lista{background:var(--lg-fill-denso)!important;-webkit-backdrop-filter:var(--lg-blur-fuerte);backdrop-filter:var(--lg-blur-fuerte);
+ border:1px solid var(--lg-borde)!important;border-radius:14px!important;box-shadow:var(--lg-filo),0 16px 40px -12px rgb(0 0 0 / .3)!important}
+html.nt-glass #nt-alumno .al-chat-pie{background:rgb(var(--lg-papel) / .7)!important;-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur)}
+html.nt-glass #nt-alumno :is(.al-msj,textarea,input:not([type=checkbox]):not([type=radio])){border-radius:var(--lg-radio-chico)!important;background:var(--input-bg)!important}
+
+/* ---------- Celular ---------- */
+@media (max-width:800px){
+ html.nt-glass{--lg-blur:blur(16px) saturate(160%);--lg-blur-fuerte:blur(20px) saturate(170%);--lg-radio:16px}
+ html.nt-glass .office-rail{background:rgb(var(--lg-grafito) / .9)!important;box-shadow:0 1px 0 rgb(255 255 255 / .06),0 8px 24px -12px rgb(0 0 0 / .4)!important}
+ /* en listas largas solo la tarjeta, sin sombra difusa: menos trabajo de pintura al desplazar */
+ html.nt-glass :is(.nt-alumnos-tarjetas,.card,.nt-program-card,.nt-exercise-card,#nt-alumno .al-sesion){box-shadow:var(--lg-filo)!important}
+ /* la tabla pasa a tarjetas: cada fila es una pieza de vidrio (sin desenfoque propio), el contenedor desaparece */
+ html.nt-glass .nt-table-wrap{background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:0!important;overflow:visible}
+ /* Mensajes y Alumnos ocupan toda la pantalla: sin esquinas */
+ html.nt-glass dialog.nt-alumnos{border-radius:0!important;border:0!important}
+ html.nt-glass .nt-table-wrap :is(table,tbody,thead){background:transparent!important}
+ /* botones de cuenta sobre la barra oscura: vidrio claro casi macizo para que no se vean grises */
+ html.nt-glass:not([data-theme=dark]) :is(.nt-barra-cuenta .nt-alumnos-boton,.nt-theme-switch){background:rgb(var(--lg-papel) / .92)!important}
+ html.nt-glass .nt-table-wrap tr{background:var(--lg-fill)!important;border:1px solid var(--lg-borde)!important;border-radius:var(--lg-radio)!important;box-shadow:var(--lg-filo)!important}
+}
+
+/* ---------- Respaldo sin desenfoque ---------- */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ html.nt-glass{--lg-fill:rgb(var(--lg-papel) / .96);--lg-fill-denso:rgb(var(--lg-papel));--lg-fill-suave:rgb(var(--lg-papel) / .92);
+  --nt-surface:rgb(var(--lg-papel));--lg-rail:rgb(var(--lg-grafito))}
+ html.nt-glass body>header{background:rgb(var(--lg-hueso) / .97)!important}
+}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
+ html.nt-glass{--lg-fill:rgb(var(--lg-papel));--lg-fill-denso:rgb(var(--lg-papel));--lg-fill-suave:rgb(var(--lg-papel));
+  --nt-surface:rgb(var(--lg-papel));--lg-rail:rgb(var(--lg-grafito));--lg-blur:none;--lg-blur-fuerte:none}
+ html.nt-glass body::before{background:var(--nt-bg)!important}
+ html.nt-glass body>header{background:var(--nt-bg)!important}
+}
+@media print{
+ html.nt-glass body::before{display:none}
+ html.nt-glass *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}

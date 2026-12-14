@@ -34,3 +34,53 @@ dialog.nt-modal,dialog.nt-editor{background:#121e2e;color:var(--nt-ink);padding:
 /* Publicar para el alumno */
 .nt-publicada{display:inline-flex;align-items:center;gap:6px;padding:0 6px;font-size:13px;font-weight:600;color:var(--nt-ink)}
 .nt-contador{display:inline-grid;place-items:center;min-width:20px;height:20px;margin-left:2px;padding:0 6px;border-radius:999px;background:var(--nt-raised);color:var(--nt-ink);font-size:11.5px;font-weight:700}
+
+/* ── Selección múltiple en listas (Pacientes, Alumnos): «Seleccionar todo» y barra con acciones en bloque (dic 2026) ── */
+.nt-lista-cab{position:sticky;top:68px;z-index:25;display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;min-height:52px;margin-top:14px;padding:6px 10px 6px 16px;border:1px solid transparent;border-radius:4px 4px 0 0;transition:background-color .15s,color .15s}
+.nt-lista-cab+.nt-filas{border-top-left-radius:0;border-top-right-radius:0}
+.nt-lista-cab.es-seleccion{background:var(--nt-ink,#252724);color:#f3efe6;border-color:var(--nt-ink,#252724)}
+.nt-lista-cab.es-seleccion .nt-elegir-todo{color:#f3efe6}
+:root[data-theme=dark] .nt-lista-cab.es-seleccion{background:#f3efe6;color:#202321;border-color:#f3efe6}
+:root[data-theme=dark] .nt-lista-cab.es-seleccion .nt-elegir-todo{color:#202321}
+:root[data-theme=dark] .nt-lista-cab.es-seleccion input{accent-color:#172a3d}
+.nt-lista-cab.es-seleccion input{accent-color:#f3efe6}
+.nt-elegir-todo{display:inline-flex;align-items:center;gap:12px;min-height:36px;font-weight:600;color:var(--nt-ink,#252724);cursor:pointer;font-variant-numeric:tabular-nums}
+.nt-elegir-todo input,.nt-elegir-fila input{width:18px;height:18px;margin:0;accent-color:var(--brand-navy,#172a3d);cursor:pointer}
+:root[data-theme=dark] .nt-elegir-todo input,:root[data-theme=dark] .nt-elegir-fila input{accent-color:#bbcbe0}
+.nt-elegir-fila{display:grid;place-items:center;width:20px;min-height:44px;cursor:pointer}
+.nt-bloque{display:flex;align-items:center;flex:1;gap:6px;color:inherit;animation:nt-bloque-entra .18s cubic-bezier(.2,.7,.2,1)}
+.nt-bloque[hidden]{display:none}
+.nt-bloque-cuenta{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.nt-bloque-acciones{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
+.nt-lista-cab .nt-bloque button.nt-bloque-principal{background:#f3efe6;border-color:#f3efe6;color:#172a3d}
+.nt-lista-cab .nt-bloque button.nt-bloque-principal:hover{background:#fff}
+:root[data-theme=dark] .nt-lista-cab .nt-bloque button.nt-bloque-principal{background:#172a3d;border-color:#172a3d;color:#f3efe6}
+.nt-bloque button{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 12px;border:1px solid rgba(243,239,230,.28);border-radius:4px;background:transparent;color:#f3efe6;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.nt-bloque button:hover{background:rgba(243,239,230,.1)}
+.nt-bloque .nt-bloque-peligro{color:#f0c4b5;border-color:rgba(240,196,181,.4)}
+.nt-bloque .nt-bloque-peligro.es-confirmar{background:#9a5d47;border-color:#9a5d47;color:#fff}
+.nt-bloque-n{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:rgba(243,239,230,.16);font-size:11.5px;font-variant-numeric:tabular-nums}
+.nt-bloque button.nt-bloque-principal .nt-bloque-n{background:rgba(23,42,61,.12)}
+:root[data-theme=dark] .nt-bloque button.nt-bloque-principal .nt-bloque-n{background:rgba(243,239,230,.18)}
+.nt-bloque .nt-bloque-cerrar{width:38px;padding:0;justify-content:center;border-color:transparent}
+:root[data-theme=dark] .nt-bloque button{color:#202321;border-color:rgba(32,35,33,.25)}
+:root[data-theme=dark] .nt-bloque button:hover{background:rgba(32,35,33,.07)}
+:root[data-theme=dark] .nt-bloque .nt-bloque-peligro{color:#8a3f2c;border-color:rgba(138,63,44,.4)}
+:root[data-theme=dark] .nt-bloque-n{background:rgba(32,35,33,.1)}
+@keyframes nt-bloque-entra{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.nt-bloque{animation:none}}
+@media(max-width:760px){
+ .nt-lista-cab{top:0}
+ .nt-lista-cab.es-seleccion{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));top:auto;margin:0;border-radius:4px;box-shadow:0 10px 30px rgba(23,26,24,.25)}
+ .nt-bloque{flex-wrap:wrap;flex-basis:100%;order:3}.nt-bloque-acciones{flex:1;margin:0}.nt-bloque-acciones button{flex:1 1 auto;justify-content:center;min-height:44px}
+ .nt-lista-cab .nt-bloque-cerrar{position:absolute;top:6px;right:8px}
+ .nt-bloque .nt-bloque-cerrar{width:44px;min-height:44px}
+}
+.nt-person-cell{display:flex;align-items:center;gap:14px}
+.nt-people-cab{margin-top:4px}
+.nt-people-cab+.nt-table-wrap{border-top-left-radius:0;border-top-right-radius:0}
+.nt-table tr.es-elegido{background:color-mix(in srgb,var(--brand-navy,#172a3d) 7%,var(--nt-surface,#fbf8f1))!important}
+:root[data-theme=dark] .nt-table tr.es-elegido{background:color-mix(in srgb,#bbcbe0 12%,var(--nt-surface,#232622))!important}
+.nt-table tr.es-elegido>td,.nt-table tr.es-elegido>td>*{background-color:transparent!important}
+.nt-lista-cab .nt-bloque button:not(.nt-bloque-principal):not(.es-confirmar){background:transparent!important}
+.nt-lista-cab .nt-bloque button:not(.nt-bloque-principal):not(.es-confirmar):hover{background:rgba(127,127,127,.14)!important}

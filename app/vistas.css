@@ -207,3 +207,58 @@
 #nt-alumno .al-ir-controles small{display:block;margin-top:2px;font-size:13px;color:var(--al-suave)}
 #nt-alumno .al-ir-controles:hover{border-color:var(--al-suave)}
 #nt-alumno .al-ir-controles:focus-visible{outline:2px solid var(--al-tinta);outline-offset:2px}
+
+/* ── Alumnos: lista en filas, selección múltiple y acciones en bloque (dic 2026) ──
+   Filas separadas por reglas de 1 px dentro de una sola hoja; casilla por alumno, «Seleccionar todo»
+   sobre lo filtrado y una barra grafito con lo que se puede hacer con la selección. */
+.nt-hub .nt-hub-resumen[hidden]{display:none}
+.nt-hub .nt-hub-chip span{margin-left:6px;font-variant-numeric:tabular-nums;opacity:.72}
+.nt-hub .nt-hub-herramientas{margin-top:22px}
+.nt-hub-cuerpo:has(.nt-filas){grid-template-columns:1fr}
+.nt-hub-cuerpo:has(.nt-filas) .nt-hub-lado{position:static;order:1;grid-template-columns:1fr}
+.nt-hub-cuerpo:has(.nt-filas) .nt-hub-sin-lista ul{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px 24px}
+.nt-hub .nt-alumnos-tarjetas.nt-filas{gap:0;border:1px solid var(--nt-line,#d6d4c9);border-radius:4px;background:var(--nt-surface,#fbf8f1)}
+.nt-hub .nt-fila{position:relative;grid-template-columns:20px minmax(0,1.1fr) minmax(0,1.3fr) auto!important;gap:16px;align-items:center;padding:14px 16px;border:0;border-top:1px solid var(--nt-line,#d6d4c9);border-radius:0;background:none;transition:background-color .15s}
+.nt-hub .nt-fila:first-child{border-top:0;border-radius:4px 4px 0 0}
+.nt-hub .nt-fila:last-child{border-radius:0 0 4px 4px}
+.nt-hub .nt-fila.es-pendiente{border-style:solid}
+.nt-hub .nt-fila:hover{background:var(--nt-raised,#f3efe6)}
+.nt-hub .nt-fila.es-elegido{background:color-mix(in srgb,var(--brand-navy,#172a3d) 7%,var(--nt-surface,#fbf8f1))}
+:root[data-theme=dark] .nt-hub .nt-fila.es-elegido{background:color-mix(in srgb,#bbcbe0 12%,var(--nt-surface,#232622))}
+.nt-fila .nt-hub-alumno-cab{align-items:center}
+.nt-fila .nt-alumnos-quien{gap:1px}
+.nt-fila .nt-alumnos-quien strong{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.nt-fila .nt-hub-email{font-size:13px}
+.nt-fila .nt-alumnos-quien .nt-alumnos-estado{margin-top:2px;font-size:12.5px}
+.nt-fila .nt-hub .nt-hub-msj,.nt-fila .nt-hub-msj{margin:0;min-height:26px;padding:0 8px;font-size:12px}
+.nt-fila-areas{display:grid;gap:6px;min-width:0}
+.nt-fila .nt-alumnos-areas{gap:4px}
+.nt-fila .nt-alumnos-areas li{font-size:13px}
+.nt-fila .nt-alumnos-areas li>svg{flex:none}
+.nt-hub .nt-fila .nt-alumnos-ir{min-height:30px;padding:0 10px;font-size:12.5px}
+.nt-hub .nt-fila .nt-hub-cobro{justify-self:start}
+.nt-hub .nt-fila .nt-alumnos-acciones{grid-column:auto;flex-wrap:nowrap;align-items:center;gap:6px;padding:0;border:0}
+.nt-hub .nt-fila .nt-alumnos-acciones>button{min-height:40px;padding:0 12px;font-size:13px;white-space:nowrap}
+/* Menú «Más»: las acciones poco frecuentes de cada alumno. */
+.nt-mas{position:relative}
+.nt-mas>summary{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--nt-line,#d6d4c9);border-radius:4px;background:var(--nt-surface,#fbf8f1);color:var(--nt-ink,#252724);cursor:pointer;list-style:none}
+.nt-mas>summary::-webkit-details-marker{display:none}
+.nt-mas>summary:hover,.nt-mas[open]>summary{background:var(--nt-raised,#f3efe6)}
+.nt-mas>summary:focus-visible{outline:2px solid var(--brand-navy,#172a3d);outline-offset:2px}
+.nt-mas-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;display:grid;min-width:240px;padding:4px;border:1px solid var(--nt-line,#d6d4c9);border-radius:4px;background:var(--nt-surface,#fbf8f1);box-shadow:0 8px 24px rgba(23,26,24,.12)}
+.nt-hub .nt-mas-menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:0 12px;border:0;border-radius:4px;background:none;color:var(--nt-ink,#252724);font:inherit;font-size:13.5px;text-align:left;cursor:pointer}
+.nt-hub .nt-mas-menu button:hover{background:var(--nt-raised,#f3efe6)}
+.nt-hub .nt-mas-menu .nt-alumnos-quitar{color:var(--nt-danger,#994733);border-top:1px solid var(--nt-line,#d6d4c9);border-radius:0 0 4px 4px;margin-top:4px}
+/* Barra de selección: aparece al marcar el primer alumno y queda pegada arriba al bajar. */
+@media(max-width:1180px){.nt-hub .nt-fila{grid-template-columns:20px minmax(0,1fr) minmax(0,1.2fr)!important}.nt-hub .nt-fila .nt-alumnos-acciones{grid-column:2/-1}}
+@media(max-width:760px){
+
+ .nt-hub .nt-fila{grid-template-columns:20px minmax(0,1fr)!important;gap:10px 12px;padding:12px 14px}
+ .nt-hub .nt-fila .nt-fila-areas,.nt-hub .nt-fila .nt-alumnos-acciones{grid-column:2}
+ .nt-hub .nt-fila .nt-alumnos-acciones>button{flex:1;justify-content:center;min-height:44px}
+ .nt-mas>summary{width:44px;height:44px}
+ .nt-fila .nt-hub-alumno-cab{align-items:flex-start}.nt-fila .nt-hub-alumno-cab .nt-mensaje-avatar{width:36px;height:36px;font-size:12px}
+ .nt-fila .nt-hub-email{justify-content:space-between;width:100%}
+ .nt-hub .nt-fila .nt-alumnos-ir{min-height:36px}
+ /* En el celular la barra va abajo, al alcance del pulgar. */
+}
