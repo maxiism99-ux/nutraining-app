@@ -880,3 +880,73 @@ path.cs-proyectado{fill:url(#cs-trama);stroke:var(--cs-s1);stroke-width:1}
 #nt-alumno .al-ver-pasados small{margin-left:auto;font-weight:400;font-size:13px;color:var(--al-suave)}
 #nt-alumno .al-ver-pasados:hover{border-style:solid}
 
+
+/* ── Alumno: semana en una tira, el día elegido abierto y cada ejercicio con todo a la vista ─────── */
+.al-tira{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:4px 0 14px}
+#nt-alumno .al-tira-dia{display:grid;justify-items:center;gap:2px;min-height:64px;padding:8px 0 6px;border:1px solid transparent;border-radius:16px;background:transparent;color:var(--al-tinta);cursor:pointer}
+.al-tira-sem{font-size:12px;font-weight:600;color:var(--al-suave)}
+.al-tira-num{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.15}
+.al-tira-marca{display:grid;place-items:center;width:14px;height:14px;border-radius:50%}
+.al-tira-dia.con-sesion .al-tira-marca::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--al-acento)}
+.al-tira-dia.es-hecha .al-tira-marca{background:var(--al-acento);color:var(--al-sup)}
+.al-tira-dia.es-hecha .al-tira-marca::before{display:none}
+#nt-alumno .al-tira-dia.es-hoy .al-tira-num{color:var(--al-azul)}
+#nt-alumno .al-tira-dia[aria-pressed=true]{background:var(--al-boton);border-color:var(--al-boton);color:var(--al-boton-tinta)}
+#nt-alumno .al-tira-dia[aria-pressed=true] .al-tira-sem,#nt-alumno .al-tira-dia[aria-pressed=true] .al-tira-num{color:inherit}
+#nt-alumno .al-tira-dia[aria-pressed=true].con-sesion .al-tira-marca::before{background:currentColor}
+#nt-alumno .al-tira-dia:not([aria-pressed=true]):hover{background:var(--al-elev)}
+#nt-alumno .al-tira-dia:focus-visible{outline:2px solid var(--al-azul);outline-offset:2px}
+.al-cuenta{display:flex;align-items:center;gap:10px;margin:0 0 18px!important;font-size:13px}
+.al-cuenta .al-progreso{flex:0 0 72px;height:4px;margin:0}
+.al-dia-elegido{display:grid;gap:14px}
+.al-dia-elegido.al-cambia{animation:nt-entra .32s var(--nt-resorte,ease-out) both}
+.al-dia-tit{font-size:22px;font-weight:600;letter-spacing:-.02em}
+.al-dia-tit span{font-weight:400;color:var(--al-suave)}
+.al-sesion-cab{display:flex;align-items:flex-start;gap:12px;padding:18px 18px 4px}
+.al-sesion .al-titulo{font-size:20px}
+.al-sesion .al-detalle{border-top:0;padding-top:0}
+.al-descanso-card{position:relative;display:grid;gap:10px;justify-items:start;padding:22px;border:1px solid var(--al-linea);border-radius:20px;background:var(--al-sup);overflow:hidden}
+.al-descanso-card h3{font-size:19px;font-weight:600}
+.al-descanso-card .al-boton b{margin:0 .25em}
+/* ejercicio: datos en una grilla corta, cada uno con su nombre */
+.al-ejercicio .al-datos{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;margin:10px 0 0}
+.al-ejercicio .al-datos div{gap:1px;padding:8px 10px;border-radius:12px;background:var(--al-sup);min-width:0}
+.al-ejercicio .al-datos div.es-largo{grid-column:1/-1}
+.al-ejercicio .al-datos dt{font-size:11.5px;font-weight:600}
+.al-ejercicio .al-datos dd{font-size:16px;overflow-wrap:anywhere}
+.al-ejercicio .al-datos div.es-largo dd{font-size:14.5px;font-weight:500}
+.al-indicacion{margin-top:10px!important;font-size:14.5px!important}
+#nt-alumno .al-preguntar{position:relative}
+.al-preguntar-n{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--al-acento);color:var(--al-sup);font-size:11px;font-weight:700;line-height:18px;text-align:center}
+#nt-alumno .al-preguntar[aria-expanded=true]{background:var(--al-boton);border-color:var(--al-boton);color:var(--al-boton-tinta)}
+/* comentarios de una parte, justo debajo del ejercicio */
+.al-parte-notas{display:grid;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--al-linea)}
+.al-parte-lista{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.al-nota-parte{display:grid;gap:2px;max-width:92%;padding:8px 12px;border-radius:14px;background:var(--al-sup);font-size:14.5px}
+.al-nota-parte.es-tuya{justify-self:end;background:var(--al-boton);color:var(--al-boton-tinta)}
+.al-nota-parte.es-tuya small,.al-nota-parte.es-tuya .al-nota-quien{color:inherit;opacity:.75}
+.al-nota-quien{font-size:11.5px;font-weight:600;color:var(--al-suave)}
+.al-nota-parte p{margin:0;white-space:pre-line;overflow-wrap:anywhere}
+.al-nota-parte small{font-size:11.5px;color:var(--al-suave)}
+.al-parte-form{display:grid;gap:8px}
+.al-parte-form .al-msj{width:100%;min-height:64px}
+.al-parte-acc{display:flex;justify-content:flex-end;gap:8px}
+@media (max-width:560px){
+ .al-tira{gap:3px}
+ #nt-alumno .al-tira-dia{min-height:58px;border-radius:14px}
+ .al-tira-num{font-size:16px}
+ .al-ejercicio-acc .al-video-txt{display:none}
+ #nt-alumno .al-ejercicio .al-video{width:44px;min-height:44px;padding:0;justify-content:center}
+ .al-sesion-cab{padding:16px 14px 2px}
+ .al-sesion .al-detalle{padding-inline:12px}
+}
+.al-ejercicio .al-datos{grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px}
+.al-ejercicio .al-datos div{padding:6px 10px;border-radius:10px}
+.al-ejercicio .al-datos dt{font-size:11px;color:var(--al-suave)}
+.al-ejercicio .al-datos dd{font-size:15px;line-height:1.25}
+#nt-alumno .al-preguntar{border-radius:12px}
+#nt-alumno .al-objetivo{padding:0!important;margin:6px 0 0!important;border:0!important;background:none!important;box-shadow:none!important;font-size:15px}
+.al-fase h4{margin:0}
+.al-bloque:not(.al-ejercicio) .al-lista{font-size:14.5px}
+#nt-alumno .al-sesion .al-detalle{background:transparent!important}
+#nt-alumno .al-burbuja{min-width:min-content}#nt-alumno .al-burbuja small{white-space:nowrap}

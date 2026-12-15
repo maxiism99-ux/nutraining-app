@@ -474,3 +474,22 @@ body::before{content:"";position:fixed;inset:-10vmax;z-index:-1;pointer-events:n
  .pacientes{background:var(--oscuro)}.final{background:#172a3d}
 }
 @media print{body::before{display:none}*{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+
+/* ── Movimiento al desplazar, como en las páginas de Apple ───────────────────────────────────────
+   Va atado al desplazamiento (no a un reloj): la vitrina de la portada se aleja un poco y el teléfono
+   sube algo más rápido que el escritorio (profundidad leve); títulos, preguntas y capturas aparecen al
+   entrar en pantalla. Solo transform y opacidad, en el compositor. Sin soporte o con «reducir
+   movimiento», todo queda quieto y visible. */
+@supports (animation-timeline:view()){
+ @media (prefers-reduced-motion:no-preference){
+  /* van con translate/scale sueltos para no pisar la entrada de la portada (que usa transform) */
+  .portada .vitrina{animation:nt-aleja linear both;animation-timeline:scroll(root);animation-range:0 80vh}
+  .portada .vitrina-telefono{animation:nt-telefono 1s .45s var(--salida) both,nt-profundidad linear both;animation-timeline:auto,scroll(root);animation-range:normal,0 80vh}
+  @keyframes nt-aleja{to{scale:.96;translate:0 -2%}}
+  @keyframes nt-profundidad{to{translate:0 -16%}}
+  :is(.problema,.funciona,.pacientes,.preguntas,.final) h2,.preguntas details{animation:nt-asoma linear both;animation-timeline:view();animation-range:entry 5% cover 28%}
+  @keyframes nt-asoma{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+  .escena-pantalla img,.tel-pantalla img{animation:nt-acerca linear both;animation-timeline:view();animation-range:entry 0% cover 35%}
+  @keyframes nt-acerca{from{transform:scale(.94);opacity:.4}to{transform:none;opacity:1}}
+ }
+}

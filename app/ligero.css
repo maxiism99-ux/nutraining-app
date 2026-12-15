@@ -63,7 +63,7 @@ body>header .header-note{visibility:hidden}
 }
 
 /* ---------- Acceso (inicio de sesión) en vidrio ---------- */
-html.nt-glass #nt-acceso{background:transparent!important;--acceso-caja:rgb(var(--lg-papel) / .42)}
+html.nt-glass #nt-acceso{background:transparent!important;--acceso-caja:var(--lg-vidrio)}
 html.nt-glass .nt-acceso-panel{background:linear-gradient(160deg,rgb(255 255 255 / .1),rgb(255 255 255 / 0) 36%),rgb(var(--lg-grafito) / .88)!important;
  -webkit-backdrop-filter:blur(36px) saturate(180%);backdrop-filter:blur(36px) saturate(180%);box-shadow:inset -1px 0 0 rgb(255 255 255 / .08)}
 @media (min-width:861px){html.nt-glass .nt-acceso-panel{margin:12px;border-radius:28px;box-shadow:inset 0 1px 0 rgb(255 255 255 / .2),0 24px 60px -20px rgb(0 0 0 / .45)}}
@@ -111,8 +111,16 @@ html.nt-glass[data-theme=dark] :is(.nt-segment,.patient-segment)>*{color:rgb(243
 html.nt-glass[data-theme=dark] :is(.nt-segment,.patient-segment)>:is(.active,[aria-pressed=true],[aria-selected=true]){color:#f3efe6!important}
 
 /* ---------- Alumno: el resto de las piezas también en vidrio ---------- */
-html.nt-glass #nt-alumno :is(.al-vacio,.al-comida,.al-nutricion>section,.al-controles>section,.al-ctl-hoy,.al-resumen,.al-objetivo,.al-chat-vacio,.al-hoy){
- background:var(--lg-reflejo),var(--lg-fill)!important;border:1px solid var(--lg-borde)!important;border-radius:var(--lg-radio)!important;
- box-shadow:var(--lg-filo),var(--lg-sombra)!important;-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur)}
+html.nt-glass #nt-alumno :is(.al-vacio,.al-comida,.al-ctl-hoy,.al-resumen-card,.al-chat-vacio){
+ background:var(--lg-reflejo),var(--lg-carta)!important;border:1px solid var(--lg-borde)!important;border-radius:var(--lg-radio)!important;
+ box-shadow:var(--lg-filo),var(--lg-sombra)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.nt-glass #nt-alumno :is(.al-chip-parte,.al-hub-chip,.al-selector button){border-radius:999px!important}
-@media (max-width:800px){html.nt-glass #nt-alumno :is(.al-vacio,.al-comida,.al-ctl-hoy,.al-resumen,.al-objetivo){box-shadow:var(--lg-filo),0 8px 20px -12px rgb(23 42 61 / .3)!important}}
+@media (max-width:800px){html.nt-glass #nt-alumno :is(.al-vacio,.al-comida,.al-ctl-hoy,.al-resumen){box-shadow:var(--lg-filo),0 8px 20px -12px rgb(23 42 61 / .3)!important}}
+
+/* Desbordes: el texto oculto de los botones de ícono queda dentro del botón (si no, ensancha la página
+   desde dentro de las zonas con desplazamiento), las tablas se desplazan dentro de su tarjeta y los
+   títulos largos parten la línea en vez de salirse. */
+.nt-solo-icono{position:relative}
+.nt-table-wrap,.table-scroll{max-width:100%;overflow-x:auto}
+.nt-session h3,.nt-session-open h3,.nt-ver-bloque h3{overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
+main :is(.nt-panel,.card,.patient-database,.nt-hub-panel) h2{overflow-wrap:anywhere}

@@ -1,0 +1,38 @@
+/* Movimiento sutil, como en iOS: cada cosa responde a lo que hizo la persona y se asienta con un resorte.
+   Curva: rápida al inicio y suave al final (sin rebote). Entre 200 y 400 ms. Solo opacidad y transform (no repinta).
+   Con "reducir movimiento" no hay desplazamientos ni escalas; queda solo el cambio de opacidad, muy corto. */
+:root{--nt-resorte:cubic-bezier(.32,.72,0,1);--nt-resorte-suave:cubic-bezier(.2,.8,.2,1)}
+
+/* El cambio de vista ya lo anima la transición de vistas (brand-system.css) y el alumno tiene su propia entrada (al-entra). */
+@keyframes nt-entra{from{opacity:0;transform:translateY(8px)}}
+
+/* Diálogos: crecen desde 96 % y el fondo se oscurece; al cerrar, vuelven */
+dialog[open]{animation:nt-dialogo .32s var(--nt-resorte) both}
+dialog[open]::backdrop{animation:nt-velo .28s ease-out both}
+@keyframes nt-dialogo{from{opacity:0;transform:translateY(10px) scale(.96)}}
+@keyframes nt-velo{from{opacity:0}}
+
+/* Menús y globos: aparecen desde su origen */
+:is(.nt-mas-menu,.nt-exportar-lista,.nt-cuenta-menu[open]>:not(summary),details[open]>.al-menu-lista){animation:nt-menu .24s var(--nt-resorte) both;transform-origin:top right}
+@keyframes nt-menu{from{opacity:0;transform:translateY(-4px) scale(.97)}}
+.nt-globo{animation:nt-globo .18s var(--nt-resorte-suave) both}
+@keyframes nt-globo{from{opacity:0;transform:translate(-50%,2px)}}
+.nt-toast{animation:nt-aviso .36s var(--nt-resorte) both}
+@keyframes nt-aviso{from{opacity:0;transform:translateY(12px) scale(.98)}}
+
+/* Lo que se despliega (detalles, sesión del alumno) baja suave */
+details[open]>:not(summary){animation:nt-despliega .3s var(--nt-resorte) both}
+@keyframes nt-despliega{from{opacity:0;transform:translateY(-4px)}}
+
+/* Toque: todo lo que se presiona se hunde un poco y vuelve con resorte */
+:is(button,.nt-button,summary,a.boton,[role=button],.nt-session-open){transition:transform .28s var(--nt-resorte),background-color .2s,box-shadow .25s,color .2s,opacity .2s}
+:is(button,.nt-button,summary,[role=button],.nt-session-open):active:not(:disabled){transform:scale(.96);transition-duration:.08s}
+.nt-session{transition:transform .3s var(--nt-resorte),box-shadow .3s}
+@media (hover:hover){.nt-session:hover{transform:translateY(-1px)}}
+/* Barra de progreso y medidores: se llenan */
+:is(.al-progreso>span,.al-barra-progreso>span,[class*=progreso]>i){transition:width .6s var(--nt-resorte)}
+
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
+ :is(button,.nt-button,summary,[role=button],.nt-session-open):active:not(:disabled){transform:none}
+}

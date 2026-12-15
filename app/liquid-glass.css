@@ -70,13 +70,9 @@ html.nt-glass[data-theme=dark] body[data-brand-area=nutrition]::before{backgroun
 
 /* ---------- Material de vidrio ---------- */
 /* :where() deja la especificidad baja para que las excepciones de abajo ganen */
-html.nt-glass :where(
- .office-rail,body>header,
- .nt-inicio-tarjeta,.nt-panel,.nt-attention-panel,.nt-program-card,.nt-exercise-card,.nt-hub-panel,
- .nt-table-wrap,.nt-calendar-scroll,.card,.patient-database,.patient-toolbar,.plan-metadata,.database-heading,
- .consultation-steps,.flow-footer,.nt-alumnos-tarjetas,.nt-chat-lista,.nt-chat-hilo,
- dialog,.nt-mas-menu,.nt-exportar-lista,.nt-cuenta-menu[open]>:not(summary),.nt-toast
-){
+/* Solo la capa flotante desenfoca (barra, encabezado, diálogos, menús, avisos); el contenido no.
+   Así se ve como iOS y el teléfono no tiene que desenfocar cientos de tarjetas. */
+html.nt-glass :where(.office-rail,body>header,dialog,.nt-mas-menu,.nt-exportar-lista,.nt-cuenta-menu[open]>:not(summary),.nt-toast){
  -webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);
 }
 /* Tarjetas y paneles */
@@ -121,7 +117,7 @@ html.nt-glass[data-theme=dark] body>header{box-shadow:0 1px 0 rgb(0 0 0 / .3)!im
 
 /* Botones de la barra superior: cápsulas de vidrio, como la barra de herramientas de iOS */
 html.nt-glass :is(.nt-barra-cuenta .nt-alumnos-boton,.nt-theme-switch,.nt-filtros-boton,summary.nt-alumnos-boton){
- background:var(--lg-fill)!important;-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);
+ background:var(--lg-fill)!important;
  border:1px solid var(--lg-borde)!important;border-radius:999px!important;box-shadow:var(--lg-filo),var(--lg-sombra)!important}
 
 /* Botones: cápsulas. Los de acción conservan el color de área, con brillo de vidrio encima */
@@ -184,7 +180,7 @@ html.nt-glass #nt-alumno :is(.al-msj,textarea,input:not([type=checkbox]):not([ty
  /* en listas largas solo la tarjeta, sin sombra difusa: menos trabajo de pintura al desplazar */
  html.nt-glass :is(.nt-alumnos-tarjetas,.card,.nt-program-card,.nt-exercise-card,#nt-alumno .al-sesion){box-shadow:var(--lg-filo)!important}
  /* la tabla pasa a tarjetas: cada fila es una pieza de vidrio (sin desenfoque propio), el contenedor desaparece */
- html.nt-glass .nt-table-wrap{background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:0!important;overflow:visible}
+ html.nt-glass .nt-table-wrap{background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:0!important;overflow-x:auto}
  /* Mensajes y Alumnos ocupan toda la pantalla: sin esquinas */
  html.nt-glass dialog.nt-alumnos{border-radius:0!important;border:0!important}
  html.nt-glass .nt-table-wrap :is(table,tbody,thead){background:transparent!important}
