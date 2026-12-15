@@ -40,7 +40,6 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){menu.ope
 menu.addEventListener('click',e=>{if(e.target.closest('.nt-cuenta-lista button'))menu.open=false;});
 const insignia=(sel,n,texto)=>{const c=bar.querySelector(sel+' .nt-alumnos-pendientes');c.hidden=!n;c.textContent=n>99?'99+':n;const b=bar.querySelector(sel);b.title=n?texto:'';};
 
-// Inicio: tres tarjetas iguales (Alumnos, Mensajes y Por publicar), cada una con su acción principal.
 let resumen=null,alumnosDatos=[];
 async function cargarAlumnos(){try{const r=await fetch('/api/alumnos');if(!r.ok)return;const {alumnos}=await r.json();alumnosDatos=alumnos;
  resumen={total:alumnos.length,activos:alumnos.filter(a=>a.activo).length};
@@ -49,20 +48,20 @@ async function cargarAlumnos(){try{const r=await fetch('/api/alumnos');if(!r.ok)
 let mensajesMod=null;
 async function cargarMensajesMod(){mensajesMod=await import('./mensajes-ui.js');mensajesMod.alCambiarMensajes(()=>{const {noLeidos}=mensajesMod.resumenMensajes();insignia('#nt-mensajes-abrir',noLeidos,noLeidos+(noLeidos===1?' mensaje sin leer':' mensajes sin leer'));pintarInicio(true);});await mensajesMod.cargarMensajes();}
 function pendientes(){return alumnosDatos.flatMap(a=>[a.falta?.borradores?{a,tipo:'entreno',n:a.falta.borradores}:null,a.falta?.pautaBorrador?{a,tipo:'pauta'}:null]).filter(Boolean);}
+// Inicio (panel de acceso rápido): suma a «Urgentes» lo que viene de alumnos, mensajes y cobros. Lo que está en cero no aparece.
+let vencidos=0;
+async function cargarCobros(){try{const r=await fetch('/api/pagos');if(!r.ok)return;const {pagos}=await r.json();const hoy=new Date().toLocaleDateString('sv');vencidos=(pagos||[]).filter(x=>!x.pagado&&x.vence<hoy).length;pintarInicio(true);}catch{}}
 function pintarInicio(forzar=false){
- const panel=document.querySelector('.nt-home-grid');if(!panel||!resumen)return;
- let fila=panel.parentElement.querySelector('.nt-inicio-tarjetas');if(fila&&!forzar)return;
- const {total,activos}=resumen,pend=total-activos,msj=mensajesMod?.resumenMensajes()||{noLeidos:0,total:0},porPublicar=pendientes();
- const html=`<section class="nt-inicio-tarjeta"><div class="nt-inicio-tarjeta-cab"><span class="nt-inicio-icono" aria-hidden="true">${icon('users',{size:20})}</span><h2>Alumnos</h2></div>
-  <p>${!total?'Dales acceso para que vean su plan en el celular.':`${activos} con cuenta activa${pend?` · ${pend} por activar`:''}`}</p>
-  <button type="button" class="nt-button subtle" data-abrir-alumnos>${total?'Gestionar':'Dar acceso'}</button></section>
- <section class="nt-inicio-tarjeta${msj.noLeidos?' es-alerta':''}"><div class="nt-inicio-tarjeta-cab"><span class="nt-inicio-icono" aria-hidden="true">${icon('message-circle',{size:20})}</span><h2>Mensajes</h2>${msj.noLeidos?`<span class="nt-inicio-numero">${msj.noLeidos}</span>`:''}</div>
-  <p>${msj.noLeidos?`${msj.noLeidos===1?'Un mensaje nuevo':msj.noLeidos+' mensajes nuevos'} de tus alumnos.`:msj.total?'Estás al día con tus alumnos.':'Tus alumnos te escriben desde cada sesión.'}</p>
-  <button type="button" class="nt-button subtle" data-abrir-mensajes>${msj.noLeidos?'Leer':'Ver mensajes'}</button></section>
- <section class="nt-inicio-tarjeta${porPublicar.length?' es-alerta':''}"><div class="nt-inicio-tarjeta-cab"><span class="nt-inicio-icono" aria-hidden="true">${icon('send',{size:20})}</span><h2>Por publicar</h2>${porPublicar.length?`<span class="nt-inicio-numero">${porPublicar.length}</span>`:''}</div>
-  ${porPublicar.length?`<ul class="nt-por-publicar">${porPublicar.slice(0,4).map(x=>`<li><span><b>${esc(x.a.nombre)}</b> ${x.tipo==='entreno'?`${x.n} ${x.n===1?'sesión':'sesiones'} en borrador`:'pauta en borrador'}</span><button type="button" class="nt-button text" data-publicar-${x.tipo==='entreno'?'entreno':'pauta-inicio'}="${esc(x.a.patientId)}">Publicar</button></li>`).join('')}</ul>`:`<p>${total?'Todo lo de tus alumnos está publicado.':'Aquí verás lo que tus alumnos aún no ven.'}</p>`}</section>`;
- if(!fila){fila=document.createElement('div');fila.className='nt-inicio-tarjetas';panel.before(fila);}
- fila.innerHTML=html;
+ const slot=document.querySelector('[data-rapido-urgentes]');if(!slot||!resumen)return;
+ if(slot.dataset.lleno&&!forzar)return;slot.dataset.lleno='1';
+ const pend=resumen.total-resumen.activos,msj=mensajesMod?.resumenMensajes()||{noLeidos:0},porPublicar=pendientes();
+ const chip=(n,texto,attr,tono='')=>n?`<button type="button" class="nt-rapido-urgente${tono?' es-'+tono:''}" ${attr}><b>${n}</b><span>${texto}</span>${icon('chevron-right',{size:14})}</button>`:'';
+ const uno=porPublicar.length===1?porPublicar[0]:null,publicarAttr=uno?(uno.tipo==='entreno'?`data-planificar="${esc(uno.a.patientId)}"`:`data-nutricion="${esc(uno.a.patientId)}"`):'data-ir="hub:alumnos"';
+ slot.innerHTML=chip(msj.noLeidos,msj.noLeidos===1?'mensaje sin leer':'mensajes sin leer','data-ir="btn:nt-mensajes-abrir"','alerta')
+  +chip(porPublicar.length,uno?`por publicar · ${esc(uno.a.nombre.split(' ')[0])}`:'por publicar',publicarAttr,'alerta')
+  +chip(vencidos,vencidos===1?'cobro vencido':'cobros vencidos','data-ir="hub:consulta"','alerta')
+  +chip(pend,pend===1?'alumno sin activar':'alumnos sin activar','data-ir="btn:nt-alumnos-abrir"');
+ const r=slot.closest('.nt-rapido-urgentes'),hay=!!r.querySelector('.nt-rapido-urgente');r.querySelector('.nt-rapido-al-dia').hidden=hay;r.classList.toggle('es-vacio',!hay);
 }
 async function publicarEntreno(boton){
  boton.disabled=true;const id=boton.dataset.publicarEntreno;
@@ -87,7 +86,7 @@ document.addEventListener('click',async e=>{
  const pp=e.target.closest('[data-publicar-pauta-inicio]');if(pp)await publicarPauta(pp);
 });
 new MutationObserver(()=>pintarInicio()).observe(document.querySelector('main'),{childList:true,subtree:true});
-cargarAlumnos();
+cargarAlumnos();cargarCobros();
 // Nombre de la consulta: se muestra a los alumnos («Plan de …»).
 const formNombre=bar.querySelector('.nt-consulta-nombre'),campoNombre=formNombre.querySelector('input'),avisoNombre=formNombre.querySelector('.nt-consulta-aviso');
 fetch('/api/cuenta').then(r=>r.ok?r.json():null).then(c=>{if(c?.organizacion?.name)campoNombre.value=c.organizacion.name;if(c?.organizacion?.role&&c.organizacion.role!=='owner')formNombre.hidden=true;}).catch(()=>{});
