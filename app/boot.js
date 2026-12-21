@@ -28,6 +28,8 @@ window.fetch=async function(input,init={}){
   if(perfilElegido()==='alumno')headers.set('x-nt-perfil','alumno');
   const r=await fetchOriginal(CONFIG.api+raw,{...init,method:init.method||(input instanceof Request?input.method:'GET'),headers});
   if(r.status===401){mostrarAcceso('Tu sesión terminó. Vuelve a entrar.');}
+  // Plan vencido mientras se usaba la app: se muestra «Activa tu plan» (la API ya no entrega datos).
+  if(r.status===402&&modo!=='plan'&&!raw.startsWith('/api/suscripcion/'))r.clone().json().then(d=>{if(d?.sinPlan)mostrarPlan();}).catch(()=>{});
   return r;
  }
  return fetchOriginal(input,init);
@@ -44,11 +46,56 @@ let recordado='';try{recordado=localStorage.getItem('nt-acceso-perfil')||'';}cat
 let modo=location.hash==='#crear'?'crear':pideAlumno||recordado?'entrar':'elegir';
 let publico=pideAlumno||(location.hash!=='#crear'&&recordado==='alumno')?'alumno':'profesional';
 if(modo==='crear'||location.hash==='#alumno')history.replaceState(null,'',location.pathname+location.search);
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const botonVer=`<button type="button" class="nt-ver-clave" data-ver-clave aria-label="Mostrar contraseña" aria-pressed="false">${icon('eye',{size:18})}</button>`;
+// Registro del profesional en tres pasos, siempre a la vista: cuenta, correo, plan.
+function pasos(n){
+ return `<ol class="nt-pasos" aria-label="Paso ${n} de 3">${['Tu cuenta','Confirma tu correo','Activa tu plan'].map((t,i)=>`<li class="${i+1<n?'hecho':i+1===n?'actual':''}"${i+1===n?' aria-current="step"':''}><span>${i+1<n?icon('check',{size:12}):i+1}</span>${t}</li>`).join('')}</ol>`;
+}
+const pesos=n=>'$'+Number(n).toLocaleString('es-CL');
+// Después de registrarse: revisar el correo (si Supabase pide confirmarlo).
+function pantallaRevisa(correo,aviso,error){
+ return `<section class="nt-acceso-caja" aria-labelledby="nt-revisa-titulo">
+  ${publico==='alumno'?'':pasos(2)}
+  <span class="nt-acceso-icono">${icon('mail',{size:26})}</span>
+  <h1 id="nt-revisa-titulo">Revisa tu correo</h1>
+  <p class="nt-acceso-sub">Te enviamos un enlace a <b>${esc(correo)}</b>. Ábrelo y toca «Confirmar mi correo»: entrarás directo${publico==='alumno'?'':' a activar tu plan'}.</p>
+  <p class="nt-acceso-aviso${error?' error':''}" role="status">${esc(aviso)}</p>
+  <p class="nt-acceso-reenviar">¿No te llegó en un par de minutos? Revisa spam o <button type="button" data-reenviar="${esc(correo)}">reenvía el correo</button>.</p>
+  <div class="nt-acceso-links"><button type="button" data-modo="entrar">Ya lo confirmé: entrar</button><button type="button" data-modo="crear">Usar otro correo</button></div>
+ </section>`;
+}
+// Cuenta sin plan pagado (nueva o vencida): no entra a la consulta hasta pagar.
+let plan=null;
+function pantallaPlan(aviso,error){
+ const s=plan?.suscripcion||{},vencido=s.estado==='activa'||s.estado==='cancelada';
+ const incluye=[['users','Pacientes ilimitados, con su ficha y evolución'],['clipboard-list','Evaluación antropométrica y pauta de alimentación'],['dumbbell','Planificación de entrenamiento con videos'],['smartphone','App para tus alumnos, que se actualiza sola']];
+ return `<section class="nt-acceso-caja nt-acceso-plan" aria-labelledby="nt-plan-titulo">
+  ${vencido?'':pasos(3)}
+  <span class="nt-acceso-eyebrow">${vencido?'TU PLAN':'ÚLTIMO PASO'}</span>
+  <h1 id="nt-plan-titulo">${vencido?'Tu plan está vencido':'Activa tu plan'}</h1>
+  <p class="nt-acceso-sub">${vencido?'Tus pacientes y tus planes siguen guardados. Renueva el pago para seguir trabajando.':'Tu cuenta ya está creada. Activa el plan para empezar a planificar con tus pacientes.'}</p>
+  <div class="nt-plan-tarjeta">
+   <div class="nt-plan-precio">${s.precio?`<b>${pesos(s.precio)}</b><span>al mes</span>`:'<b>Plan profesional</b>'}</div>
+   <ul>${incluye.map(([n,t])=>`<li>${icon(n,{size:16})}${t}</li>`).join('')}</ul>
+  </div>
+  ${s.pagoEnLinea?`<button type="button" class="primary" data-pagar>${icon('credit-card',{size:16})}Pagar con Mercado Pago</button>
+  <p class="nt-acceso-ayuda nt-plan-seguro">${icon('lock',{size:13})}Pago mensual en Mercado Pago. Cancelas cuando quieras.</p>`
+  :`<a class="primary" href="mailto:hola@nutraining.cl?subject=${encodeURIComponent('Activar mi plan NuTraining')}">${icon('mail',{size:16})}Escríbenos para activarlo</a>
+  <p class="nt-acceso-ayuda">Te respondemos en hola@nutraining.cl con los datos de pago y activamos tu cuenta.</p>`}
+  <p class="nt-acceso-aviso${error?' error':''}" role="status">${esc(aviso)}</p>
+  <div class="nt-acceso-links">${s.iniciado||!s.pagoEnLinea?'<button type="button" data-verificar>Ya pagué: revisar</button>':''}<button type="button" data-salir>Salir${plan?.email?' ('+esc(plan.email)+')':''}</button></div>
+ </section>`;
+}
+async function mostrarPlan(aviso='',error=false){
+ try{const r=await fetch('/api/cuenta');if(r.ok){const c=await r.json();plan={email:c.email,suscripcion:c.suscripcion};if(c.suscripcion?.acceso&&modo==='plan'){location.replace(location.pathname);return;}}}catch{}
+ modo='plan';publico='profesional';abierta=false;mostrarAcceso();pintarAcceso(aviso,error);
+}
 // reenviar: correo al que se puede volver a mandar la confirmación (después de registrarse o si falta confirmar).
 function pintarAcceso(aviso='',error=false,reenviar=''){
  const alumno=publico==='alumno';
  // [texto del botón, título, bajada]
- const titulos={entrar:['Entrar',alumno?'Entrar a mi entrenamiento':'Entrar a tu consulta',alumno?'Usa el correo que le diste a tu profesional.':'Usa el correo y la contraseña de tu cuenta.'],crear:['Crear cuenta',alumno?'Crear mi cuenta':'Crear cuenta',alumno?'Usa el mismo correo que le diste a tu profesional: así tu plan aparece solo.':'Tu consulta y los datos de tus pacientes quedan solo para ti.'],olvido:['Enviar enlace','Recuperar contraseña',alumno?'Te enviamos un enlace a tu correo. Si no te llega, pídele a tu profesional una contraseña temporal: la cambias al entrar.':'Te enviamos un enlace a tu correo para crear una nueva.'],nueva:['Guardar contraseña','Nueva contraseña','Escribe tu nueva contraseña, de al menos 8 caracteres.'],temporal:['Guardar y entrar','Crea tu contraseña','Entraste con una contraseña temporal. Elige una propia que recuerdes, de al menos 8 caracteres.']};
+ const titulos={entrar:['Entrar',alumno?'Entrar a mi entrenamiento':'Entrar a tu consulta',alumno?'Usa el correo que le diste a tu profesional.':'Usa el correo y la contraseña de tu cuenta.'],crear:['Crear cuenta',alumno?'Crear mi cuenta':'Crea tu cuenta',alumno?'Usa el mismo correo que le diste a tu profesional: así tu plan aparece solo.':'Toma menos de un minuto. Después confirmas tu correo y activas tu plan.'],olvido:['Enviar enlace','Recuperar contraseña',alumno?'Te enviamos un enlace a tu correo. Si no te llega, pídele a tu profesional una contraseña temporal: la cambias al entrar.':'Te enviamos un enlace a tu correo para crear una nueva.'],nueva:['Guardar contraseña','Nueva contraseña','Escribe tu nueva contraseña, de al menos 8 caracteres.'],temporal:['Guardar y entrar','Crea tu contraseña','Entraste con una contraseña temporal. Elige una propia que recuerdes, de al menos 8 caracteres.']};
  const elegir=modo==='elegir';
  const [boton,titulo,sub]=titulos[modo]||[];
  caja.dataset.publico=elegir?'':publico;caja.dataset.modo=modo;
@@ -66,7 +113,7 @@ function pintarAcceso(aviso='',error=false,reenviar=''){
   </aside>
   <div class="nt-acceso-principal" role="main">
    <span class="nt-acceso-fondo" aria-hidden="true">${SELLO}</span>
-   ${elegir?`<section class="nt-acceso-elegir" aria-labelledby="nt-elegir-titulo">
+   ${modo==='plan'?pantallaPlan(aviso,error):modo==='revisa'?pantallaRevisa(reenviar,aviso,error):elegir?`<section class="nt-acceso-elegir" aria-labelledby="nt-elegir-titulo">
     <span class="nt-acceso-eyebrow">BIENVENIDO A NUTRAINING</span>
     <h1 id="nt-elegir-titulo">¿Cómo quieres entrar?</h1>
     <p class="nt-acceso-sub">${aviso||'Elige tu acceso. Para cambiarlo después, toca el logo.'}</p>
@@ -78,22 +125,24 @@ function pintarAcceso(aviso='',error=false,reenviar=''){
    </section>`:`<form class="nt-acceso-caja" novalidate>
     ${modo==='entrar'||modo==='crear'||modo==='olvido'?`<button type="button" class="nt-acceso-cambiar" data-elegir>${icon('chevron-left',{size:16})}${alumno?'Acceso alumnos':'Acceso profesional'} · cambiar</button>`:''}
     <span class="nt-acceso-eyebrow">${alumno?'TU PLAN · ALUMNOS':'ACCESO PROFESIONAL'}</span>
+    ${modo==='crear'&&!alumno?pasos(1):''}
     <h1>${titulo}</h1><p class="nt-acceso-sub">${sub}</p>
+    ${modo==='crear'&&!alumno?'<label for="nt-nombre">Tu nombre</label><input id="nt-nombre" type="text" autocomplete="name" placeholder="Nombre y apellido" maxlength="80" required>':''}
     ${modo!=='nueva'&&modo!=='temporal'?'<label for="nt-correo">Correo</label><input id="nt-correo" type="email" autocomplete="email" placeholder="nombre@correo.cl" required>':''}
-    ${modo!=='olvido'?`<label for="nt-clave">Contraseña</label><input id="nt-clave" type="password" minlength="8" autocomplete="${modo==='entrar'?'current-password':'new-password'}" required>`:''}
-    ${modo==='nueva'||modo==='temporal'?'<label for="nt-clave2">Repite la contraseña</label><input id="nt-clave2" type="password" minlength="8" autocomplete="new-password" required>':''}
+    ${modo!=='olvido'?`<label for="nt-clave">Contraseña</label><div class="nt-clave-campo"><input id="nt-clave" type="password" minlength="8" autocomplete="${modo==='entrar'?'current-password':'new-password'}" ${modo==='entrar'?'':'aria-describedby="nt-clave-ayuda" '}required>${botonVer}</div>${modo==='entrar'?'':'<p class="nt-acceso-ayuda" id="nt-clave-ayuda">Mínimo 8 caracteres.</p>'}`:''}
+    ${modo==='nueva'||modo==='temporal'?`<label for="nt-clave2">Repite la contraseña</label><div class="nt-clave-campo"><input id="nt-clave2" type="password" minlength="8" autocomplete="new-password" required>${botonVer}</div>`:''}
     <button class="primary" type="submit">${boton}${icon('arrow-right',{size:16})}</button>
     <p class="nt-acceso-aviso${error?' error':''}" role="status">${aviso}</p>
     ${reenviar?`<p class="nt-acceso-reenviar">¿No te llegó? Revisa spam o <button type="button" data-reenviar="${reenviar.replace(/[&<>"']/g,'')}">reenvía el correo</button>.</p>`:''}
     <div class="nt-acceso-links">${modo==='entrar'?'<button type="button" data-modo="crear">Crear cuenta</button><button type="button" data-modo="olvido">Olvidé mi contraseña</button>':modo==='nueva'?'':modo==='temporal'?'<button type="button" data-salir>Salir</button>':'<button type="button" data-modo="entrar">Ya tengo cuenta</button>'}</div>
-    ${modo==='crear'?(alumno?'<p class="nt-acceso-legal">Tu profesional verá que activaste tu cuenta. Tú ves solo tu propio plan.</p>':'<p class="nt-acceso-legal">Al crear tu cuenta aceptas que NuTraining guarde los datos de tus pacientes para prestarte el servicio. Tú eres responsable de contar con su consentimiento.</p>'):''}
+    ${modo==='crear'?(alumno?'<p class="nt-acceso-legal">Tu profesional verá que activaste tu cuenta. Tú ves solo tu propio plan.</p>':'<p class="nt-acceso-legal">Al crear tu cuenta aceptas que NuTraining guarde los datos de tus pacientes para prestarte el servicio, con su consentimiento. <a href="../privacidad.html">Privacidad y datos</a>.</p>'):''}
    </form>`}
   </div>
  </div>`;
  // Correo que el alumno escribió en la página de inicio (se pasa por sessionStorage, nunca en la dirección).
  let previo=reenviar;if(!previo)try{previo=sessionStorage.getItem('nt-correo-alumno')||'';sessionStorage.removeItem('nt-correo-alumno');}catch{}
  const ins=caja.querySelector('[data-instalar]');if(ins)ins.hidden=!puedeInstalar();
- const campo=caja.querySelector('#nt-correo');
+ const campo=caja.querySelector('#nt-correo');if(caja.querySelector('#nt-nombre')&&!previo){caja.querySelector('#nt-nombre').focus({preventScroll:true});return;}
  if(previo&&campo&&!campo.value){campo.value=previo;caja.querySelector('#nt-clave')?.focus();}else (caja.querySelector('input')||caja.querySelector('.nt-elegir'))?.focus({preventScroll:true});
 }
 // Cambio de pantalla con transición suave (si el navegador la tiene y la persona no pidió menos movimiento).
@@ -107,13 +156,23 @@ caja.addEventListener('click',async e=>{
  if(r){r.disabled=true;const {error}=await sb.auth.resend({type:'signup',email:r.dataset.reenviar,options:{emailRedirectTo:volverA()}});
   const p=caja.querySelector('.nt-acceso-aviso');p.textContent=error?traducir(error):'Listo: te reenviamos el correo a '+r.dataset.reenviar+'.';p.classList.toggle('error',!!error);r.disabled=false;return;}
  if(e.target.closest('[data-salir]')){await sb.auth.signOut();return;}
- if(e.target.closest('button[data-elegir]')){if(modo==='nueva'||modo==='temporal')return;modo='elegir';transicion(()=>pintarAcceso());return;}
+ const ver=e.target.closest('[data-ver-clave]');
+ if(ver){const mostrar=ver.getAttribute('aria-pressed')!=='true';for(const b of caja.querySelectorAll('[data-ver-clave]')){b.setAttribute('aria-pressed',String(mostrar));b.setAttribute('aria-label',mostrar?'Ocultar contraseña':'Mostrar contraseña');b.innerHTML=icon(mostrar?'eye-off':'eye',{size:18});b.previousElementSibling.type=mostrar?'text':'password';}return;}
+ const pagar=e.target.closest('[data-pagar]');
+ if(pagar){pagar.disabled=true;const p=caja.querySelector('.nt-acceso-aviso');p.classList.remove('error');p.textContent='Abriendo Mercado Pago…';
+  try{const r=await fetch('/api/suscripcion/pagar',{method:'POST'});const d=await r.json().catch(()=>({}));if(!r.ok||!d.url)throw new Error(d.error||'No se pudo abrir el pago.');location.href=d.url;}
+  catch(err){p.textContent=traducir(err);p.classList.add('error');pagar.disabled=false;}return;}
+ const verif=e.target.closest('[data-verificar]');
+ if(verif){verif.disabled=true;if(await revisarPago(1))return;pintarAcceso('Todavía no vemos tu pago. Si acabas de pagar, espera un minuto y vuelve a revisar.',true);return;}
+ if(e.target.closest('button[data-elegir]')){if(modo==='nueva'||modo==='temporal'||modo==='plan')return;modo='elegir';transicion(()=>pintarAcceso());return;}
  const p=e.target.closest('button.nt-elegir[data-publico]');if(p){publico=p.dataset.publico;modo='entrar';try{localStorage.setItem('nt-acceso-perfil',publico);}catch{}transicion(()=>pintarAcceso());return;}
  const b=e.target.closest('button[data-modo]');if(!b)return;modo=b.dataset.modo;transicion(()=>pintarAcceso());});
 caja.addEventListener('submit',async e=>{
  e.preventDefault();
+ const nombre=caja.querySelector('#nt-nombre')?.value.replace(/\s+/g,' ').trim()||'';
  const correo=caja.querySelector('#nt-correo')?.value.trim(),clave=caja.querySelector('#nt-clave')?.value||'',boton=caja.querySelector('button.primary');
  const aviso=(t,err=true)=>{const p=caja.querySelector('.nt-acceso-aviso');p.textContent=t;p.classList.toggle('error',err);};
+ if(caja.querySelector('#nt-nombre')&&nombre.length<2){caja.querySelector('#nt-nombre').focus();return aviso('Escribe tu nombre.');}
  if(modo!=='nueva'&&modo!=='temporal'&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(correo||''))return aviso('Escribe un correo válido.');
  if(modo!=='olvido'&&clave.length<8)return aviso('La contraseña debe tener al menos 8 caracteres.');
  if((modo==='nueva'||modo==='temporal')&&clave!==caja.querySelector('#nt-clave2')?.value)return aviso('Las dos contraseñas no coinciden.');
@@ -131,7 +190,10 @@ caja.addEventListener('submit',async e=>{
    // Sin invitación no se crea una cuenta que quede esperando un correo de confirmación: primero lo invita su profesional.
    if(r.error==='no-invitado'){pintarAcceso('Ese correo todavía no tiene acceso. Pídele a tu profesional que te dé acceso en NuTraining con este mismo correo, o revisa si le diste otro.',true);caja.querySelector('#nt-correo').value=correo;return;}
    if(r.error==='ya-existe'){modo='entrar';pintarAcceso('Ese correo ya tiene cuenta. Entra con tu contraseña o toca «Olvidé mi contraseña».',false,correo);return;}}
-  if(modo==='crear'){const {data,error}=await sb.auth.signUp({email:correo,password:clave,options:{emailRedirectTo:volverA(),data:publico==='alumno'?{rol:'alumno'}:{}}});if(error)throw error;if(!data.session){modo='entrar';pintarAcceso('Te enviamos un correo a '+correo+'. Ábrelo y toca «Confirmar»: entrarás directo.',false,correo);return;}}
+  if(modo==='crear'){const {data,error}=await sb.auth.signUp({email:correo,password:clave,options:{emailRedirectTo:volverA(),data:publico==='alumno'?{rol:'alumno'}:{nombre}}});if(error)throw error;
+   // Supabase no avisa con error si el correo ya tiene cuenta (para no revelarlo): llega un usuario sin identidades.
+   if(data.user&&Array.isArray(data.user.identities)&&!data.user.identities.length){modo='entrar';pintarAcceso('Ese correo ya tiene cuenta. Entra con tu contraseña o toca «Olvidé mi contraseña».',false,correo);caja.querySelector('#nt-correo').value=correo;return;}
+   if(!data.session){modo='revisa';transicion(()=>pintarAcceso('',false,correo));return;}}
   if(modo==='olvido'){const {error}=await sb.auth.resetPasswordForEmail(correo,{redirectTo:location.origin+location.pathname});if(error)throw error;modo='entrar';pintarAcceso('Si ese correo tiene cuenta, te llegará un enlace para crear una nueva contraseña.',false);return;}
   if(modo==='nueva'||modo==='temporal'){const {error}=await sb.auth.updateUser({password:clave,data:{clave_temporal:false}});if(error)throw error;modo='entrar';const {data:{session}}=await sb.auth.getSession();if(session)abrirApp(session);}
  }catch(err){if(/email not confirmed/i.test(String(err?.message||''))){pintarAcceso(traducir(err),true,correo);return;}aviso(traducir(err));}
@@ -176,6 +238,14 @@ function reportarErrores(rol){
  addEventListener('error',e=>{if(e.error||e.message)enviar(e.message||String(e.error),e.error?.stack||`${e.filename||''}:${e.lineno||''}:${e.colno||''}`);});
  addEventListener('unhandledrejection',e=>{const r=e.reason;enviar(r?.message||String(r),r?.stack||'');});
 }
+// Pregunta por el pago (Mercado Pago puede tardar unos segundos). Con acceso, recarga y entra a la consulta.
+async function revisarPago(intentos){
+ for(let i=0;i<intentos;i++){
+  if(i)await new Promise(r=>setTimeout(r,2500));
+  try{const r=await fetch('/api/suscripcion/verificar',{method:'POST'});const d=await r.json().catch(()=>({}));if(d?.suscripcion)plan={...plan,suscripcion:d.suscripcion};if(d?.suscripcion?.acceso){location.replace(location.pathname);return true;}}catch{}
+ }
+ return false;
+}
 let abierta=false;
 async function abrirApp(session){
  if(abierta)return;abierta=true;
@@ -189,6 +259,12 @@ async function abrirApp(session){
  try{const r=await fetch('/api/cuenta');if(r.ok){const c=await r.json();rol=c.rol||'profesional';
   // Cuenta creada por su entrenador con contraseña temporal: primero elige una propia.
   if(c.claveTemporal){abierta=false;modo='temporal';if(rol==='alumno')publico='alumno';mostrarAcceso();pintarAcceso();return;}
+  // Profesional sin plan pagado: no carga la consulta. Al volver de Mercado Pago se revisa el pago antes.
+  if(rol!=='alumno'&&c.suscripcion&&!c.suscripcion.acceso){
+   plan={email:c.email,suscripcion:c.suscripcion};
+   const volvioDePagar=/(^|[?&])pago=listo/.test(location.search.slice(1));
+   if(volvioDePagar){history.replaceState(null,'',location.pathname);if(await revisarPago(4))return;}
+   abierta=false;modo='plan';publico='profesional';mostrarAcceso();pintarAcceso(volvioDePagar?'Mercado Pago todavía está confirmando tu pago. Revisa de nuevo en un minuto.':'',false);return;}
   window.ntCuenta.tambienAlumno=!!c.tambienAlumno;window.ntCuenta.tambienProfesional=!!c.tambienProfesional;window.ntCuenta.admin=!!c.admin;window.ntCuenta.perfil=c.perfil||null;}}catch(e){console.warn('Cuenta:',e);}
  reportarErrores(rol);
  try{localStorage.setItem('nt-acceso-perfil',rol==='alumno'?'alumno':'profesional');}catch{}
@@ -214,7 +290,7 @@ async function abrirApp(session){
 sb.auth.onAuthStateChange((evento,session)=>{
  if(evento==='PASSWORD_RECOVERY'){modo='nueva';mostrarAcceso();pintarAcceso();return;}
  if(evento==='SIGNED_OUT'){location.reload();return;}
- if(session&&modo!=='nueva'&&modo!=='temporal')abrirApp(session);
+ if(session&&modo!=='nueva'&&modo!=='temporal'&&modo!=='plan')abrirApp(session);
 });
 const {data:{session}}=await sb.auth.getSession();
 if(session&&!location.hash.includes('type=recovery'))abrirApp(session);else if(!session)mostrarAcceso();

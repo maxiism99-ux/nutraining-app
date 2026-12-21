@@ -135,3 +135,7 @@ img.al-chat-sello{object-fit:cover;border-radius:50%}
  .ad-panel{flex-direction:column;align-items:stretch}
  .nt-admin .nt-hub-cab .ad-boton{align-self:flex-start}
 }
+/* Plan de cada consulta (acceso dado por pago o a mano) */
+.ad-acceso{margin:0 0 10px}
+.ad-acceso-botones{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.ad-acceso-botones .ad-boton:disabled{opacity:.45;cursor:default}

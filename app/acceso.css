@@ -157,3 +157,39 @@ body.nt-sin-sesion{margin:0}
 .nt-ios-compartir{display:inline-grid;place-items:center;width:22px;height:22px;border:1px solid currentColor;border-radius:5px;font-size:13px}
 .nt-instalar-ok{width:100%;min-height:46px;border:0;border-radius:4px;background:#252724;color:#f3efe6;font:inherit;font-weight:600;cursor:pointer}
 :root[data-theme=dark] .nt-instalar-ok{background:#f3efe6;color:#202321}
+
+/* ── Registro en tres pasos: cuenta, correo y plan ── */
+.nt-pasos{display:flex;gap:6px;margin:0 0 18px;padding:0;list-style:none;font-size:12.5px;color:var(--nt-muted,#63685f)}
+.nt-pasos li{display:flex;align-items:center;gap:6px;flex:1;min-width:0;padding-top:8px;border-top:2px solid var(--nt-line,#d6d4c9);line-height:1.25}
+.nt-pasos li span{display:grid;place-items:center;flex:none;width:20px;height:20px;border-radius:50%;border:1px solid currentColor;font-size:11px;font-weight:600}
+.nt-pasos li.actual{color:var(--nt-ink,#252724);font-weight:600;border-top-color:var(--area-action,#172a3d)}
+.nt-pasos li.actual span{background:var(--area-action,#172a3d);border-color:var(--area-action,#172a3d);color:var(--action-ink,#f3efe6)}
+.nt-pasos li.hecho{border-top-color:var(--area-action,#172a3d)}
+.nt-pasos li.hecho span{border-color:var(--area-action,#172a3d);color:var(--area-action,#172a3d)}
+@media(max-width:420px){.nt-pasos li:not(.actual){font-size:0;gap:0}.nt-pasos li:not(.actual) span{font-size:11px}}
+
+/* Contraseña con botón para mostrarla */
+.nt-clave-campo{position:relative}
+.nt-clave-campo input{padding-right:48px}
+.nt-ver-clave{position:absolute;right:2px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:4px;background:none;color:var(--nt-muted,#63685f);cursor:pointer}
+.nt-ver-clave:hover{color:var(--nt-ink,#252724)}
+.nt-ver-clave:focus-visible{outline:2px solid var(--area-action,#172a3d);outline-offset:-2px}
+.nt-acceso-ayuda{display:flex;align-items:center;gap:6px;margin:6px 0 0;font-size:12.5px;line-height:1.4;color:var(--nt-muted,#63685f)}
+.nt-acceso-legal a{color:inherit;text-underline-offset:2px}
+
+/* «Revisa tu correo» y «Activa tu plan» */
+.nt-acceso-icono{display:grid;place-items:center;width:52px;height:52px;margin-bottom:6px;border-radius:50%;background:var(--nt-raised,#ece7dc);color:var(--area-action,#172a3d)}
+.nt-plan-tarjeta{margin:0 0 4px;padding:18px 18px 16px;border:1px solid var(--nt-line,#d6d4c9);border-radius:4px;background:var(--nt-surface,#fbf8f1)}
+.nt-plan-precio{display:flex;align-items:baseline;gap:6px;margin-bottom:12px}
+.nt-plan-precio b{font-size:30px;font-weight:600;letter-spacing:-1px;font-variant-numeric:tabular-nums;color:var(--nt-ink,#252724)}
+.nt-plan-precio span{font-size:14px;color:var(--nt-muted,#63685f)}
+.nt-plan-tarjeta ul{display:grid;gap:9px;margin:0;padding:0;list-style:none}
+.nt-plan-tarjeta li{display:flex;align-items:flex-start;gap:10px;font-size:14px;line-height:1.4}
+.nt-plan-tarjeta li svg{flex:none;margin-top:1px;color:var(--area-action,#172a3d)}
+.nt-acceso-caja a.primary{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;margin-top:24px;padding:14px;border-radius:4px;background:var(--area-action,#172a3d);color:var(--action-ink,#f3efe6);font-weight:600;font-size:15px;text-decoration:none}
+.nt-acceso-caja a.primary:hover{filter:brightness(1.12)}
+.nt-acceso-caja a.primary:focus-visible{outline:2px solid var(--area-action,#172a3d);outline-offset:3px}
+.nt-plan-seguro{justify-content:center}
+:root[data-theme=dark] .nt-plan-tarjeta{background:rgba(0,0,0,.12)}
+html.nt-glass .nt-acceso-caja a.primary{border-radius:999px}
+html.nt-glass .nt-plan-tarjeta{border-radius:18px}
