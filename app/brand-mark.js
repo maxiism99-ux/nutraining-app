@@ -10,7 +10,7 @@ export function withTransition(fn){
  const quiet=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
  if(quiet||!document.startViewTransition||document.visibilityState!=='visible')return fn();
  let out;const raiz=document.documentElement;raiz.classList.add('nt-vt');
- const t=document.startViewTransition(()=>{out=fn();});t.finished.finally(()=>raiz.classList.remove('nt-vt'));return out;
+ const t=document.startViewTransition(()=>{out=fn();});for(const x of [t.ready,t.updateCallbackDone])x?.catch(()=>{});t.finished.catch(()=>{}).finally(()=>raiz.classList.remove('nt-vt'));return out;
 }
 
 // Las cifras del panel corren hasta su valor al abrir la sección (solo números enteros; el texto final no cambia).

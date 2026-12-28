@@ -10,7 +10,7 @@ const ENLACE_CREAR=ENLACE+'#crear';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nombreCorto=n=>String(n||'').trim().split(/\s+/)[0]||'';
 const iniciales=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(p=>p[0]||'').join('').toUpperCase()||'?';
-const fecha=iso=>{try{return new Date(iso).toLocaleDateString('es-CL',{day:'numeric',month:'short',year:'numeric'});}catch{return '';}};
+const fecha=iso=>{try{return new Date(/^\d{4}-\d{2}-\d{2}$/.test(iso)?iso+'T12:00:00':iso).toLocaleDateString('es-CL',{day:'numeric',month:'short',year:'numeric'});}catch{return '';}};
 const pedir=async(ruta,opciones={})=>{const r=await fetch(ruta,{...opciones,headers:{'Content-Type':'application/json'}});const d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(d.error||'No se pudo completar.'),{datos:d});return d;};
 const invitacion=a=>`Hola ${nombreCorto(a.nombre)}. Ya puedes ver tu plan de entrenamiento y alimentación en NuTraining.\n\n${a.invitado?`1. Entra a ${ENLACE}\n2. Toca «Recibir un enlace por correo» y escribe ${a.email}\n3. Abre el correo que te llega y toca «Entrar a mi plan».`:`1. Entra a ${ENLACE_CREAR}\n2. Crea tu cuenta con este correo: ${a.email}\n3. Listo: entras directo y ves tu plan.`}\n\nTus sesiones aparecen día por día, con el video de cada ejercicio, junto a tu pauta de alimentación.`;
 const mensajeClave=(nombre,email,clave)=>`Hola ${nombreCorto(nombre)}. Ya tienes tu cuenta en NuTraining para ver tu entrenamiento y tu alimentación.\n\nEntra a: ${ENLACE}\nCorreo: ${email}\nContraseña temporal: ${clave}\n\nAl entrar te pedirá crear una contraseña propia.`;
@@ -95,7 +95,7 @@ function tarjeta(a){
    <div class="nt-alumnos-quien"><strong>${esc(a.nombre)}${m?.total?` <button type="button" class="nt-hub-msj${m.noLeidos?' es-nuevo':''}" data-mensajes aria-label="Mensajes de ${esc(a.nombre)}: ${m.noLeidos} sin leer">${icon('message-circle',{size:16})}${m.noLeidos?m.noLeidos+' nuevo'+(m.noLeidos===1?'':'s'):m.total}</button>`:''}</strong>
     ${ed?`<form class="nt-hub-correo" data-correo-form="${esc(a.id)}" novalidate><label class="sr-only" for="nt-correo-${esc(a.id)}">Nuevo correo de ${esc(a.nombre)}</label><input id="nt-correo-${esc(a.id)}" type="email" value="${esc(a.email)}" autocomplete="off" required><button type="submit" class="primary">Guardar</button><button type="button" class="quiet" data-cancelar-correo>Cancelar</button></form>`
      :`<span class="nt-hub-email"><span>${esc(a.email)}</span><button type="button" class="nt-hub-editar" data-editar="${esc(a.id)}" aria-label="Cambiar el correo de ${esc(a.nombre)}">Cambiar</button></span>`}
-    ${a.activo?`<span class="nt-alumnos-estado es-activo">${icon('circle-check',{size:16})}Cuenta activa${a.desde?` · desde ${esc(fecha(a.desde))}`:''}</span>`:`<span class="nt-alumnos-estado">${icon('clock',{size:16})}${a.invitado?`Invitación enviada el ${esc(fecha(a.invitado))}`:'Falta que entre por primera vez'}</span>`}
+    ${a.activo?`<span class="nt-alumnos-estado es-activo">${icon('circle-check',{size:16})}Usa la app</span>`:`<span class="nt-alumnos-estado">${icon('clock',{size:16})}${a.invitado?`Invitación enviada el ${esc(fecha(a.invitado))}`:'Falta que entre por primera vez'}</span>`}
    </div>
   </div>
   <div class="nt-fila-areas">${estadoAreas(a)}

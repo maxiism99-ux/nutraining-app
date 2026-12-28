@@ -136,3 +136,15 @@ img.al-chat-sello{object-fit:cover;border-radius:50%}
  .nt-admin .nt-hub-cab .ad-boton{align-self:flex-start}
 }
 .ad-funcion{display:grid;gap:16px}.ad-funcion h3{margin:0}.ad-funcion p{margin:4px 0 0}.ad-funcion-planes{display:grid;gap:12px}.ad-funcion form{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;padding-top:12px;border-top:1px solid var(--nt-line)}.ad-funcion label,.ad-plan{display:grid;gap:5px;font-size:13px}.ad-funcion .ad-marca{display:flex;align-items:center;gap:9px;min-height:44px;min-width:150px;font-size:15px}.ad-funcion .ad-marca input{width:18px;height:18px}.ad-funcion input[type=number]{width:140px;min-height:44px}.ad-plan{max-width:240px;margin-bottom:14px}.ad-plan select{min-height:44px}
+
+/* Consulta de ejemplo */
+.nt-admin .ad-demo{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:var(--nt-raised,#ece8de);color:inherit;font-size:12px;font-style:normal;font-weight:600;vertical-align:middle}
+:root[data-theme=dark] .nt-admin .ad-demo{background:#3a4038}
+.nt-admin .ad-demo-panel{display:grid;gap:12px}
+.nt-admin .ad-demo-panel p{margin:0;font-size:14px;line-height:1.45}
+.nt-admin .ad-demo-panel p:empty{display:none}
+.nt-admin .ad-demo-acciones{display:flex;flex-wrap:wrap;align-items:end;gap:8px}
+.nt-admin .ad-demo-acciones label{display:grid;gap:4px;font-size:13px}
+.nt-admin .ad-demo-acciones select{min-height:44px;font-size:16px}
+.nt-admin .ad-demo-clave code{font-size:16px;font-weight:700;user-select:all}
+@media(max-width:760px){.nt-admin .ad-demo-acciones>*{width:100%}}

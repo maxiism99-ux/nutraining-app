@@ -144,3 +144,17 @@
 
 [data-rapido-pasos]:empty{display:none}
 @media(max-width:700px){[data-rapido-pasos]{order:2}}
+
+/* Inicio: primero lo de hoy; las cifras y el resto de las pantallas quedan más abajo. */
+[data-rapido-cifras]:empty{display:none}
+.nt-rapido-todo>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;cursor:pointer;list-style:none}.nt-rapido-todo>summary::-webkit-details-marker{display:none}
+.nt-rapido-todo>summary span{display:grid;gap:2px}.nt-rapido-todo>summary b{font-size:17px;font-weight:600}.nt-rapido-todo>summary small{color:var(--nt-muted);font-size:13px}
+.nt-rapido-todo[open]>summary>svg{transform:rotate(180deg)}.nt-rapido-todo[open]>summary{margin-bottom:14px}
+.nt-rapido .nt-rapido-todo{padding-block:14px}
+.nt-rapido-lado{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.nt-rapido-cuerpo{grid-template-columns:minmax(0,1fr)!important}
+.nt-rapido-urgente b{font-variant-numeric:tabular-nums}
+@media(max-width:760px){.nt-rapido-lado{grid-template-columns:minmax(0,1fr)}
+ .nt-rapido-buscar-fijo{order:1}.nt-rapido-urgentes{order:1}.nt-rapido [data-rapido-resumen]{order:2}.nt-rapido-accesos{order:3}.nt-rapido [data-rapido-pasos]{order:3}.nt-rapido-cuerpo{order:4}.nt-rapido [data-rapido-cifras]{order:5}.nt-rapido-todo{order:6}
+ .nt-rapido-urgentes-fila{flex-wrap:wrap;overflow:visible;margin:0;padding:0}}
+@media(max-width:760px){.nt-rapido-urgentes-fila{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}[data-rapido-urgentes]{display:contents}.nt-rapido-urgente{width:100%;min-width:0;padding-inline:8px 10px;white-space:normal;text-align:left;line-height:1.2}.nt-rapido-urgente>svg{margin-left:auto;flex:none}}
+.pp-lista:has(li:only-child){grid-template-columns:minmax(0,1fr)}

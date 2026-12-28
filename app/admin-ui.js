@@ -42,7 +42,7 @@ function filaEntrenador(e){
  const nombre=e.nombre||e.email||'Sin cuenta dueña';
  return `<li><button type="button" class="ad-persona${abierto===e.id?' es-abierto':''}" data-ad-entrenador="${esc(e.id)}" aria-expanded="${abierto===e.id}">
   ${avatar({nombre:e.nombre,foto:e.foto},e.email,40)}
-  <span class="ad-persona-txt"><b>${esc(nombre)}</b><span>${esc(e.consulta)}${e.especialidad?` · ${esc(e.especialidad)}`:''}</span>${e.nombre?`<span class="ad-correo">${esc(e.email)}</span>`:''}</span>
+  <span class="ad-persona-txt"><b>${esc(nombre)}${e.demo?' <em class="ad-demo">Ejemplo</em>':''}</b><span>${esc(e.consulta)}${e.especialidad?` · ${esc(e.especialidad)}`:''}</span>${e.nombre?`<span class="ad-correo">${esc(e.email)}</span>`:''}</span>
   <span class="ad-cifras"><span><b>${e.fichas}</b> ${e.fichas===1?'ficha':'fichas'}</span><span><b>${e.activos}</b>/${e.alumnos} alumnos</span></span>
   <span class="ad-cuando">${esc(hace(e.ultimaVisita))}</span>
   ${icon(abierto===e.id?'chevron-up':'chevron-down',{size:16})}</button>
@@ -57,7 +57,11 @@ function pintarDetalle(d){
   :'<p class="ad-vacio">Aún no le da acceso a ningún alumno.</p>';
  const mails=d.correos.length?`<h3>Últimos correos de esta consulta</h3><ul class="ad-mini">${d.correos.slice(0,5).map(c=>`<li><b>${esc(c.para)}</b><span>${esc(TIPOS[c.tipo]||c.tipo)} · ${esc(fechaHora(c.fecha))}${c.ok?'':` · <em class="ad-mal">no se envió</em>`}</span></li>`).join('')}</ul>`:'';
  const e=entrenadores.find(x=>x.id===abierto),plan=planes&&e?`<label class="ad-plan">Plan de NuTraining<select data-ad-plan-de="${esc(e.id)}">${planes.planes.map(p=>`<option value="${esc(p.id)}" ${p.id===(e.plan||'gratis')?'selected':''}>${esc(p.nombre)}</option>`).join('')}</select></label>`:'';
- return `${plan}${equipo}<h3>Alumnos <span>${d.alumnos.length}</span></h3>${alumnos}${mails}`;
+ const con=d.alumnos.filter(a=>a.cuenta&&a.ficha),demo=d.demo?`<div class="ad-panel ad-demo-panel"><p><b>Datos ficticios.</b> No cuentan en las cifras de arriba y nadie recibe correos. Al mirarla no se guardan cambios.</p>
+  <div class="ad-demo-acciones"><button type="button" class="ad-boton es-fuerte" data-ad-ver="">${icon('eye',{size:16})}<span>Ver como profesional</span></button>${con.length?`<label>Alumno<select data-ad-alumno>${con.map(a=>`<option value="${esc(a.ficha)}">${esc(a.nombre)}</option>`).join('')}</select></label><button type="button" class="ad-boton" data-ad-ver="alumno">${icon('smartphone',{size:16})}<span>Ver como alumno</span></button>`:''}</div>
+  <p>Para entrar y probar con cambios, crea una clave. Se muestra una sola vez.</p>
+  <div class="ad-demo-acciones"><button type="button" class="ad-boton" data-ad-clave="">${icon('key-round',{size:16})}<span>Clave del profesional</span></button>${con.length?`<button type="button" class="ad-boton" data-ad-clave="alumno">${icon('key-round',{size:16})}<span>Clave del alumno elegido</span></button>`:''}</div><p class="ad-demo-clave" role="status"></p></div>`:'';
+ return `${demo}${plan}${equipo}<h3>Alumnos <span>${d.alumnos.length}</span></h3>${alumnos}${mails}`;
 }
 function pintarEntrenadores(){
  const q=buscar.trim().toLowerCase(),lista=entrenadores.filter(e=>!q||[e.nombre,e.email,e.consulta,e.especialidad].join(' ').toLowerCase().includes(q));
@@ -111,6 +115,9 @@ hub.addEventListener('click',async e=>{
  if(t.hasAttribute('data-ad-recargar')){await cargar();aviso('Datos actualizados.');return;}
  if(t.dataset.adEntrenador){const id=t.dataset.adEntrenador;if(abierto===id){abierto=null;detalle=null;pintar();return;}
   abierto=id;detalle=null;pintar();try{detalle=await pedir('/api/admin/entrenadores/'+id);}catch(err){aviso(err.message,true);}pintar();hub.querySelector(`[data-ad-entrenador="${CSS.escape(id)}"]`)?.focus();return;}
+ const elegido=()=>hub.querySelector('[data-ad-alumno]')?.value||'';
+ if(t.dataset.adVer!==undefined){window.open(location.pathname+'?ver='+abierto+(t.dataset.adVer?'/'+elegido():''),'_blank','noopener');return;}
+ if(t.dataset.adClave!==undefined){t.disabled=true;const caja=hub.querySelector('.ad-demo-clave');try{const r=await pedir(`/api/admin/demo/${abierto}/clave`,{method:'POST',body:JSON.stringify({paciente:t.dataset.adClave?elegido():''})});caja.innerHTML=`Entra en una ventana privada con <b>${esc(r.email)}</b> y la clave <code>${esc(r.clave)}</code>. Al entrar te pedirá crear la tuya.`;}catch(err){caja.textContent=err.message;}t.disabled=false;return;}
  if(t.hasAttribute('data-ad-prueba')){t.disabled=true;try{const d=await pedir('/api/admin/correos/prueba',{method:'POST'});aviso(`Correo de prueba enviado a ${d.enviado}. Revisa tu bandeja (y la carpeta de spam).`);}catch(err){aviso(err.message,true);}await cargar();return;}
  if(t.dataset.adResolver){t.disabled=true;try{await pedir(`/api/admin/errores/${t.dataset.adResolver}/resuelto`,{method:'POST'});aviso('Marcado como resuelto. Si vuelve a pasar, se reabre solo.');}catch(err){aviso(err.message,true);}await cargar();}
 });

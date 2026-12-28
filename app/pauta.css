@@ -54,3 +54,49 @@ html body #meal-table .pauta-grupo{flex-direction:column;align-items:center;gap:
 .pi{display:grid;gap:14px}.pi label{display:grid;gap:5px;font-size:13px;font-weight:500;color:var(--nt-muted)}.pi textarea{width:100%;padding:9px 10px;font-size:14px}
 .pi-molde{padding-top:16px;border-top:1px solid var(--nt-line)}.pi-molde h3{margin:0 0 12px;font-size:17px}.pi-molde>p{font-size:14px;line-height:1.55}.pi-pa{margin:0;padding:0;grid-template-columns:repeat(2,minmax(0,1fr))}
 .pi-comidas{margin:14px 0 0;padding:0;list-style:none}.pi-comidas li{display:grid;gap:3px;padding:10px 0;border-top:1px solid var(--nt-line);font-size:14px}.pi-comidas small{font-size:13.5px;color:var(--nt-muted);line-height:1.5}
+
+/* Cada comida es una fila de porciones y, debajo, su preparación a todo el ancho. */
+html body #meal-table .pauta-fila td{border-bottom:0!important;padding-bottom:4px!important}
+html body #meal-table .pauta-fila-prep td{padding:0 10px 12px 16px!important;text-align:left}
+html body #meal-table .pauta-fila-prep textarea{min-height:44px!important;padding:11px 12px!important;font-size:14px!important;line-height:1.4;resize:vertical;field-sizing:content}
+html body #meal-table .pauta-col-comida{width:250px}
+html body #meal-table .pauta-kcal{color:var(--nt-ink);font-weight:600;font-size:15px}
+#meal-table .meal-actions{display:flex;flex-direction:row!important;grid-row:1/2!important}
+#meal-table .pauta-icono{opacity:.75!important}#meal-table .pauta-icono:disabled{opacity:.25!important}
+.pauta-ver-todos{min-height:28px!important}
+#table-status:not(:empty){font-weight:500}
+/* Sin comidas todavía: solo se ve el paso que falta. */
+#meals.es-vacia>:not(.section-top,#meal-empty,#pauta-ia,#table-status){display:none!important}
+#meals.es-vacia .section-top .actions>:not(#pauta-plantillas){display:none}
+#meal-empty{padding:28px!important}#meal-empty h2{font-size:22px}#meal-empty button{min-height:48px}#meal-empty button[hidden]{display:none!important}
+#meal-empty.es-urgente{border:1.5px solid var(--warn-ink,#854a37)!important}
+#pauta-recetas .pr-caja{margin:12px 0 0!important}
+#meals #pauta-equivalences{margin-top:8px}
+@media(max-width:760px){
+ #meals .section-top .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}#meals .section-top .actions button{width:100%;min-height:44px;justify-content:center}
+ #meals.es-vacia .section-top .actions{grid-template-columns:1fr}
+ html body #meal-table-wrap{border:0!important;background:none!important;box-shadow:none!important;overflow:visible!important;backdrop-filter:none}
+ html body #meal-table{display:block;min-width:0!important;width:100%}
+ #meal-table colgroup,#meal-table thead,#meal-table .pauta-total,#meal-table .pauta-objetivo{display:none!important}
+ #meal-table tbody,#meal-table tfoot{display:block}
+ html body #meal-table .pauta-fila{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px;padding:14px 14px 10px;border:1px solid var(--nt-line);border-bottom:0;border-radius:16px 16px 0 0;background:var(--nt-surface)}
+ html body #meal-table .pauta-fila-prep{display:block;margin-bottom:14px;padding:0 14px 14px;border:1px solid var(--nt-line);border-top:0;border-radius:0 0 16px 16px;background:var(--nt-surface)}
+ html body #meal-table :is(.pauta-fila,.pauta-fila-prep) td{display:block!important;padding:0!important;background:none!important}
+ html body #meal-table .pauta-fila .meal-name{grid-column:1/-1;display:block!important}
+ html body #meal-table .portion-cell{display:flex!important;flex-direction:column;justify-content:flex-end;gap:4px}
+ html body #meal-table :is(.portion-cell,.pauta-kcal)::before{content:attr(data-l);display:block;color:var(--nt-muted);font-size:12px;font-weight:400;line-height:1.2;text-align:left}
+ html body #meal-table .portion-cell input{max-width:none!important;min-height:44px!important;font-size:16px!important}
+ html body #meal-table .pauta-kcal{grid-column:1/-1;text-align:right}html body #meal-table .pauta-kcal::after{content:" kcal"}
+ html body #meal-table .pauta-nombre{grid-column:1/-1;width:100%!important;max-width:none!important;font-size:17px!important;min-height:44px!important;border-color:var(--nt-line)!important}
+ html body #meal-table .pauta-fila>td.meal-name{width:auto!important;min-width:0!important}html body #meal-table .pauta-horas input{flex:0 1 auto!important}
+ html body #meal-table .pauta-comida{grid-template-columns:minmax(0,1fr) auto;width:100%!important}
+ html body #meal-table .pauta-horas{grid-column:1;grid-row:2;padding:0}html body #meal-table .pauta-horas input{min-height:44px!important;width:128px!important;padding:0 6px!important;font-size:16px!important;border-color:var(--nt-line)!important}
+ html body #meal-table .meal-actions{grid-column:2;grid-row:2!important;justify-content:flex-end}
+ html body #meal-table .pauta-icono{width:44px;height:44px;min-height:44px!important}html body #meal-table .pauta-icono[data-up],html body #meal-table .pauta-icono[data-down]{display:none!important}
+ html body #meal-table .pauta-diferencia{display:block;padding:6px 14px;border:1px solid var(--nt-line);border-radius:16px;background:var(--nt-surface)!important}
+ html body #meal-table .pauta-diferencia th{display:block;padding:8px 0!important;border:0!important;font-size:15px!important}
+ html body #meal-table .pauta-diferencia td{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:9px 0!important;border:0!important;border-top:1px solid var(--nt-line)!important;font-size:14px!important;text-align:right}
+ html body #meal-table .pauta-diferencia td::before{content:attr(data-l);color:var(--nt-ink);font-weight:500;text-align:left}
+ html body #meal-table .pauta-diferencia td::after{content:attr(data-de);order:-1;grid-column:2;color:var(--nt-muted);font-weight:400}
+ html body #meal-table .pauta-diferencia td::before{order:-2}
+}

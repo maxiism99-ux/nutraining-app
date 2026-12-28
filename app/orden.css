@@ -129,3 +129,11 @@ html body .nt-agenda .nt-add-day:hover{background:var(--nt-raised,#f3efe6)!impor
  html body .nt-calendar.week .nt-session-tools{justify-content:flex-end;padding:2px 4px}
  html body .nt-calendar.week .nt-add-day{min-height:40px}
 }
+
+/* Planificación con todos los pacientes: una tarjeta corta por sesión, con el nombre primero. */
+html body .nt-session.es-general .nt-session-open{display:flex!important;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px!important;min-height:44px}
+html body .nt-session.es-general .nt-session-open>small{order:-1;margin:0;font-size:15px!important;font-weight:600;color:var(--nt-ink)!important;line-height:1.25}
+html body .nt-session.es-general h3{margin:0!important;font-size:13.5px!important;font-weight:400;color:var(--nt-ink)}
+html body .nt-session.es-general .nt-session-type{font-size:12.5px;color:var(--nt-muted)}
+html body .nt-session.es-general :is(.nt-session-tools,.nt-session-grip){display:none!important}
+html body .nt-session.es-general.published .nt-badge{display:none!important}

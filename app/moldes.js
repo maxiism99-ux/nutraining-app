@@ -3,7 +3,7 @@
 import {groups,distributeExchanges,defaultMealTimes} from './core.js';
 import {tiposDia,suplementos} from './metricas-deportivas.js';
 
-const fallo=t=>{throw new Error(t||'Revisa los moldes de la pauta. Hay un valor fuera de rango.');};
+const fallo=t=>{throw new Error(t||'Revisa los tipos de día de la pauta. Hay un valor fuera de rango.');};
 const obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const texto=(v,max)=>{if(v===undefined||v===null)return '';if(typeof v!=='string'||v.length>max)fallo();return v;};
 const aMin=h=>Number(h.slice(0,2))*60+Number(h.slice(3)),aHora=m=>{const x=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0');};
@@ -18,7 +18,7 @@ export function validarMoldes(raw,{comidas,porciones}){
  if(raw===undefined||raw===null)return moldesVacios();
  if(!obj(raw)||!Array.isArray(raw.lista)||raw.lista.length>MAX_MOLDES||!Array.isArray(raw.dias)||raw.dias.length!==7)fallo();
  const cifra=(v,max)=>{const n=Number(v);if(typeof v==='boolean'||!Number.isFinite(n)||n<0||n>max)fallo();return n;};
- const lista=raw.lista.map(m=>{if(!obj(m)||!/^[a-z0-9-]{1,40}$/.test(m.id||''))fallo();const nombre=texto(m.nombre,60).trim();if(!nombre)fallo('Ponle un nombre a cada molde.');
+ const lista=raw.lista.map(m=>{if(!obj(m)||!/^[a-z0-9-]{1,40}$/.test(m.id||''))fallo();const nombre=texto(m.nombre,60).trim();if(!nombre)fallo('Ponle un nombre a cada tipo de día.');
   if(m.tipo&&!tiposDia.some(t=>t.id===m.tipo))fallo();
   const o=m.objetivo;if(o!==undefined&&o!==null&&!obj(o))fallo();
   return {id:m.id,nombre,tipo:m.tipo||'',alDia:m.alDia===true,counts:porciones(m.counts),meals:comidas(m.meals),objetivo:o?{k:cifra(o.k,20000),...Object.fromEntries(['c','p','f'].map(k=>[k,cifra(o[k],3000)])),...Object.fromEntries(['cho','pro','fat'].map(k=>[k,cifra(o[k],100)]))}:null};});

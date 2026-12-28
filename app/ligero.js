@@ -6,7 +6,7 @@ import {icon} from './icons.js';
 const ICONO={
  'Ficha':'contact','Planificar':'calendar-days','Nutrición':'apple','Quitar':'archive','Datos':'pencil','Historial':'history',
  'Editar':'pencil','Retirar':'archive','Actualizar':'refresh-cw','Papelera':'trash-2','Restaurar':'rotate-ccw',
- 'Volver a entrenamiento':'undo-2','Volver a nutrición':'undo-2','Eliminar':'trash-2','Borrar':'trash-2','Borrar para siempre':'trash-2',
+ 'Sumar entrenamiento':'plus','Sumar nutrición':'plus','Eliminar':'trash-2','Borrar':'trash-2','Borrar para siempre':'trash-2',
  'Duplicar':'copy','Descargar':'download','Imprimir':'printer','Ver video':'play','Abrir':'arrow-right','Ver':'eye','Añadir sesión':'plus'
 };
 // Dónde se compacta: acciones de filas, de tarjetas de lista y botones de herramientas.

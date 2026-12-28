@@ -10,6 +10,12 @@ const root=document.documentElement;
 const sb=createClient(CONFIG.supabaseUrl,CONFIG.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 window.ntSupabase=sb;
 
+// Administración mirando la consulta de ejemplo (?ver=<consulta> o ?ver=<consulta>/<ficha>): vale solo en esta pestaña.
+const mirando=(()=>{try{const v=new URLSearchParams(location.search).get('ver');if(v!==null){if(/^[0-9a-f-]{36}(\/[a-zA-Z0-9-]{1,80})?$/.test(v))sessionStorage.setItem('nt-ver',v);else sessionStorage.removeItem('nt-ver');}return sessionStorage.getItem('nt-ver')||'';}catch{return '';}})();
+if(mirando){window.ntMirando=mirando;document.documentElement.classList.add('nt-mirando');
+ const f=document.createElement('div');f.className='nt-mirando-franja';f.setAttribute('role','status');f.innerHTML=`<span><b>Consulta de ejemplo</b> ${mirando.includes('/')?'vista como alumno':'vista como profesional'}. Puedes recorrerla, pero no se guardan cambios.</span><button type="button">Salir</button>`;
+ f.querySelector('button').addEventListener('click',()=>{try{sessionStorage.removeItem('nt-ver');}catch{}location.replace(location.pathname);});document.body.prepend(f);}
+
 // Todo pedido a /api/... va a la API con la sesión.
 const fetchOriginal=window.fetch.bind(window);
 function perfilElegido(){try{return localStorage.getItem('nt-perfil-activo')||'';}catch{return '';}}
@@ -25,7 +31,8 @@ window.fetch=async function(input,init={}){
   // La API corre en la misma región que la base de datos: cada consulta tarda ~1 ms en vez de ~150 ms.
   if(CONFIG.region)headers.set('x-region',CONFIG.region);
   // Profesional que también es alumno: elige qué ver (lo guarda este equipo).
-  if(perfilElegido()==='alumno')headers.set('x-nt-perfil','alumno');
+  if(mirando)headers.set('x-nt-ver',mirando);
+  else if(perfilElegido()==='alumno')headers.set('x-nt-perfil','alumno');
   const r=await fetchOriginal(CONFIG.api+raw,{...init,method:init.method||(input instanceof Request?input.method:'GET'),headers});
   if(r.status===401){mostrarAcceso('Tu sesión terminó. Vuelve a entrar.');}
   return r;
@@ -203,7 +210,10 @@ function reportarErrores(rol){
   const clave=m+'|'+String(detalle||'').split('\n')[0];if(vistos.has(clave)||enviados>=10)return;vistos.add(clave);enviados++;
   fetch('/api/errores',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mensaje:m,detalle:String(detalle||'').slice(0,2000),ruta:(location.pathname+location.search).slice(0,200)+(rol==='alumno'?'':' · '+(document.querySelector('.office-rail nav button.active')?.textContent.trim()||''))})}).catch(()=>{});};
  addEventListener('error',e=>{if(e.error||e.message)enviar(e.message||String(e.error),e.error?.stack||`${e.filename||''}:${e.lineno||''}:${e.colno||''}`);});
- addEventListener('unhandledrejection',e=>{const r=e.reason;enviar(r?.message||String(r),r?.stack||'');});
+ addEventListener('unhandledrejection',e=>{const r=e.reason;
+  // Una animación entre pantallas que se corta al navegar rápido no es una falla.
+  if(/^(Transition was|Skipped ViewTransition)/i.test(r?.message||'')){e.preventDefault();return;}
+  enviar(r?.message||String(r),r?.stack||'');});
 }
 let abierta=false;
 async function abrirApp(session){

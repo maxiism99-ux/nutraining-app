@@ -167,3 +167,5 @@ html.nt-glass #nt-alumno .al-macros li{border-radius:14px!important}
 html.nt-glass #nt-alumno .al-grupo{border:0!important;border-radius:14px!important;background:rgb(var(--lg-area) / .05)!important}
 html.nt-glass[data-theme=dark] #nt-alumno .al-grupo{background:rgb(var(--lg-luz) / .05)!important}
 html.nt-glass #nt-alumno .al-grupo+.al-grupo{margin-top:0}
+
+html[data-theme=dark] .nt-hub .nt-hub-nuevo:not(.primary){background-color:#3a4038!important;color:#f3efe6!important}

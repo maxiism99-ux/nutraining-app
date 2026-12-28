@@ -105,7 +105,7 @@
  .nt-table:has(.nt-person-link) td:nth-child(3){font-size:13px;color:var(--nt-muted)}
  .nt-table:has(.nt-person-link) td:nth-child(3):before{content:'Próximo control: '}
  .nt-table:has(.nt-person-link) td:nth-child(4){font-size:13px;color:var(--nt-muted);text-align:right}
- .nt-table:has(.nt-person-link) td:nth-child(4):after{content:' prog.'}
+ .nt-table:has(.nt-person-link) td:nth-child(4),.nt-table:has(.nt-person-link) td:nth-child(3):has(.nt-muted){display:none}
  .nt-table:has(.nt-person-link) td:nth-child(5){grid-column:1/-1;border-top:1px solid var(--nt-line)!important;padding-top:6px!important}
  .nt-table:has(.nt-person-link) td:nth-child(5) .nt-actions{display:flex;flex-wrap:wrap;gap:4px}
  .nt-table:has(.nt-person-link) td:nth-child(5) .nt-actions button{min-height:44px}

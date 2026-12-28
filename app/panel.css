@@ -361,3 +361,10 @@ dialog.nt-chat .nt-burbuja.es-mia button:focus-visible{outline-color:currentColo
  dialog.nt-chat button.nt-quitar{width:40px;height:40px}
  dialog.nt-chat .nt-msj-acciones button{min-height:40px}
 }
+/* Administración mirando la consulta de ejemplo */
+.nt-mirando-franja{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 32px);padding:8px 8px 8px 16px;border-radius:8px;background:#252724;color:#fff;font-size:14px;line-height:1.35;box-shadow:0 6px 24px rgb(0 0 0/.28)}
+.nt-mirando-franja button{flex:none;min-height:44px;padding:0 16px;border:1px solid #8b9085;border-radius:6px;background:transparent;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+:root[data-theme=dark] .nt-mirando-franja{background:#f3efe6;color:#252724}
+:root[data-theme=dark] .nt-mirando-franja button{color:#252724;border-color:#6b7067}
+.nt-mirando body{padding-bottom:84px}
+@media(max-width:760px){.nt-mirando-franja{bottom:calc(84px + env(safe-area-inset-bottom,0px));font-size:13px}.nt-mirando body{padding-bottom:150px}}
