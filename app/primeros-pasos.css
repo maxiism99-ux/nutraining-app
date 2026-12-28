@@ -1,0 +1,27 @@
+/* Primeros pasos en Inicio. */
+.pp{display:grid;gap:14px;padding:20px 22px;border:1px solid var(--lg-borde,var(--nt-line));border-radius:20px;background:var(--lg-carta,var(--nt-surface));color:var(--nt-ink)}
+.pp h2{margin:0;font-size:1.15rem;font-weight:600}
+.pp p{margin:4px 0 0;color:var(--nt-muted);font-size:.95rem;line-height:1.45;max-width:62ch}
+.pp-bienvenida,.pp-cab{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.pp-bienvenida{padding-bottom:14px;border-bottom:1px solid var(--nt-line)}
+.pp-bienvenida .nt-button,.pp-cab .nt-button{flex:none;min-width:44px;min-height:44px}
+.pp-barra{height:6px;border-radius:999px;background:var(--nt-line);overflow:hidden}
+.pp-barra span{display:block;height:100%;border-radius:inherit;background:rgb(var(--r-nutricion));transition:width .3s ease}
+.pp-lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;margin:0;padding:0;list-style:none}
+.pp-lista button{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 4px;border:0;border-bottom:1px solid var(--nt-line);background:none;color:var(--nt-ink);font:inherit;text-align:left;cursor:pointer}
+.pp-lista button:focus-visible{outline:3px solid rgb(var(--r-entreno) / .55);outline-offset:2px;border-radius:8px}
+.pp-lista button>svg{flex:none;color:var(--nt-muted)}
+.pp-marca{display:grid;place-items:center;flex:none;width:24px;height:24px;border:1.5px solid var(--nt-muted);border-radius:50%}
+.es-hecho .pp-marca{border-color:rgb(var(--r-nutricion));background:rgb(var(--r-nutricion));color:#fff}
+[data-theme=dark] .es-hecho .pp-marca{color:#14181a}
+.pp-texto{flex:1;min-width:0;display:grid;gap:2px}
+.pp-texto b{font-weight:600}
+.pp-texto small{color:var(--nt-muted);font-size:.85rem;line-height:1.35}
+.es-hecho .pp-texto b{font-weight:500;color:var(--nt-muted)}
+.pp-ejemplo{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.pp-ejemplo p{flex:1 1 320px;margin:0;font-size:.9rem}
+.pp-ejemplo .nt-button{min-height:44px}
+.pp .pp-aviso:empty{display:none}
+.pp.es-solo-ejemplo{padding:12px 18px}
+@media(max-width:700px){.pp{padding:16px}.pp-lista{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.pp-barra span{transition:none}}

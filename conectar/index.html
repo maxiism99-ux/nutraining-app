@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Conectando · NuTraining</title>
+<script>
+// Regreso de Mercado Pago o Google Calendar: guarda el código de un solo uso en esta pestaña y vuelve a la app,
+// que lo canjea con la sesión abierta. Aquí no se carga nada externo.
+try{sessionStorage.setItem('nt-conexion-vuelta',location.search.slice(1)||'error=1');}catch(e){}
+location.replace('/app/');
+</script>
+</head>
+<body><p>Volviendo a NuTraining. <a href="/app/">Continuar</a></p></body>
+</html>

@@ -2,12 +2,15 @@
 export const uid=()=>crypto.randomUUID();
 export {today} from './dates.js';
 import {today} from './dates.js';
+import {idsDominio} from './metricas-deportivas.js';
 export const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 export const shift=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return iso(d);};
 export const monday=s=>shift(s,-(new Date(s+'T12:00:00').getDay()+6)%7);
 export const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 export function youtube(value){try{const u=new URL(value);if(u.protocol!=='https:')return '';let id='';if(['youtu.be','www.youtu.be'].includes(u.hostname))id=u.pathname.split('/')[1];else if(['youtube.com','www.youtube.com','m.youtube.com','www.youtube-nocookie.com'].includes(u.hostname))id=u.pathname==='/watch'?u.searchParams.get('v'):['shorts','embed','live'].includes(u.pathname.split('/')[1])?u.pathname.split('/')[2]:'';return /^[a-zA-Z0-9_-]{11}$/.test(id||'')?'https://www.youtube.com/watch?v='+id:'';}catch{return '';}}
-export const kinds=['profiles','programs','sessions','exercises','requirements','logs','templates','deliveries','pautas'];
+export const kinds=['profiles','programs','sessions','exercises','requirements','logs','templates','deliveries','pautas','recetas'];
+// Tiempos de comida para filtrar el recetario.
+export const tiemposReceta=[['desayuno','Desayuno y once'],['colacion','Colación'],['almuerzo','Almuerzo'],['cena','Cena']];
 export const emptyData=()=>Object.fromEntries(kinds.map(k=>[k,[]]));
 export const stateNames={draft:'Borrador',approved:'Aprobada',published:'Publicada',completed:'Completada',cancelled:'Cancelada'};
 export const phases=['Calentamiento general','Calentamiento específico','Aproximación','Trabajo principal','Acondicionamiento','Vuelta a la calma'];
@@ -63,8 +66,9 @@ export function validateTraining(raw,patientIds,{history=false}={}){
  const arr=(x,max,fn)=>{if(!Array.isArray(x)||x.length>max)fail('Demasiados registros.');const y=x.map(fn);if(y.some(e=>e?.id)&&new Set(y.map(e=>e.id)).size!==y.length)fail('Hay identificadores duplicados.');return y;};
  const texts=(x,keys,max=2000)=>Object.fromEntries(keys.map(k=>[k,str(x[k]??'',max)]));
  const video=x=>{str(x||'',600);if(x&&!youtube(x))fail('Usa el enlace directo del video de YouTube.');return x?youtube(x):'';};
- const checkBlock=b=>({id:id(b.id),kind:choice(b.kind,['exercise','circuit','text','list','table']),...texts(b,['title','phase'],180),...texts(b,['body'],8000),...texts(b,['sets','reps','load','rest','tempo','rpe','interval','work','rounds'],200),...texts(b,['scaling']),format:choice(b.format||'Libre',['Libre','AMRAP','EMOM','For time','Intervalos']),...(b.ownTitle?{ownTitle:true}:{}),exerciseId:b.exerciseId?id(b.exerciseId):'',videoUrl:video(b.videoUrl),mentions:arr(b.mentions||[],100,e=>({id:id(e.id),name:str(e.name,180),videoUrl:video(e.videoUrl)}))});
- const checkSession=s=>({id:id(s.id),programId:id(s.programId),patientId:patient(s.patientId),date:date(s.date),title:str(s.title,180),goal:str(s.goal,2000),duration:num(s.duration,5,600),type:str(s.type,100),status:choice(s.status,Object.keys(stateNames)),notes:str(s.notes||'',4000),blocks:arr(s.blocks,100,checkBlock)});
+ const hora=x=>{if(x!==''&&!/^\d{2}:\d{2}$/.test(String(x)))fail('Hora inválida.');return String(x);};
+ const checkBlock=b=>({id:id(b.id),kind:choice(b.kind,['exercise','circuit','text','list','table']),...texts(b,['title','phase'],180),...texts(b,['body'],8000),...texts(b,['sets','reps','load','rest','tempo','rpe','interval','work','rounds'],200),...texts(b,['scaling']),format:choice(b.format||'Libre',['Libre','AMRAP','EMOM','For time','Intervalos']),...(b.ownTitle?{ownTitle:true}:{}),...(b.domain?{domain:choice(b.domain,idsDominio)}:{}),...(b.minutes?{minutes:num(b.minutes,1,300)}:{}),exerciseId:b.exerciseId?id(b.exerciseId):'',videoUrl:video(b.videoUrl),mentions:arr(b.mentions||[],100,e=>({id:id(e.id),name:str(e.name,180),videoUrl:video(e.videoUrl)}))});
+ const checkSession=s=>({id:id(s.id),programId:id(s.programId),patientId:patient(s.patientId),date:date(s.date),title:str(s.title,180),goal:str(s.goal,2000),duration:num(s.duration,5,600),type:str(s.type,100),status:choice(s.status,Object.keys(stateNames)),notes:str(s.notes||'',4000),...(s.time?{time:hora(s.time)}:{}),...(s.domain?{domain:choice(s.domain,idsDominio)}:{}),blocks:arr(s.blocks,100,checkBlock)});
  const d=emptyData();
  d.profiles=arr(raw.profiles,10000,p=>({id:patient(p.id),service:choice(p.service,['nutrition','training','both']),...texts(p,['email','phone','sport','level','targetCategory','experience','competitionExperience','goal','availability','equipment','extraTraining','injuries','restrictions','sleep','recovery','fatigue','strengths','priorities','capacity','conditioning','competition','competitionDate','competitionMode','qualifiers','phase','age']),minutes:num(p.minutes??60,5,600),days:arr(p.days||[],7,x=>num(x,0,6)),competes:!!p.competes}));
  d.programs=arr(raw.programs,10000,p=>({id:id(p.id),patientId:patient(p.patientId),name:str(p.name,180),goal:str(p.goal,2000),start:date(p.start),category:str(p.category||'',100),archived:!!p.archived}));
@@ -77,8 +81,9 @@ export function validateTraining(raw,patientIds,{history=false}={}){
  d.deliveries=arr(raw.deliveries,30000,e=>({id:id(e.id),patientId:patient(e.patientId),week:date(e.week),filename:str(e.filename,300),created:str(e.created,50),status:choice(e.status,['downloaded']),sessions:arr(e.sessions,100,s=>({id:id(s.id),revision:num(s.revision,1,1000000)}))}));
  // Plantillas de pauta de nutrición: comidas con sus horarios y porciones por grupo de intercambio.
  const porciones=x=>Object.fromEntries(Object.entries(x&&typeof x==='object'&&!Array.isArray(x)?x:{}).slice(0,20).map(([k,v])=>{if(!/^[a-z]{1,20}$/.test(k))fail('Grupo inválido.');return [k,num(v,0,100)];}));
- const hora=x=>{if(x!==''&&!/^\d{2}:\d{2}$/.test(String(x)))fail('Hora inválida.');return String(x);};
  d.pautas=arr(raw.pautas||[],500,t=>({id:id(t.id),name:str(t.name,120),created:str(t.created||'',50),kcal:num(t.kcal||0,0,20000),counts:porciones(t.counts),meals:arr(t.meals,12,x=>({name:str(x.name,80),time:hora(x.time||''),end:hora(x.end||''),example:str(x.example||'',600),portions:porciones(x.portions)}))}));
+ // Recetario de la consulta: porciones de intercambio que aporta una porción de cada receta.
+ d.recetas=arr(raw.recetas||[],500,t=>({id:id(t.id),name:str(t.name,120),created:str(t.created||'',50),minutes:num(t.minutes||0,0,600),meals:[...new Set(arr(t.meals||[],4,x=>choice(x,tiemposReceta.map(m=>m[0]))))],portions:porciones(t.portions),ingredients:str(t.ingredients||'',3000),steps:str(t.steps||'',4000),visible:t.visible!==false}));
  return d;
 }
 

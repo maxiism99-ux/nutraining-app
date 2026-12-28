@@ -135,7 +135,4 @@ img.al-chat-sello{object-fit:cover;border-radius:50%}
  .ad-panel{flex-direction:column;align-items:stretch}
  .nt-admin .nt-hub-cab .ad-boton{align-self:flex-start}
 }
-/* Plan de cada consulta (acceso dado por pago o a mano) */
-.ad-acceso{margin:0 0 10px}
-.ad-acceso-botones{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
-.ad-acceso-botones .ad-boton:disabled{opacity:.45;cursor:default}
+.ad-funcion{display:grid;gap:16px}.ad-funcion h3{margin:0}.ad-funcion p{margin:4px 0 0}.ad-funcion-planes{display:grid;gap:12px}.ad-funcion form{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;padding-top:12px;border-top:1px solid var(--nt-line)}.ad-funcion label,.ad-plan{display:grid;gap:5px;font-size:13px}.ad-funcion .ad-marca{display:flex;align-items:center;gap:9px;min-height:44px;min-width:150px;font-size:15px}.ad-funcion .ad-marca input{width:18px;height:18px}.ad-funcion input[type=number]{width:140px;min-height:44px}.ad-plan{max-width:240px;margin-bottom:14px}.ad-plan select{min-height:44px}

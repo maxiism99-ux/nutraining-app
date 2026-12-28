@@ -18,3 +18,5 @@ export function startDayClock(win=window,doc=document,clock=()=>new Date()){
  const timer=win.setInterval(visible,30000);
  return ()=>{win.clearInterval(timer);win.removeEventListener('focus',check);win.removeEventListener('pageshow',check);doc.removeEventListener('visibilitychange',visible);};
 }
+// «Guardado hace 5 s», para los indicadores de guardado.
+export function hace(t,ahora=Date.now()){const s=Math.max(0,Math.round((ahora-t)/1000));return s<3?'Guardado recién':s<60?`Guardado hace ${s} s`:s<3600?`Guardado hace ${Math.floor(s/60)} min`:'Guardado el '+new Date(t).toLocaleString('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});}

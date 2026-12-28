@@ -247,7 +247,7 @@ article.nt-session{border-left:1px solid var(--nt-line)!important}
 
 /* ---- Pauta por intercambios: tabla única comidas × grupos ---- */
 .daily-summary[hidden],#portion-balance,.portion-announcement:empty{display:none!important}
-#meal-table-wrap{padding:0!important;overflow-x:auto;border:1px solid var(--nt-line)!important;border-radius:4px!important;background:var(--nt-surface)!important}
+#meal-table-wrap{position:relative;padding:0!important;overflow-x:auto;border:1px solid var(--nt-line)!important;border-radius:4px!important;background:var(--nt-surface)!important}
 #meal-table{width:100%;min-width:760px;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}
 #meal-table .pauta-col-comida{width:200px}#meal-table .pauta-col-grupo{width:auto}#meal-table .pauta-col-kcal{width:76px}#meal-table .pauta-col-prep{width:24%}
 #meal-table th,#meal-table td{padding:8px 10px!important;border:0!important;border-bottom:1px solid var(--nt-line)!important;background:transparent!important;text-align:center;vertical-align:middle}

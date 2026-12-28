@@ -35,8 +35,14 @@
  function enPantalla(el,fn){if(!puedeVer){fn(true);return;}new IntersectionObserver(function(es){fn(es[0].isIntersecting);},{threshold:.25}).observe(el);}
  [].forEach.call(document.querySelectorAll('.orbitas'),function(el){enPantalla(el,function(v){el.classList.toggle('corriendo',v);});});
 
+ // Soy profesional / Soy alumno: cambia el mensaje y los accesos de la portada.
+ var soy=[].slice.call(document.querySelectorAll('[data-soy]'));
+ function elegirSoy(q){soy.forEach(function(b){var si=b.dataset.soy===q;b.classList.toggle('activo',si);b.setAttribute('aria-pressed',si);});[].forEach.call(document.querySelectorAll('[data-para]'),function(d){d.hidden=d.dataset.para!==q;});}
+ soy.forEach(function(b){b.addEventListener('click',function(){elegirSoy(b.dataset.soy);});});
+ if(location.hash==='#alumno')elegirSoy('alumno');
+
  // Cómo funciona: elegir recorrido (pauta o entrenamiento).
- var ops=[].slice.call(document.querySelectorAll('.selector-op'));
+ var ops=[].slice.call(document.querySelectorAll('.funciona .selector-op'));
  ops.forEach(function(b){b.addEventListener('click',function(){
   ops.forEach(function(o){var si=o===b;o.classList.toggle('activo',si);o.setAttribute('aria-pressed',si);});
   [].forEach.call(document.querySelectorAll('.recorrido'),function(r){var si=r.dataset.recorrido===b.dataset.ver;r.hidden=!si;r.classList.toggle('activo',si);if(si&&r.reiniciar)r.reiniciar();});

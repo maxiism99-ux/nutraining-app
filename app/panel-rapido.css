@@ -141,3 +141,6 @@
  .nt-rapido-fila small,.nt-rapido-fijar,.nt-rapido-todo .nt-rapido-titulo p{display:none}
  .nt-rapido-sesion .nt-badge{display:none}
 }
+
+[data-rapido-pasos]:empty{display:none}
+@media(max-width:700px){[data-rapido-pasos]{order:2}}

@@ -32,6 +32,9 @@ document.addEventListener('nt-perfil-cambio',e=>{const p=e.detail||{};bar.queryS
 // Administración: solo para cuentas administradoras (lo decide el servidor en cada pedido).
 if(window.ntCuenta?.admin){const adminMod=import('./admin-ui.js');bar.querySelector('#nt-abrir-admin').addEventListener('click',async()=>(await adminMod).abrirAdmin());}
 import('./ir-a-ui.js').catch(()=>{});
+import('./primeros-pasos-ui.js').catch(e=>console.warn('Primeros pasos:',e));
+import('./deporte-ui.js').catch(e=>console.warn('Métricas:',e));
+import('./pauta-ia-ui.js').catch(e=>console.warn('Pauta con IA:',e));
 import('./vista-rapida-ui.js').catch(e=>console.warn('Vista rápida:',e));
 // Instalar la app (Android: aviso del navegador; iPhone: pasos para «Agregar a inicio»).
 import('./instalar.js').then(({puedeInstalar,instalar,alCambiar})=>{const b=bar.querySelector('#nt-instalar-app');const ver=()=>{b.hidden=!puedeInstalar();};ver();alCambiar(ver);b.addEventListener('click',()=>instalar());});
@@ -95,16 +98,16 @@ formNombre.addEventListener('submit',async e=>{e.preventDefault();const boton=fo
  try{const r=await fetch('/api/cuenta',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({nombre:campoNombre.value})}),d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'No se pudo guardar.');campoNombre.value=d.nombre;avisoNombre.textContent='Guardado. Tus alumnos ya lo ven.';avisoNombre.classList.remove('es-error');}
  catch(err){avisoNombre.textContent=err.message;avisoNombre.classList.add('es-error');}finally{boton.disabled=false;}});
 const exportar=document.querySelector('#backup-export');if(exportar)exportar.textContent='Crear respaldo completo';
-async function respaldo(){await flush();const r=await fetch('/api/desktop/backup'),data=await r.json();if(!r.ok)throw new Error(data.error||'No se pudo crear el respaldo.');await saveFile(new Blob([JSON.stringify(data)],{type:'application/json'}),'NuTraining_'+new Date().toISOString().slice(0,10)+'.nutraining');notice('Respaldo listo. Guárdalo en tu computador; puedes recuperarlo con «Importar respaldo».');}
+const deRespaldo=()=>import('./respaldo-web.js'),avance=t=>(n,total)=>{if(n%5===0||n===total)notice(`${t} ${n} de ${total} archivos…`);};
+async function respaldo(){await flush();notice('Preparando el respaldo…');const data=await (await deRespaldo()).crearRespaldo(avance('Agregando'));await saveFile(new Blob([JSON.stringify(data)],{type:'application/json'}),'NuTraining_'+new Date().toISOString().slice(0,10)+'.nutraining');notice('Respaldo listo. Guárdalo en un lugar seguro: tiene datos de salud. No incluye las fotos ni el ciclo de tus alumnos.');}
 for(const id of ['desktop-backup','backup-export']){const b=document.querySelector('#'+id);if(b)b.addEventListener('click',async e=>{e.stopImmediatePropagation();e.preventDefault();try{await respaldo();}catch(err){notice(err.message||'No se pudo crear el respaldo.');}},true);}
 const archivo=document.createElement('input');archivo.type='file';archivo.accept='.nutraining,.json,application/json';archivo.hidden=true;document.body.append(archivo);
 document.querySelector('#desktop-import').addEventListener('click',()=>{archivo.value='';archivo.click();});
 archivo.addEventListener('change',async()=>{const f=archivo.files[0];if(!f)return;try{
  notice('Leyendo '+f.name+'…');try{await flush();}catch{}
- const texto=await f.text();try{JSON.parse(texto);}catch{throw new Error('Este archivo no es un respaldo válido de NuTraining.');}
+ const texto=await f.text();let leido;try{leido=JSON.parse(texto);}catch{throw new Error('Este archivo no es un respaldo válido de NuTraining.');}
  notice('Importando el respaldo…');
- const r=await fetch('/api/desktop/import',{method:'POST',headers:{'Content-Type':'application/json'},body:texto}),data=await r.json();
- if(!r.ok)throw new Error(data.error||'No se pudo importar.');
+ const data=await (await deRespaldo()).importarRespaldo(leido,avance('Importando'));
  if(data.alreadyImported){notice('Este respaldo ya estaba importado; no se duplicó nada.');return;}
  notice(`Importado: ${data.imported} persona(s). Actualizando…`);setTimeout(()=>location.reload(),800);
 }catch(e){notice(e.message);}});
@@ -112,7 +115,12 @@ document.querySelector('#nt-salir').addEventListener('click',async()=>{try{await
 // «Alumnos» es una sección propia del menú (centro de accesos); el botón de arriba y la tarjeta de Inicio llevan a ella.
 const alumnosMod=import('./alumnos-ui.js');
 // «Mi consulta» (planes, cobros y lo que falta por paciente) va justo después de Alumnos en el menú.
-alumnosMod.then(()=>import('./consulta-ui.js')).catch(()=>{});
+alumnosMod.then(()=>import('./consulta-ui.js')).then(()=>import('./agenda-ui.js')).catch(e=>console.warn('Agenda:',e)).then(()=>import('./config-ui.js')).catch(e=>console.warn('Configuración:',e));
+import('./app-alumno-ui.js').catch(()=>{});
+import('./informes-ui.js').catch(()=>{});
+import('./evaluacion-ui.js').catch(e=>console.warn('Evaluación:',e));
+import('./inicio-ui.js').catch(e=>console.warn('Inicio:',e));
+import('./ficha-ui.js').catch(e=>console.warn('Ficha:',e));
 async function abrirDialogo(){(await alumnosMod).abrirAlumnos();}
 document.addEventListener('nt-alumnos-cambio',()=>cargarAlumnos());
 document.querySelector('#nt-alumnos-abrir').addEventListener('click',abrirDialogo);
@@ -191,3 +199,5 @@ new MutationObserver(botonFiltros).observe(document.querySelector('main'),{child
  const pedir=()=>{if(!pendiente)pendiente=setTimeout(()=>requestAnimationFrame(ajustar),250);};
  new MutationObserver(pedir).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open','hidden','class']});pedir();
 }
+// El logo también vuelve a Inicio desde Alumnos, Mi consulta o Administración (esas secciones se cierran con el menú).
+document.querySelector('.office-wordmark')?.addEventListener('click',e=>{if(!document.documentElement.dataset.ntHub)return;e.stopPropagation();document.querySelector('.office-rail nav [data-nt-page="home"]')?.click();});

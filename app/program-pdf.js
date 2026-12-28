@@ -17,14 +17,16 @@ export function linkedText(value,mentions=[]){
  if(previous<text.length)runs.push({text:text.slice(previous),url:''});
  return runs.length?runs:[{text,url:''}];
 }
-export async function createWeeklyPDF({patient,week,sessions,goal='',programName='',PDFLib=globalThis.PDFLib}){
+export async function createWeeklyPDF({patient,week,sessions,goal='',programName='',PDFLib=globalThis.PDFLib,informe=null}){
  const start=monday(week),end=shift(start,6),selected=sessions.filter(s=>s.patientId===patient.id&&s.date>=start&&s.date<=end&&s.status!=='cancelled').sort((a,b)=>a.date.localeCompare(b.date)||String(a.id).localeCompare(String(b.id)));
  if(!selected.length)throw new Error('No hay sesiones guardadas para esta persona y semana.');
  for(const s of selected)if(sessionProblems(s).length)throw new Error(s.title+': '+sessionProblems(s).join('. '));
  const {PDFDocument,StandardFonts,rgb,PDFName,PDFString}=PDFLib,doc=await PDFDocument.create();
- const regular=await doc.embedFont(StandardFonts.Helvetica),bold=await doc.embedFont(StandardFonts.HelveticaBold),logo=await doc.embedPng(PROGRAM_LOGO_PNG);
+ const regular=await doc.embedFont(StandardFonts.Helvetica),bold=await doc.embedFont(StandardFonts.HelveticaBold),u=informe?.logo||'',marca=!informe?null:await (async()=>{try{const b=Uint8Array.from(atob(u.split(',')[1]),c=>c.charCodeAt(0));return /^data:image\/png/.test(u)?await doc.embedPng(b):await doc.embedJpg(b);}catch{return null;}})(),logo=informe?marca:await doc.embedPng(PROGRAM_LOGO_PNG),nombre=informe?.consulta||'NuTraining';
  const hex=s=>rgb(...s.match(/\w\w/g).map(n=>parseInt(n,16)/255));
  const color={bg:hex('172a3d'),card:hex('162437'),circuit:hex('1c303b'),line:hex('30445c'),ink:hex('f3efe6'),muted:hex('9eb3c9'),blue:hex('b6d5f4'),mint:hex('b2d0c5')};
+ // Como informe del profesional: fondo blanco, su logo y su color.
+ if(informe)Object.assign(color,{bg:hex('ffffff'),card:hex('f5f4ef'),circuit:hex('eef1ea'),line:hex('d6d8d0'),ink:hex('252724'),muted:hex('5c6158'),blue:hex(informe.acento),mint:hex('48553a')});
  const W=420,H=700,M=28,WIDTH=W-M*2,BOTTOM=55;let page,y,activeSession;
  const draw=(text,x,y,size=11,font=regular,tint=color.ink)=>page.drawText(clean(text),{x,y,size,font,color:tint});
  const rule=(x,y,width=WIDTH)=>page.drawLine({start:{x,y},end:{x:x+width,y},thickness:.6,color:color.line});
@@ -57,7 +59,7 @@ export async function createWeeklyPDF({patient,week,sessions,goal='',programName
   }
  }
  function sessionPage(s,continuation=false){
-  background();activeSession=s;draw('NuTraining',M,H-39,15,regular,color.ink);label('PROGRAM',W-91,H-37,color.blue);rule(M,H-57);
+  background();activeSession=s;draw(clean(nombre).slice(0,34),M,H-39,informe?12:15,regular,color.ink);label(informe?'ENTRENAMIENTO':'PROGRAM',W-(informe?100:91),H-37,color.blue);rule(M,H-57);
   label(date(s.date,{weekday:'long',day:'numeric',month:'long'}).toLocaleUpperCase()+(continuation?' / CONTINUACIÓN':''),M,H-81,color.blue);
   const size=continuation?17:25,lines=lineWrap([{text:clean(s.title),url:''}],WIDTH,size,bold);y=H-113;
   for(const line of lines){richLine(line,M,y,size,bold,color.ink);y-=size+6;}
@@ -110,11 +112,11 @@ export async function createWeeklyPDF({patient,week,sessions,goal='',programName
    if(offset<rows.length)sessionPage(activeSession,true);
   }
  }
- background();draw('NuTraining',M,655,20,regular);label('PLAN SEMANAL',W-112,658,color.blue);rule(M,631);
+ background();draw(clean(nombre).slice(0,28),M,655,informe?15:20,regular);label('PLAN SEMANAL',W-112,658,color.blue);rule(M,631);
  label((date(start)+' - '+date(end)+' '+start.slice(0,4)).toLocaleUpperCase(),M,598,color.blue);
- draw('NuTraining',M,546,41,bold);draw('Program',M,499,43,regular,color.blue);
- draw('Planificación semanal de entrenamiento',M,469,12,regular,color.muted);
- const logoSize=logo.scaleToFit(190,190);page.drawImage(logo,{x:204+(190-logoSize.width)/2,y:260+(190-logoSize.height)/2,...logoSize});
+ draw(informe?'Programa de':'NuTraining',M,546,informe?34:41,bold);draw(informe?'entrenamiento':'Program',M,499,informe?36:43,regular,color.blue);
+ draw(informe?'Tu semana, sesión por sesión':'Planificación semanal de entrenamiento',M,469,12,regular,color.muted);
+ const logoSize=logo?.scaleToFit(190,190);if(logo)page.drawImage(logo,{x:204+(190-logoSize.width)/2,y:260+(190-logoSize.height)/2,...logoSize});
  label('CONTENIDO',M,408);draw(selected.length+' '+(selected.length===1?'sesión':'sesiones'),M,379,22,regular);
  draw('Ejercicios y circuitos',M,356,10,regular,color.muted);draw('Videos de ejecución',M,339,10,regular,color.muted);
  if(programName){label('PROGRAMA',M,308);const rows=lineWrap([{text:clean(programName),url:''}],155,10,regular);rows.slice(0,3).forEach((l,i)=>richLine(l,M,289-i*14,10,regular,color.muted));}
@@ -126,7 +128,7 @@ export async function createWeeklyPDF({patient,week,sessions,goal='',programName
  const hintY=dates.length>4?42:78;draw('Toca el nombre subrayado para abrir el video en YouTube.',M,hintY,8.2,regular,color.muted);
  if(dates.length<=4)draw('Los videos requieren internet.',M,hintY-13,8.2,regular,color.muted);
  for(const s of selected){sessionPage(s);s.blocks.forEach(card);}
- const pages=doc.getPages();pages.forEach((p,i)=>{page=p;rule(M,33);draw('NUTRAINING PROGRAM / '+start,M,19,6.5,regular,color.muted);draw((i+1)+' / '+pages.length,W-61,19,7.5,regular,color.muted);});
+ const pages=doc.getPages();pages.forEach((p,i)=>{page=p;rule(M,33);draw(informe?clean(informe.pie||nombre+' · '+patient.name).slice(0,90):'NUTRAINING PROGRAM / '+start,M,19,6.5,regular,color.muted);draw((i+1)+' / '+pages.length,W-61,19,7.5,regular,color.muted);});
  doc.setTitle('NuTraining Program - '+clean(patient.name)+' - '+start);doc.setAuthor('NuTraining');doc.setSubject('Planificación semanal de entrenamiento · Midnight / Unión');
  return {pages:pages.length,bytes:await doc.save(),filename:'NuTraining_entrenamiento_'+clean(patient.name).replace(/[^a-zA-Z0-9]+/g,'_')+'_'+start+'.pdf',design:PDF_DESIGN};
 }

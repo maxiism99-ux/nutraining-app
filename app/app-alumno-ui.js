@@ -1,0 +1,59 @@
+// App del alumno, del lado del profesional: lo que cada alumno registró, y los avisos, recursos y marca que ven todos.
+import {icon} from './icons.js';
+import {groups} from './core.js';
+import {today} from './program-model.js';
+import {ACENTOS,POSES,sensacionesDia} from './progreso-alumno.js';
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=(v,d=1)=>Number(v).toLocaleString('es-CL',{maximumFractionDigits:d}),dia=f=>new Date(f+'T12:00:00').toLocaleDateString('es-CL',{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,''),largo=f=>new Date(f+'T12:00:00').toLocaleDateString('es-CL',{day:'numeric',month:'long',year:'numeric'});
+const pedir=async(ruta,method='GET',body)=>{const r=await fetch('/api/app-alumno'+ruta,{method,...(body?{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})}),d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'No se pudo cargar. Intenta de nuevo.');return d;};
+const falla=e=>e instanceof TypeError?'No hay conexión. Intenta de nuevo.':e.message;
+function dialogo(titulo,sub){
+ const d=document.createElement('dialog');d.className='pr-dialogo ap-dialogo';d.setAttribute('aria-labelledby','ap-titulo');
+ d.innerHTML=`<div class="ap-cab"><div><h2 id="ap-titulo">${esc(titulo)}</h2><p>${esc(sub)}</p></div><button type="button" class="nt-button icon" data-ap-cerrar aria-label="Cerrar">${icon('x',{size:20})}</button></div><div class="ap-cuerpo"><p class="ap-vacio" role="status">Cargando…</p></div>`;
+ d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-ap-cerrar]'))d.close();});d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();return d;
+}
+/* ---------- Lo que registró un alumno ---------- */
+export async function abrirRegistros(id,nombre){
+ const d=dialogo('Lo que registró en su app',nombre||''),c=d.querySelector('.ap-cuerpo');
+ let r;try{r=await pedir('?paciente='+encodeURIComponent(id));}catch(e){c.innerHTML=`<p role="alert">${esc(falla(e))}</p>`;return;}
+ const nombreGrupo=g=>groups.find(x=>x.id===g)?.name||g,porc=r.porciones.slice().reverse().slice(0,14),dias=r.dias.slice().reverse().slice(0,14),sens=k=>sensacionesDia.find(s=>s[0]===k)?.[1]||k;
+ // Lo que quedó bajo la meta, del grupo que más faltó al que menos.
+ const falto=p=>Object.entries(p.objetivo).map(([g,v])=>[g,v-(p.hecho[g]||0)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([g,v])=>num(v,2)+' P '+nombreGrupo(g).toLowerCase()).join(', ');
+ const res=r.ciclo.resumen;
+ c.innerHTML=`<section><h3>Pauta cumplida</h3>${porc.length?`<ul class="ap-lista">${porc.map(p=>`<li><span>${esc(dia(p.fecha))}</span><span>${esc(p.molde||'Plan diario')}<small>${falto(p)?(p.fecha===today()?'Le falta: ':'Le faltó: ')+esc(falto(p)):'Completa'}</small></span><strong>${p.pct??0} %</strong></li>`).join('')}</ul>`:'<p class="ap-vacio">Aún no marca porciones.</p>'}</section>
+ <section><h3>Peso y sensaciones</h3>${dias.length?`<ul class="ap-lista">${dias.map(x=>`<li><span>${esc(dia(x.fecha))}</span><span>${esc(x.sensaciones.map(sens).join(', ')||'Sin sensaciones')}${x.nota?`<small>${esc(x.nota)}</small>`:''}</span><strong>${x.peso===null?'—':num(x.peso)+' kg'}</strong></li>`).join('')}</ul>`:'<p class="ap-vacio">Aún no registra su peso ni cómo se siente.</p>'}</section>
+ <section><h3>Fotos de progreso</h3>${!r.fotos.activo?'<p class="ap-vacio">No ha activado las fotos. Solo esa persona puede hacerlo, desde su app.</p>':r.fotos.lista.length?`<ul class="ap-fotos">${r.fotos.lista.map(f=>`<li><img data-foto="${esc(f.id)}" alt="${esc((POSES.find(p=>p[0]===f.pose)?.[1]||'Foto')+', '+largo(f.fecha))}"><span>${esc(POSES.find(p=>p[0]===f.pose)?.[1]||'')} · ${esc(dia(f.fecha))}</span></li>`).join('')}</ul>`:'<p class="ap-vacio">Activó las fotos, pero aún no sube ninguna.</p>'}</section>
+ ${r.ciclo.activo?`<section><h3>Ciclo menstrual</h3>${res?`<ul class="ap-lista"><li><span>Hoy</span><span>Día ${res.dia} del ciclo<small>Último período: ${esc(largo(res.ultimo))}</small></span><strong>${res.promedio?res.promedio+' días':'—'}</strong></li></ul>${res.promedio?`<p class="ap-vacio">Duración promedio de ${res.ciclos} ${res.ciclos===1?'ciclo':'ciclos'}.</p>`:''}${res.ausente?'<p role="note"><strong>Más de 90 días sin período.</strong> Pregunta por anticonceptivos y embarazo, y revisa su energía disponible. Si no hay una causa clara, derívala a control médico.</p>':''}`:'<p class="ap-vacio">Activó el registro, pero aún no anota un período.</p>'}</section>`:''}`;
+ // Las imágenes se piden una a una y nunca quedan guardadas en el equipo.
+ const ver=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){ver.unobserve(e.target);pedir('/fotos/'+e.target.dataset.foto).then(x=>{e.target.src=x.imagen;}).catch(()=>{e.target.alt='No se pudo cargar la foto';});}},{root:d,rootMargin:'200px'});c.querySelectorAll('[data-foto]').forEach(x=>ver.observe(x));d.addEventListener('close',()=>ver.disconnect());
+}
+/* ---------- Avisos, recursos y marca ---------- */
+async function reducirLogo(f){
+ if(!/^image\//.test(f.type))throw new Error('Elige una imagen (PNG, JPG o WebP).');
+ const url=URL.createObjectURL(f);try{const img=new Image();img.src=url;await img.decode().catch(()=>{throw new Error('No se pudo leer la imagen. Prueba con otra.');});
+  for(const lado of [600,420,300]){const k=Math.min(1,lado/Math.max(img.naturalWidth||lado,img.naturalHeight||lado)),c=document.createElement('canvas');c.width=Math.max(1,Math.round((img.naturalWidth||lado)*k));c.height=Math.max(1,Math.round((img.naturalHeight||lado)*k));c.getContext('2d').drawImage(img,0,0,c.width,c.height);const u=c.toDataURL('image/png');if(u.length<155000)return u;}
+  throw new Error('El logo es muy grande. Prueba con una imagen más simple.');}finally{URL.revokeObjectURL(url);}
+}
+export async function abrirAppAlumnos(inicial='avisos'){
+ const d=dialogo('App de tus alumnos','Lo que publiques aquí aparece al instante en su celular.'),c=d.querySelector('.ap-cuerpo');let vista=inicial,datos;
+ try{const [a,r,m,p]=await Promise.all([pedir('/avisos'),pedir('/recursos'),pedir('/marca'),fetch('/api/alumnos').then(x=>x.json())]);datos={avisos:a.lista,recursos:r.lista,marca:m.marca,alumnos:p.alumnos||[]};}catch(e){c.innerHTML=`<p role="alert">${esc(falla(e))}</p>`;return;}
+ const para=id=>id?datos.alumnos.find(a=>a.patientId===id)?.nombre||'Un paciente':'Todos tus alumnos',selector=`<label>Para<select name="paciente"><option value="">Todos tus alumnos</option>${datos.alumnos.map(a=>`<option value="${esc(a.patientId)}">${esc(a.nombre)}</option>`).join('')}</select></label>`;
+ const publicados=(l,tipo)=>l.length?`<section><h3>Publicados</h3><ul class="ap-lista ap-publicado">${l.map(x=>`<li><span><strong>${esc(x.titulo)}</strong><small>${esc(para(x.paciente))}${x.hasta?(x.hasta<today()?' · terminó el ':' · hasta el ')+esc(dia(x.hasta)):''}</small>${x.texto||x.url?`<small>${esc(x.texto||x.url)}</small>`:''}</span><button type="button" class="nt-button icon" data-ap-borrar="${tipo}/${esc(x.id)}" aria-label="Borrar ${esc(x.titulo)}">${icon('trash-2',{size:18})}</button></li>`).join('')}</ul></section>`:'';
+ const vistas={
+  avisos:()=>`<form data-ap="avisos"><label>Título<input name="titulo" maxlength="80" required placeholder="Ej.: El viernes no hay consulta"></label><label>Mensaje<textarea name="texto" rows="3" maxlength="600"></textarea></label><div class="pr-grupos">${selector.replace('<label>','<label style="grid-template-columns:1fr">')}<label style="grid-template-columns:1fr">Mostrar hasta (opcional)<input type="date" name="hasta" min="${today()}"></label></div><p role="alert"></p><button class="nt-button accent">${icon('pin',{size:18})}Publicar aviso</button></form>${publicados(datos.avisos,'avisos')}`,
+  recursos:()=>`<form data-ap="recursos"><label>Título<input name="titulo" maxlength="80" required placeholder="Ej.: Guía para comer antes de competir"></label><label>Enlace<input name="url" type="url" maxlength="500" required placeholder="https://"></label><label>Nota (opcional)<input name="nota" maxlength="300"></label>${selector}<p role="alert"></p><button class="nt-button accent">${icon('plus',{size:18})}Compartir recurso</button></form>${publicados(datos.recursos,'recursos')}`,
+  marca:()=>`<form data-ap="marca"><fieldset style="display:block"><legend>Logo</legend><div class="ap-logo">${datos.marca.logo?`<img src="${esc(datos.marca.logo)}" alt="Tu logo">`:''}<label class="nt-button subtle" style="display:inline-flex">${icon('upload',{size:18})}${datos.marca.logo?'Cambiar logo':'Subir logo'}<input type="file" accept="image/*" class="sr-only" data-ap-logo></label>${datos.marca.logo?'<button type="button" class="nt-button subtle" data-ap-quitar>Quitar</button>':''}</div><p class="ap-vacio">Reemplaza el logo de NuTraining arriba en su app. Funciona mejor horizontal, con fondo transparente y legible en claro y oscuro.</p></fieldset><fieldset class="ap-colores"><legend>Color de los botones</legend>${ACENTOS.map(a=>`<label style="--c:${document.documentElement.dataset.theme==='dark'?a.oscuro:a.claro}"><input type="radio" name="color" value="${a.id}" ${(datos.marca.color||'')===a.id?'checked':''}><i aria-hidden="true"></i>${a.nombre}</label>`).join('')}</fieldset><p role="alert"></p><button class="nt-button accent">Guardar marca</button></form>`};
+ const pintar=()=>{c.innerHTML=`<div class="nd-modo" role="group" aria-label="Sección">${[['avisos','Avisos'],['recursos','Recursos'],['marca','Tu marca']].map(([k,n])=>`<button type="button" data-ap-vista="${k}" aria-pressed="${k===vista}">${n}</button>`).join('')}</div>${vistas[vista]()}<p class="ap-vacio" role="status" data-ap-estado></p>`;};
+ const decir=t=>{const s=c.querySelector('[data-ap-estado]');if(s)s.textContent=t;},error=t=>{const s=c.querySelector('form [role=alert]');if(s)s.textContent=t;};
+ pintar();
+ c.addEventListener('click',async e=>{const v=e.target.closest('[data-ap-vista]');if(v){vista=v.dataset.apVista;pintar();c.querySelector(`[data-ap-vista="${vista}"]`).focus();return;}
+  if(e.target.closest('[data-ap-quitar]')){datos.marca.color=c.querySelector('[name=color]:checked')?.value||'';datos.marca.logo='';pintar();decir('Guarda la marca para aplicar el cambio.');return;}
+  const b=e.target.closest('[data-ap-borrar]');if(!b)return;if(b.dataset.seguro!=='1'){b.dataset.seguro='1';b.classList.remove('icon');b.textContent='Borrar';b.focus();return;}
+  b.disabled=true;const [tipo,id]=b.dataset.apBorrar.split('/');try{await pedir(`/${tipo}/${id}`,'DELETE');datos[tipo]=datos[tipo].filter(x=>x.id!==id);pintar();decir('Borrado. Tus alumnos ya no lo ven.');}catch(err){b.disabled=false;decir(falla(err));}});
+ c.addEventListener('change',async e=>{if(!e.target.matches('[data-ap-logo]')||!e.target.files[0])return;const color=c.querySelector('[name=color]:checked')?.value||'';try{datos.marca={logo:await reducirLogo(e.target.files[0]),color};pintar();decir('Guarda la marca para aplicar el cambio.');}catch(err){error(err.message);}});
+ c.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,tipo=f.dataset.ap,b=f.querySelector('.accent'),v=Object.fromEntries(new FormData(f));b.disabled=true;error('');
+  try{if(tipo==='marca'){datos.marca=(await pedir('/marca','PUT',{logo:datos.marca.logo,color:v.color||''})).marca;pintar();decir('Guardado. Tus alumnos ya ven tu marca.');}
+   else{const r=await pedir('/'+tipo,'POST',v);datos[tipo].unshift(r.aviso||r.recurso);pintar();decir('Publicado. Ya está en la app de '+(v.paciente?para(v.paciente):'tus alumnos')+'.');}}
+  catch(err){b.disabled=false;error(falla(err));}});
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-app-alumnos],[data-registros-de]');if(!b)return;if(b.dataset.registrosDe)abrirRegistros(b.dataset.registrosDe,b.dataset.nombre);else abrirAppAlumnos();});

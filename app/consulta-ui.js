@@ -258,6 +258,7 @@ export async function abrirConsulta(opciones={}){
   boton.scrollIntoView({inline:'center',block:'nearest'});
  }
  aviso('');await cargar();
+ if(opciones.filtro)filtro=opciones.filtro;if(opciones.vista)await mostrarVista(opciones.vista,{sinTransicion:true});
  if(opciones.cobrosDe){await mostrarVista('cobros',{sinTransicion:true});pagosMod.filtrarCobros(opciones.cobrosDe);}
 }
 document.addEventListener('nt-abrir-consulta',e=>abrirConsulta(e.detail||{}));

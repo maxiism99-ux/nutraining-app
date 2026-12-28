@@ -64,8 +64,9 @@ function pintar(id,d,ctl){
   return `<li><span>${{weight:'Peso',fatPct:'Grasa',muscle:'Músculo',waist:'Cintura'}[k]}</span><strong>${v.toLocaleString('es-CL',{maximumFractionDigits:1})} ${u}</strong><small>${c===null?'—':c===0?'sin cambio':(c>0?'+':'−')+Math.abs(c).toLocaleString('es-CL',{maximumFractionDigits:1})+' '+(u==='%'?'pp':u)}</small></li>`;};
  const bloqueControles=nutre||lista.length?`<section class="nt-vr-bloque" aria-labelledby="nt-vr-ctl"><div class="nt-vr-bloque-cab"><h3 id="nt-vr-ctl">Controles</h3>${lista.length?`<span class="nt-vr-pista">${lista.length} ${lista.length===1?'registrado':'registrados'}</span>`:''}</div>
    ${ctl===null?'<p class="nt-vr-vacio">No se pudieron cargar los controles.</p>':ult?`<p class="nt-vr-ctl-ult">Último: <b>${esc(fechaLarga(ult.date))}</b>${ult.result?.fatMethod?` · <span>${esc(String(ult.result.fatMethod).split(' ·')[0])}</span>`:''}</p><ul class="nt-vr-cifras">${cifra('weight','kg')}${cifra('fatPct','%','fatMethod')}${cifra('muscle','kg','muscleMethod')}${cifra('waist','cm')}</ul>`:'<p class="nt-vr-vacio">Aún sin controles.</p>'}
+   <div data-vr-vigencia></div><div data-vr-cita></div>
    <form class="nt-vr-proximo" data-vr-proximo novalidate><label for="nt-vr-fecha">Próximo control</label><div class="nt-vr-proximo-fila"><input id="nt-vr-fecha" type="date" value="${esc(p.nextControl||'')}"><button type="submit" class="nt-vr-accion">Guardar</button></div>
-    <div class="nt-vr-atajos" role="group" aria-label="Agendar en">${[[14,'+2 semanas'],[28,'+4 semanas'],[42,'+6 semanas']].map(([n,t])=>`<button type="button" data-vr-en="${n}">${t}</button>`).join('')}</div><p class="nt-vr-aviso" role="status"></p></form>
+    <div class="nt-vr-atajos" role="group" aria-label="Agendar en">${[[14,'+2 semanas'],[28,'+4 semanas'],[42,'+6 semanas'],[56,'+8 semanas']].map(([n,t])=>`<button type="button" data-vr-en="${n}">${t}</button>`).join('')}</div><p class="nt-vr-aviso" role="status"></p></form>
    ${nutre?`<button type="button" class="nt-vr-accion nt-vr-nuevo" data-vr="nuevo-control">${icon('plus',{size:16})}<span>Registrar control</span></button>`:''}
   </section>`:'';
  const accion=(texto,ic,attrs,clase='')=>`<button type="button" class="nt-vr-accion ${clase}" ${attrs}>${icon(ic,{size:16})}<span>${texto}</span></button>`;
@@ -91,7 +92,9 @@ function pintar(id,d,ctl){
   ${bloqueControles}
   ${entrena?`<section class="nt-vr-bloque" aria-labelledby="nt-vr-semana"><div class="nt-vr-bloque-cab"><h3 id="nt-vr-semana">Esta semana</h3>${borradores?`<span class="nt-vr-pista">${borradores} ${borradores===1?'sesión':'sesiones'} en borrador</span>`:''}</div>
    ${semana.length?`<ol class="nt-vr-sesiones">${semana.map(sesionFila).join('')}</ol>`:`<p class="nt-vr-vacio">No tiene sesiones esta semana.${proxima?' La próxima es el '+esc(fechaCorta(proxima.date))+'.':''}</p>`}
-  </section>`:''}
+  </section><div data-vr-deporte></div>`:''}
+  <button type="button" class="nt-vr-accion nt-vr-nuevo" data-informes-de="${esc(id)}" data-nombre="${esc(p.name)}">${icon('file-text',{size:16})}<span>Informes y exámenes</span></button>
+  ${alumno?`<button type="button" class="nt-vr-accion nt-vr-nuevo" data-registros-de="${esc(id)}" data-nombre="${esc(p.name)}">${icon('smartphone',{size:16})}<span>Lo que registró en su app</span></button>`:''}
   ${conv&&conv.mensajes?.length?`<section class="nt-vr-bloque" aria-labelledby="nt-vr-msj"><div class="nt-vr-bloque-cab"><h3 id="nt-vr-msj">Último mensaje</h3>${conv.noLeidos?`<span class="nt-vr-insignia">${conv.noLeidos} sin leer</span>`:''}</div>
    <button type="button" class="nt-vr-mensaje" data-vr="mensajes"><span>${esc(String(conv.mensajes[0]?.texto||'').slice(0,140))}</span><small>${conv.mensajes[0]?.autor==='alumno'?esc(p.name.split(' ')[0]):'Tú'}</small></button></section>`:''}
   <section class="nt-vr-bloque" aria-labelledby="nt-vr-cobros"><div class="nt-vr-bloque-cab"><h3 id="nt-vr-cobros">Cobros</h3>${d.pagos.some(x=>x.patientId===id)?`<button type="button" class="nt-vr-enlace" data-vr="cobros">Ver todos</button>`:''}</div>
@@ -114,10 +117,14 @@ export async function abrirVistaRapida(id,nombre=''){
  if(!panel.open){if(ancho){const barra=document.querySelector('.desktop-bar');const borde=barra?Math.max(0,Math.round(barra.getBoundingClientRect().bottom)):0;panel.style.setProperty('--nt-vr-top',borde+'px');}ancho?panel.show():panel.showModal();document.documentElement.classList.add('nt-vr-abierta');}
  marcar();
  if(!cache||Date.now()-cacheHora>=30000)cargando(nombre);
- try{const [d,ctl]=await Promise.all([datos(),controles(id)]);if(n!==pedido)return;pintar(id,d,ctl);}
+ try{const [d,ctl]=await Promise.all([datos(),controles(id)]);if(n!==pedido)return;pintar(id,d,ctl);vigenciaPlan(id);proximaCita(id);const hueco=panel.querySelector('[data-vr-deporte]');if(hueco)import('./deporte-ui.js').then(m=>m.resumenDeporte(id,d.entreno)).then(h=>{if(n===pedido&&hueco.isConnected)hueco.innerHTML=h;}).catch(()=>{});}
  catch(e){if(n!==pedido)return;panel.querySelector('.nt-vr-cuerpo').innerHTML=`<div class="nt-vr-error" role="alert"><p>${esc(e.message||'No se pudo cargar.')}</p><button type="button" class="nt-vr-accion" data-vr="reintentar">${icon('refresh-cw',{size:16})}<span>Reintentar</span></button></div>`;}
  if(ancho)panel.querySelector('.nt-vr-cerrar')?.focus({preventScroll:true});
 }
+// Días que le quedan al plan vigente, contados hasta el próximo control.
+async function vigenciaPlan(id){const h=panel.querySelector('[data-vr-vigencia]');if(!h)return;try{const [d,m]=await Promise.all([pedir('/api/informes/vigencia?paciente='+encodeURIComponent(id)),import('./informes-ui.js')]);if(actualId===id&&h.isConnected)h.innerHTML=m.barraVigencia(d.desde,d.control);}catch{}}
+// Próxima cita de la agenda y acceso directo para agendar otra.
+async function proximaCita(id){const h=panel.querySelector('[data-vr-cita]');if(!h)return;try{const c=(await pedir('/api/agenda/paciente?id='+encodeURIComponent(id))).citas[0];if(actualId!==id||!h.isConnected)return;h.innerHTML=`<p class="nt-vr-ctl-ult">${c?`Próxima cita: <b>${esc(fechaLarga(c.fecha))}, ${esc(c.hora)}</b> · <span>${esc(c.servicio)}</span>`:'Sin citas agendadas.'}</p><button type="button" class="nt-vr-accion" data-vr="agendar">${icon('calendar-days',{size:16})}<span>Agendar cita</span></button>`;}catch{}}
 function cerrar(){if(!panel.open)return;panel.close();}
 panel.addEventListener('close',()=>{document.documentElement.classList.remove('nt-vr-abierta');const b=filas().find(x=>x.dataset.id===actualId);marcar();b?.focus({preventScroll:true});});
 
@@ -143,6 +150,7 @@ panel.addEventListener('click',async e=>{
  if(que==='mensajes'){(await import('./mensajes-ui.js')).abrirMensajes(id);return;}
  if(que==='acceso'){(await import('./alumnos-ui.js')).darAccesoA(id);return;}
  if(que==='nuevo-control'){const m=await import('./alumnos-ui.js');await m.ir('nutricion',id);for(let i=0;i<30;i++){const b=document.querySelector('[data-flow="anthro"]');if(b&&b.offsetParent){b.click();setTimeout(()=>document.getElementById('anthro-new-control')?.click(),250);break;}await new Promise(r=>setTimeout(r,100));}return;}
+ if(que==='agendar'){document.dispatchEvent(new CustomEvent('nt-abrir-agenda',{detail:{nueva:id}}));return;}
  if(que==='cobros'){document.dispatchEvent(new CustomEvent('nt-abrir-consulta',{detail:{cobrosDe:id}}));}
 });
 // Agendar el próximo control desde el panel (el mismo dato que se edita en la ficha del paciente).
@@ -153,7 +161,7 @@ panel.addEventListener('submit',async e=>{
  boton.disabled=true;aviso.className='nt-vr-aviso';aviso.textContent='Guardando…';
  try{const r=await fetch('/api/anthro/patients/'+encodeURIComponent(id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({nextControl:valor||null})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'No se pudo guardar la fecha.');
   const p=cache?.pacientes.find(x=>x.id===id);if(p)p.nextControl=valor||null;
-  aviso.textContent=valor?'Listo: próximo control el '+fechaLarga(valor)+'.':'Fecha quitada.';
+  vigenciaPlan(id);aviso.textContent=valor?'Listo: próximo control el '+fechaLarga(valor)+'.':'Fecha quitada.';
   // La lista de Pacientes muestra la fecha: se actualiza sin cerrar el panel.
   document.querySelector('[data-nt="reload"]')?.click();
  }catch(err){aviso.className='nt-vr-aviso es-alerta';aviso.textContent=err.message;}

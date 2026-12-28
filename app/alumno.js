@@ -5,6 +5,8 @@
 import {icon} from './icons.js';
 import {avatar,abrirPerfil} from './perfil-ui.js';
 import {iconoAlimento,imagenAlimento} from './food-visual.js';
+import {preguntasBienestar,hidratacion} from './metricas-deportivas.js';
+import {crearAppAlumno} from './alumno-app.js';
 import {puedeInstalar,instalar,alCambiar as alCambiarInstalar,ocultadoHace,ocultar as ocultarInstalar,esIOS} from './instalar.js';
 
 const DIA=864e5;
@@ -40,16 +42,18 @@ function rico(texto,menciones=[]){
 
 /* Sesiones hechas: se marcan solo en este dispositivo */
 const claveHecha=id=>'nt-hecha-'+id;
-const hecha=id=>{try{return localStorage.getItem(claveHecha(id))==='1';}catch{return false;}};
-const marcar=(id,v)=>{try{v?localStorage.setItem(claveHecha(id),'1'):localStorage.removeItem(claveHecha(id));}catch{}};
+// Una sesión con el esfuerzo registrado también cuenta como hecha, en cualquier teléfono.
+const hecha=id=>{let v=null;try{v=localStorage.getItem(claveHecha(id));}catch{}return v===null?!!estado.datos?.reportes?.[id]?.rpe:v==='1';};
+const marcar=(id,v)=>{try{localStorage.setItem(claveHecha(id),v?'1':'0');}catch{}};
 
-const vistaInicial=()=>/alimentaci/.test(location.hash)?'nutricion':/controles/.test(location.hash)?'controles':/mensajes/.test(location.hash)?'mensajes':'entreno';
+const vistaInicial=()=>/alimentaci/.test(location.hash)?'nutricion':/controles/.test(location.hash)?'controles':/mensajes/.test(location.hash)?'mensajes':/entreno/.test(location.hash)?'entreno':'inicio';
 let chatBajado=false;
-let app,estado={cargado:false,error:'',datos:null,semana:lunes(hoy()),abiertas:new Set(),cambiadas:new Set(),vivo:false,primera:true,vista:vistaInicial(),animar:true,nutricionNueva:false,borradores:new Map(),fbAbiertos:new Set(),chat:'',ref:null,cita:null,acciones:null,borrar:null,selector:false};
+let app,estado={moldeVisto:'',tiempoReceta:'',cargado:false,error:'',datos:null,semana:lunes(hoy()),abiertas:new Set(),cambiadas:new Set(),vivo:false,primera:true,vista:vistaInicial(),animar:true,nutricionNueva:false,borradores:new Map(),fbAbiertos:new Set(),chat:'',ref:null,cita:null,acciones:null,borrar:null,selector:false};
 let firmas=new Map(),firmaNutricion='',version=-1,cargando=null,otraVez=false;
 const num=(v,d=1)=>Number(v).toLocaleString('es-CL',{maximumFractionDigits:d});
 const fechaLarga=s=>s?fecha(s).toLocaleDateString('es-CL',{day:'numeric',month:'long',year:'numeric'}):'';
-function irA(vista){if(estado.vista===vista)return;estado.vista=vista;estado.animar=true;if(vista==='nutricion')estado.nutricionNueva=false;try{history.replaceState(null,'',vista==='nutricion'?'#alimentacion':vista==='controles'?'#controles':vista==='mensajes'?'#mensajes':location.pathname+location.search);}catch{}pintar();window.scrollTo({top:0});if(vista==='mensajes'){verMensajes();bajarChat();}}
+const mio=crearAppAlumno({h,ico,num,estado:()=>estado,pintar:()=>pintar(),irA:v=>irA(v),avisar:t=>avisar(t),hecha,hoy,mover,lunes,fecha,fechaLarga,diaSemana});
+function irA(vista){if(estado.vista===vista)return;estado.vista=vista;estado.animar=true;if(vista==='nutricion')estado.nutricionNueva=false;try{history.replaceState(null,'',vista==='nutricion'?'#alimentacion':vista==='controles'?'#controles':vista==='mensajes'?'#mensajes':vista==='entreno'?'#entreno':location.pathname+location.search);}catch{}pintar();window.scrollTo({top:0});if(vista==='mensajes'){verMensajes();bajarChat();}}
 
 // Un ejercicio con todo a la vista: series, repeticiones, carga, descanso, tempo y esfuerzo; las indicaciones
 // del profesional debajo y, al final, lo que se han dicho sobre este ejercicio (con el botón para escribir).
@@ -144,7 +148,8 @@ function feedback(s,lista=hecha(s.id)){
    h('span',{class:'al-flecha'},ico('chevron-down'))),
   h('div',{class:'al-feedback-cuerpo'},
   h('button',{type:'button',class:'al-hecha-boton'+(lista?' es-hecha':''),'aria-pressed':lista?'true':'false',onclick:()=>{marcar(s.id,!lista);estado.fbAbiertos.add(s.id);pintar();if(!lista)setTimeout(()=>document.getElementById('al-msj-'+s.id)?.focus({preventScroll:true}),60);}},ico(lista?'check':'circle',18),lista?'Marcada como hecha':'Marcar como hecha'),
-  h('p',{class:'al-cierre-sub'},lista?'Quedó marcada en este teléfono. Para que tu profesional lo sepa, cuéntale cómo te fue:':'Elige cómo te sentiste y escríbele. Lo verá en sus mensajes.'),
+  h('p',{class:'al-cierre-sub'},lista?'Anota tu esfuerzo y, si quieres, escríbele a tu profesional.':'Anota tu esfuerzo, elige cómo te sentiste y escríbele a tu profesional.'),
+  registroEsfuerzo(s),
   previos.length?h('ol',{class:'al-mensajes'},previos.map(m=>h('li',{class:'al-mensaje'},
    m.sensacion?h('span',{class:'al-sensacion es-'+m.sensacion},nombreSensacion(m.sensacion)):null,
    m.registro?.length?tablaRegistro(m.registro):h('p',{},m.texto),
@@ -158,6 +163,52 @@ function feedback(s,lista=hecha(s.id)){
    previos.length?h('button',{type:'button',class:'al-boton al-boton-suave',onclick:()=>irA('mensajes')},ico('message-circle',16),'Ver la conversación'):null,
    h('button',{type:'button',class:'al-boton al-enviar','data-enviar':s.id,onclick:e=>enviarMensaje(s,e.currentTarget)},ico('send',16),'Enviar a mi profesional'))));
  return d;
+}
+/* Esfuerzo de la sesión: RPE de 1 a 10, minutos reales y, si quiere, kcal del reloj y peso antes y después. */
+const ESFUERZO=['','Muy suave','Suave','Suave','Moderado','Moderado','Exigente','Muy exigente','Muy exigente','Casi al máximo','Al máximo'];
+function registroEsfuerzo(s){
+ if(!estado.datos?.vinculado||s.date>hoy())return null;
+ const g=estado.datos.reportes?.[s.id];estado.reporteBorrador=estado.reporteBorrador||new Map();
+ const b=estado.reporteBorrador.get(s.id)||{rpe:g?.rpe??null,minutos:g?.minutos??(s.duration||''),reloj:g?.reloj??'',pesoAntes:g?.pesoAntes??'',pesoDespues:g?.pesoDespues??'',liquido:g?.liquido??'',orina:g?.orina??''};
+ const poner=(k,v)=>{b[k]=v;estado.reporteBorrador.set(s.id,b);},id='al-rpe-'+s.id;
+ const salida=h('output',{for:id,class:'al-rpe-valor'},b.rpe?h('strong',{},String(b.rpe)):'–',h('span',{},b.rpe?ESFUERZO[Math.round(b.rpe)]:'Mueve el control'));
+ const mostrar=v=>{salida.replaceChildren(h('strong',{},String(v)),h('span',{},ESFUERZO[v]));};
+ const desl=h('input',{id,type:'range',min:'1',max:'10',step:'1',class:'al-rpe'+(b.rpe?'':' sin-valor'),'aria-valuetext':b.rpe?b.rpe+', '+ESFUERZO[Math.round(b.rpe)]:'Sin registrar',oninput:e=>{const v=Number(e.target.value);poner('rpe',v);e.target.classList.remove('sin-valor');e.target.setAttribute('aria-valuetext',v+', '+ESFUERZO[v]);mostrar(v);},onclick:e=>{if(!b.rpe){const v=Number(e.target.value);poner('rpe',v);e.target.classList.remove('sin-valor');mostrar(v);}}});
+ desl.value=String(b.rpe||5);
+ const campo=(k,etq,u,modo='decimal')=>h('label',{class:'al-reg-campo'},h('span',{},etq),h('span',{class:'al-con-unidad'},h('input',{type:'text',inputmode:modo,maxlength:'6',autocomplete:'off',value:String(b[k]??'').replace('.',','),oninput:e=>poner(k,e.target.value)}),h('small',{},u)));
+ const hid=g?hidratacion({antes:g.pesoAntes,despues:g.pesoDespues,liquido:g.liquido,orina:g.orina,minutos:g.minutos||s.duration}):null;
+ return h('section',{class:'al-esfuerzo','aria-label':'Tu esfuerzo'},
+  h('div',{class:'al-esfuerzo-cab'},h('label',{for:id},'¿Cuánto te costó?'),salida),desl,
+  h('p',{class:'al-rpe-extremos','aria-hidden':'true'},h('span',{},'1 · Muy suave'),h('span',{},'10 · Al máximo')),
+  h('div',{class:'al-esfuerzo-campos'},campo('minutos','Duración','min','numeric'),campo('reloj','Tu reloj (opcional)','kcal','numeric')),
+  h('details',{class:'al-registro',open:estado.pesoAbierto===s.id||null,ontoggle:e=>{if(e.currentTarget.open)estado.pesoAbierto=s.id;else if(estado.pesoAbierto===s.id)estado.pesoAbierto=null;}},h('summary',{},ico('droplet',16),h('span',{},'Peso antes y después'),h('small',{},'opcional'),h('span',{class:'al-flecha'},ico('chevron-down'))),
+   h('p',{class:'al-nota'},'Pésate con poca ropa y seca, justo antes y justo después. Sirve para saber cuánto líquido pierdes.'),
+   h('div',{class:'al-esfuerzo-campos'},campo('pesoAntes','Antes','kg'),campo('pesoDespues','Después','kg'),campo('liquido','Lo que bebiste','ml','numeric'),campo('orina','Orina (si mediste)','ml','numeric'))),
+  hid?h('p',{class:'al-hidrata'+(hid.aviso?' es-aviso':'')},ico(hid.aviso?'circle-alert':'droplet',16),h('span',{},hid.reponer?(hid.aviso?'Perdiste más de 2 % de tu peso. ':'')+'Bebe entre '+num(hid.reponer[0],0)+' y '+num(hid.reponer[1],0)+' ml en las próximas horas.':'Terminaste sin perder peso.')):null,
+  h('button',{type:'button',class:'al-boton',onclick:e=>guardarEsfuerzo(s,b,e.currentTarget)},ico('check',16),g?'Guardar cambios':'Guardar mi esfuerzo'));
+}
+async function guardarEsfuerzo(s,b,boton){
+ if(!b.rpe){avisar('Mueve el control para indicar cuánto te costó.');document.getElementById('al-rpe-'+s.id)?.focus();return;}
+ const n=v=>{const t=String(v??'').trim().replace(',','.');return t===''?null:Number.isFinite(Number(t))?Number(t):t;};boton.disabled=true;
+ try{const r=await fetch('/api/alumno/reporte',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId:s.id,rpe:b.rpe,...Object.fromEntries(['minutos','reloj','pesoAntes','pesoDespues','liquido','orina'].map(k=>[k,n(b[k])]))})}),d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.error||'No se pudo guardar. Intenta de nuevo.');
+  estado.datos.reportes={...(estado.datos.reportes||{}),[s.id]:d.reporte};estado.reporteBorrador.delete(s.id);marcar(s.id,true);estado.fbAbiertos.add(s.id);pintar();avisar('Guardado. Tu profesional ya lo puede ver.');}
+ catch(e){boton.disabled=false;avisar(e.message||'No se pudo guardar.');}
+}
+/* Bienestar de hoy: cinco preguntas de 1 a 5. Se guarda al responder la última. */
+function bienestarHoy(){
+ const t=hoy(),g=(estado.datos.bienestar||[]).find(b=>b.fecha===t),b=estado.bienestarBorrador||(g?{...g}:{}),n=preguntasBienestar.filter(([k])=>b[k]).length;
+ if(g&&!estado.bienestarAbierto)return h('div',{class:'al-bien-listo'},ico('circle-check',18),h('span',{},'Ya registraste cómo te sientes hoy'),h('button',{type:'button',class:'al-boton al-boton-suave',onclick:()=>{estado.bienestarAbierto=true;pintar();}},'Cambiar'));
+ return h('details',{class:'al-bien',open:estado.bienestarAbierto||null,ontoggle:e=>{estado.bienestarAbierto=e.currentTarget.open;}},
+  h('summary',{},ico('heart-pulse',20),h('span',{},h('strong',{},'¿Cómo te sientes hoy?'),h('small',{},n?n+' de 5 respondidas':'Cinco preguntas, menos de un minuto')),h('span',{class:'al-flecha'},ico('chevron-down'))),
+  h('div',{class:'al-bien-cuerpo'},preguntasBienestar.map(([k,nombre,bajo,alto])=>h('fieldset',{},h('legend',{},nombre),h('div',{class:'al-escala'},[1,2,3,4,5].map(v=>h('button',{type:'button','data-bien':k+v,'aria-pressed':b[k]===v?'true':'false','aria-label':nombre+': '+v+' de 5'+(v===1?', '+bajo.toLowerCase():v===5?', '+alto.toLowerCase():''),onclick:()=>responder(k,v)},String(v)))),h('p',{'aria-hidden':'true'},h('span',{},bajo),h('span',{},alto))))));
+}
+async function responder(k,v){
+ const t=hoy(),g=(estado.datos.bienestar||[]).find(b=>b.fecha===t),b=estado.bienestarBorrador={...(estado.bienestarBorrador||g||{}),[k]:v};estado.bienestarAbierto=true;pintar();document.querySelector(`[data-bien="${k+v}"]`)?.focus({preventScroll:true});
+ if(!preguntasBienestar.every(([x])=>b[x]))return;
+ try{const r=await fetch('/api/alumno/bienestar',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({...b,fecha:t})}),d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'No se pudo guardar. Intenta de nuevo.');
+  estado.datos.bienestar=[...(estado.datos.bienestar||[]).filter(x=>x.fecha!==t),d.bienestar];estado.bienestarBorrador=null;if(!g)estado.bienestarAbierto=false;pintar();avisar('Guardado. Tu profesional ya lo puede ver.');}
+ catch(e){avisar(e.message||'No se pudo guardar.');}
 }
 // «Lo que hiciste»: series, repeticiones y carga reales de cada ejercicio. Viaja con el mensaje y tu profesional lo ve en su progreso.
 function registroSesion(s,b){
@@ -196,7 +247,7 @@ function tarjeta(s){
  return h('article',{class:'al-sesion esta-abierta'+(lista?' es-hecha':'')+(nueva?' es-nueva':''),'aria-labelledby':'al-tit-'+s.id},
   h('header',{class:'al-sesion-cab'},
    h('span',{class:'al-sesion-texto'},
-    h('span',{class:'al-meta'},[s.type,s.duration?s.duration+' min':''].filter(Boolean).join(' · ')||'Sesión'),
+    h('span',{class:'al-meta'},[s.time||'',s.type,s.duration?s.duration+' min':''].filter(Boolean).join(' · ')||'Sesión'),
     h('h3',{class:'al-titulo',id:'al-tit-'+s.id},s.title||'Sesión de entrenamiento')),
    h('span',{class:'al-sesion-lado'},
     nueva?h('span',{class:'al-etiqueta al-etiqueta-nueva'},'Actualizada'):null,
@@ -236,19 +287,36 @@ function cuerpo(){
      prox?h('button',{type:'button',class:'al-boton al-boton-suave',onclick:()=>{if(prox.date>dias[6])estado.semana=lunes(prox.date);elegirDia(prox.date);}},'Siguiente: ',h('b',{},prox.title||'Sesión'),' · '+diaSemana(prox.date).toLowerCase()+' '+diaMes(prox.date)):h('p',{},'Aún no hay más sesiones publicadas.'))));
 }
 
+const DIAS_CORTOS=['lun','mar','mié','jue','vie','sáb','dom'];
+const TIEMPOS=[['','Todas'],['desayuno','Desayuno y once'],['colacion','Colación'],['almuerzo','Almuerzo'],['cena','Cena']];
+// Recetas de la consulta, en porciones de intercambio y por tiempo de comida.
+function recetario(recetas,attrs){
+ const t=estado.tiempoReceta,ver=recetas.filter(r=>!t||r.tiempos.includes(t));
+ return h('section',{class:'al-nut-bloque al-entra al-recetario',...attrs},h('h2',{},'Recetas'),h('p',{class:'al-nota'},'Cada receta indica las porciones que usa de tu pauta.'),
+  h('div',{class:'al-filtro',role:'group','aria-label':'Tiempo de comida'},TIEMPOS.filter(([id])=>!id||recetas.some(r=>r.tiempos.includes(id))).map(([id,n])=>h('button',{type:'button','aria-pressed':String(id===t),onclick:()=>{estado.tiempoReceta=id;estado.animar=false;pintar();[...app.querySelectorAll('.al-filtro button')].find(b=>b.getAttribute('aria-pressed')==='true')?.focus({preventScroll:true});}},n))),
+  h('div',{class:'al-equivalencias'},ver.map(r=>h('details',{class:'al-grupo'},h('summary',{},h('span',{},r.nombre),r.minutos?h('small',{},r.minutos+' min'):null,h('span',{class:'al-flecha'},ico('chevron-down'))),
+   h('div',{class:'al-receta'},h('ul',{class:'al-chips'},r.porciones.map(x=>h('li',{},num(x.porciones,2)+' P '+x.nombre.toLowerCase()))),r.ingredientes?h('h3',{},'Ingredientes'):null,r.ingredientes?h('p',{class:'al-texto'},r.ingredientes):null,r.preparacion?h('h3',{},'Preparación'):null,r.preparacion?h('p',{class:'al-texto'},r.preparacion):null)))));
+}
+
 /* Alimentación: la pauta Activa y la última evaluación corporal */
+function inicioDia(){const d=estado.datos;return !estado.cargado||!d?.vinculado||(estado.error&&!d)?cuerpo():mio.inicio(bienestarHoy());}
 function nutricion(){
  const d=estado.datos,n=d?.nutricion;
  if(estado.error&&!d)return cuerpo();
  if(!estado.cargado)return h('p',{class:'al-cargando',role:'status'},'Cargando tu pauta…');
  if(!d.vinculado)return cuerpo();
  if(!n)return h('div',{class:'al-vacio al-entra'},h('h2',{},'Tu pauta aún no está lista'),h('p',{},'Cuando tu profesional active tu plan de alimentación, aparecerá aquí con tus porciones, tus comidas y sus equivalencias.'));
- const p=n.pauta,e=n.evaluacion,partes=[];let i=0;const paso=()=>({style:'--i:'+(i++)});
- if(p){
+ const pauta=n.pauta,e=n.evaluacion,partes=[];let i=0;const paso=()=>({style:'--i:'+(i++)});
+ if(pauta){
+  // Con moldes por tipo de día se abre el de hoy; los demás quedan a un toque.
+  const ms=pauta.moldes||[],indice=(fecha(hoy()).getDay()+6)%7,deHoy=ms.find(m=>m.dias.includes(indice)),molde=ms.find(m=>m.id===estado.moldeVisto)||deHoy||ms[0]||null;
+  const p=molde?{...pauta,energia:molde.energia,macros:molde.macros,comidas:molde.comidas,grupos:pauta.grupos.map(g=>g.libre?g:{...g,porciones:molde.porciones[g.id]||0}).filter(g=>g.libre||g.porciones>0)}:pauta;
+  if(ms.length>1)partes.push(h('div',{class:'al-moldes al-entra',...paso(),role:'group','aria-label':'Pauta según el tipo de día'},ms.map(m=>h('button',{type:'button','aria-pressed':String(m===molde),onclick:()=>{estado.moldeVisto=m.id;estado.animar=false;pintar();[...app.querySelectorAll('.al-moldes button')].find(b=>b.getAttribute('aria-pressed')==='true')?.focus();}},h('strong',{},m.nombre),h('small',{},m===deHoy?'Hoy':m.dias.map(d=>DIAS_CORTOS[d]).join(', '))))));
   partes.push(h('section',{class:'al-nut-resumen al-entra',...paso()},
-   h('div',{class:'al-nut-energia'},h('span',{class:'al-meta'},'Tu plan diario'),h('strong',{},num(p.energia,0)),h('span',{},'kcal al día')),
+   h('div',{class:'al-nut-energia'},h('span',{class:'al-meta'},molde?(molde===deHoy?'Tu pauta de hoy · ':'')+molde.nombre:'Tu plan diario'),h('strong',{},num(p.energia,0)),h('span',{},'kcal al día')),
    p.macros.length?h('ul',{class:'al-macros'},p.macros.map(m=>h('li',{},h('span',{},m.nombre),h('strong',{},m.gramos+' g'),m.porcentaje!=null?h('small',{},num(m.porcentaje,0)+' %'):null))):null,
    h('p',{class:'al-nut-fecha'},[p.titulo,p.fecha?'desde el '+fechaLarga(p.fecha):''].filter(Boolean).join(' · '))));
+  const llevas=mio.porcionesDia(p,molde);if(llevas)partes.push(h('section',{class:'al-nut-bloque al-entra',...paso()},h('h2',{},'Lo que llevas hoy'),h('p',{class:'al-nota'},'Desliza cada grupo según lo que has comido.'),llevas));
   partes.push(h('section',{class:'al-nut-bloque al-entra',...paso()},h('h2',{},'Porciones del día'),h('p',{class:'al-nota'},'P = porción. Toca un grupo para ver qué alimentos equivalen a 1 P: son alternativas para elegir, no para comer todas juntas.'),
    h('div',{class:'al-equivalencias'},p.grupos.map(g=>h('details',{class:'al-grupo'+(g.alimentos.length?'':' sin-lista'),id:'al-grupo-'+g.id},
     h('summary',{},h('strong',{class:'al-grupo-p'},g.libre?'A gusto':num(g.porciones,2)+' P'),h('span',{},g.nombre),g.alimentos.length?h('span',{class:'al-flecha'},ico('chevron-down')):null),
@@ -258,7 +326,10 @@ function nutricion(){
     h('div',{class:'al-comida-cab'},h('h3',{},m.nombre),m.horario.trim()?h('span',{class:'al-fecha'},m.horario):null),
     m.intercambios.length?h('ul',{class:'al-chips'},m.intercambios.map(x=>h('li',{},num(x.porciones,2)+' P '+x.nombre.toLowerCase()))):h('p',{class:'al-nota'},'Sin porciones asignadas'),
     m.ejemplo?h('p',{class:'al-texto'},m.ejemplo):null)))));
+  if(p.suplementos?.length)partes.push(h('section',{class:'al-nut-bloque al-entra',...paso()},h('h2',{},'Suplementos'),h('ul',{class:'al-suplementos'},p.suplementos.map(s=>h('li',{},h('strong',{},[s.nombre,s.marca].filter(Boolean).join(' · ')),s.dosis||s.horario?h('span',{},[s.dosis,s.horario].filter(Boolean).join(' · ')):null,s.nota?h('small',{},s.nota):null)))));
   if(p.indicaciones)partes.push(h('section',{class:'al-nut-bloque al-entra',...paso()},h('h2',{},'Indicaciones de tu profesional'),h('p',{class:'al-texto al-indicaciones'},p.indicaciones)));
+  if(n.recetas?.length)partes.push(recetario(n.recetas,paso()));
+  const guia=mio.guia(paso());if(guia)partes.push(guia);
  }
  if((n.controles||[]).length||e)partes.push(h('button',{type:'button',class:'al-ir-controles al-entra',...paso(),onclick:()=>irA('controles')},ico('ruler',20),h('span',{},h('strong',{},'Tus controles'),h('small',{},[n.controles?.[0]?.fecha?'Último: '+fechaLarga(n.controles[0].fecha):'',(n.proximoControl||e?.proximoControl)?'próximo: '+fechaLarga(n.proximoControl||e.proximoControl):''].filter(Boolean).join(' · '))),ico('chevron-right',20)));
  return h('div',{class:'al-nutricion'},partes);
@@ -292,7 +363,7 @@ function controles(){
   h('button',{type:'button',class:'al-ctl-escribir',onclick:()=>{estado.ref=null;irA('mensajes');enfocarChat();}},ico('message-circle',18),h('span',{},proximo?'Escribir sobre la fecha':'Pedir una fecha'))));
  if(!lista.length){
   partes.push(h('section',{class:'al-ctl-parte al-entra',...paso()},h('h2',{},'Aún no tienes controles'),h('p',{class:'al-ctl-texto'},'Cuando tu profesional registre tus medidas, aquí verás cada control y cómo vas cambiando.')));
-  return h('div',{class:'al-controles'},partes);
+  partes.push(...registros(proximo));return h('div',{class:'al-controles'},partes);
  }
  // 2. Cómo vas: cada medida con su valor actual y el cambio desde el primer control comparable (mismo método).
  const base=(k,m)=>{let ref=null;for(const c of lista.slice(1)){if(c[k]==null)continue;if(m&&c[m]!==ult[m])break;ref=c;}return ref;};
@@ -306,6 +377,7 @@ function controles(){
   h('div',{class:'al-ctl-cab'},h('h2',{},'Cómo vas'),desde.size===1?h('span',{},'desde el '+corta([...desde][0])):null),
   h('ul',{class:'al-ctl-medidas-lista'},filas),
   h('p',{class:'al-ctl-texto'},(ult.preliminar?'Este control es preliminar. ':'')+'Son estimaciones: varían un poco entre mediciones. Lo que importa es la tendencia, junto a cómo te sientes y rindes.')));
+ {const c=mio.comparacion();if(c)partes.push(c);}
  // 3. Historial: una fila por control, con las mismas tres medidas en columnas.
  partes.push(h('section',{class:'al-ctl-parte al-entra',...paso()},
   h('div',{class:'al-ctl-cab'},h('h2',{},'Historial'),h('span',{},lista.length===1?'1 control':lista.length+' controles')),
@@ -316,17 +388,19 @@ function controles(){
     h('td',{},c.peso!=null?num(c.peso,1):'—'),h('td',{},c.grasa!=null?num(c.grasa,1)+' %':'—'),h('td',{},c.cintura!=null?num(c.cintura,1):'—')))))));
  if(e?.medidas?.length)partes.push(h('details',{class:'al-ctl-detalle al-entra',...paso()},h('summary',{},h('span',{},'Todas las medidas del '+corta(e.fecha)),h('span',{class:'al-flecha'},ico('chevron-down'))),
   h('dl',{},e.medidas.map(m=>h('div',{},h('dt',{},m.nombre),h('dd',{},m.valor))))));
- return h('div',{class:'al-controles'},partes);
+ partes.push(...registros(proximo));return h('div',{class:'al-controles'},partes);
 }
-const VISTAS=['entreno','nutricion','controles','mensajes'];
+const registros=cita=>[mio.miDia(),mio.fotos(),mio.ciclo(),...mio.informesYCitas(cita)].filter(Boolean);
+const VISTAS=['inicio','entreno','nutricion','controles','mensajes'];
 const sinVer=()=>(estado.datos?.mensajes||[]).filter(m=>m.autor==='profesional'&&!m.leido).length;
 function pestanas(){
  const n=sinVer();
  const t=(id,texto,icono,extra,corto)=>h('button',{class:'al-pestana',type:'button',role:'tab',id:'al-tab-'+id,'aria-selected':estado.vista===id?'true':'false','aria-controls':'al-panel',tabindex:estado.vista===id?'0':'-1',onclick:()=>irA(id),onkeydown:e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const i=VISTAS.indexOf(id),otra=VISTAS[(i+(e.key==='ArrowRight'?1:VISTAS.length-1))%VISTAS.length];irA(otra);document.getElementById('al-tab-'+otra)?.focus();}}},ico(icono,18),h('span',{class:'al-pestana-txt'},corto?[h('span',{class:'al-txt-largo'},texto),h('span',{class:'al-txt-corto','aria-hidden':'true'},corto)]:texto),extra);
- return h('div',{class:'al-pestanas cuatro',role:'tablist','aria-label':'Tu plan',style:'--al-tab:'+VISTAS.indexOf(estado.vista)},h('span',{class:'al-pestanas-fondo','aria-hidden':'true'}),
+ return h('div',{class:'al-pestanas cinco',role:'tablist','aria-label':'Tu plan',style:'--al-tab:'+VISTAS.indexOf(estado.vista)},h('span',{class:'al-pestanas-fondo','aria-hidden':'true'}),
+  t('inicio','Inicio','house'),
   t('entreno','Entrenamiento','dumbbell',null,'Entreno'),
   t('nutricion','Alimentación','utensils',estado.nutricionNueva?h('span',{class:'al-punto-nuevo'},h('span',{class:'al-oculto'},' (actualizada)')):null,'Pauta'),
-  t('controles','Controles','ruler'),
+  t('controles','Progreso','chart-line'),
   t('mensajes','Mensajes','message-circle',n?h('span',{class:'al-msj-nuevos'},String(n),h('span',{class:'al-oculto'},n===1?' mensaje nuevo':' mensajes nuevos')):null));
 }
 
@@ -447,10 +521,12 @@ function pintar(){queueMicrotask(insignia);
  const rango=fi.getMonth()===ff.getMonth()?fi.getDate()+' al '+ff.getDate()+' de '+mes(ff):fi.getDate()+' de '+mes(fi)+' al '+ff.getDate()+' de '+mes(ff);
  const tema=document.documentElement.dataset.theme==='dark',animar=estado.animar&&estado.cargado;if(animar)estado.animar=false;
  const foco=document.activeElement?.closest?.('[aria-controls],.al-flechas button,.al-hecha input')?.getAttribute('aria-controls')||null;
- const escrito=document.activeElement?.classList?.contains('al-msj')?{id:document.activeElement.id,a:document.activeElement.selectionStart,b:document.activeElement.selectionEnd}:null;
+ const enFoco=app.contains(document.activeElement)?document.activeElement.id:'';
+ if(app.querySelector('.al-rpe:active')){clearTimeout(pintar.t);pintar.t=setTimeout(pintar,400);return;}
+ const logo=mio.marca(app),escrito=document.activeElement?.classList?.contains('al-msj')?{id:document.activeElement.id,a:document.activeElement.selectionStart,b:document.activeElement.selectionEnd}:null;
  app.replaceChildren(h('div',{class:'al-marco'+(animar?' al-animar':'')},
   h('header',{class:'al-barra'},
-   h('div',{class:'al-marca'},sello('al-sello'),h('span',{},'NuTraining')),
+   logo?h('div',{class:'al-marca'},logo):h('div',{class:'al-marca'},sello('al-sello'),h('span',{},'NuTraining')),
    h('span',{class:'al-vivo'+(estado.vivo?' esta-vivo':''),title:estado.vivo?'Conectado: los cambios de tu profesional aparecen al instante.':'Revisando cambios cada minuto.'},h('span',{class:'al-punto','aria-hidden':'true'}),estado.vivo?'Al día':'Conectando…'),
    h('button',{class:'al-icono',type:'button','aria-label':tema?'Cambiar a modo claro':'Cambiar a modo oscuro',onclick:cambiarTema},ico(tema?'sun':'moon')),
    menuCuenta()),
@@ -458,11 +534,12 @@ function pintar(){queueMicrotask(insignia);
    sello('al-fondo'),
    h('div',{class:'al-saludo'},
     h('p',{class:'al-hola'},d?.nombre?'Hola, '+d.nombre.split(' ')[0]:'Tu entrenamiento'),
-    h('h1',{},estado.vista==='nutricion'?'Tu alimentación':estado.vista==='controles'?'Tus controles':estado.vista==='mensajes'?'Mensajes':inicio===actual?'Tu semana':inicio<actual?'Semana anterior':'Próxima semana'),
+    h('h1',{},estado.vista==='inicio'?'Tu día':estado.vista==='nutricion'?'Tu alimentación':estado.vista==='controles'?'Tu progreso':estado.vista==='mensajes'?'Mensajes':inicio===actual?'Tu semana':inicio<actual?'Semana anterior':'Próxima semana'),
     d?.entrenadores?.length?h('p',{class:'al-entrenador'},d.profesionales?.[0]?.foto?deHtml(avatar(d.profesionales[0],'',28,'al-entrenador-foto')):null,'Tu plan con '+(d.profesionales?.[0]?.nombre||d.entrenadores.join(' y '))):null),
    avisoInstalar(),
    estado.error&&estado.datos?h('p',{class:'al-sin-red',role:'status'},'Sin conexión: ves lo último que se cargó. Se pondrá al día sola cuando vuelva internet.'):null,
    pestanas(),
+   estado.vista==='inicio'?h('div',{class:'al-contenido',id:'al-panel',role:'tabpanel','aria-labelledby':'al-tab-inicio'},inicioDia()):null,
    estado.vista==='nutricion'?h('div',{class:'al-contenido',id:'al-panel',role:'tabpanel','aria-labelledby':'al-tab-nutricion'},nutricion()):null,
    estado.vista==='controles'?h('div',{class:'al-contenido',id:'al-panel',role:'tabpanel','aria-labelledby':'al-tab-controles'},controles()):null,
    estado.vista==='mensajes'?h('div',{class:'al-contenido',id:'al-panel',role:'tabpanel','aria-labelledby':'al-tab-mensajes'},conversacion()):null,
@@ -475,6 +552,7 @@ function pintar(){queueMicrotask(insignia);
   h('footer',{class:'al-pie'},h('p',{},'Solo tú ves tu plan. Cuando tu profesional hace un cambio, aparece aquí al instante.')),
   h('div',{class:'al-aviso',role:'status','aria-live':'polite'})));
  if(foco)document.querySelector(`[aria-controls="${foco}"]`)?.focus({preventScroll:true});
+ if(!foco&&!escrito&&enFoco)document.getElementById(enFoco)?.focus({preventScroll:true});
  if(escrito){const t=document.getElementById(escrito.id);if(t){t.focus({preventScroll:true});try{t.setSelectionRange(escrito.a,escrito.b);}catch{}}}
  estado.recien=null;
 }
@@ -522,6 +600,7 @@ async function cargar(){
    if(!estado.primera){
     const antes=new Set((estado.datos?.mensajes||[]).map(m=>m.id)),nuevosProfe=(datos.mensajes||[]).filter(m=>m.autor==='profesional'&&!antes.has(m.id));
     if(nuevosProfe.length){if(estado.vista==='mensajes')setTimeout(verMensajes,0);else avisar('Tu profesional te escribió. Míralo en Mensajes.');}
+    const vistos=new Set((estado.datos?.app?.avisos||[]).map(a=>a.id));if((datos.app?.avisos||[]).some(a=>!vistos.has(a.id)))avisar('Tu profesional publicó un aviso. Míralo en Inicio.');
     if(fn!==firmaNutricion){if(estado.vista!=='nutricion')estado.nutricionNueva=true;avisar('Tu profesional actualizó tu pauta de alimentación.');}
     const cambiadas=[...nuevas].filter(([id,f])=>firmas.get(id)!==f).map(([id])=>id);
     const quitadas=[...firmas.keys()].filter(id=>!nuevas.has(id));

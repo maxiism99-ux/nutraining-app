@@ -1,0 +1,26 @@
+/* Informes y exámenes, vigencia del plan y visor de PDF. */
+.in-dialogo section+section{margin-top:24px;padding-top:18px;border-top:1px solid var(--nt-line)}
+.in-dialogo form{display:grid;gap:14px}.in-dialogo section form{margin-top:16px}.in-dialogo h3{margin:0 0 8px;font-size:16px;font-weight:600}.in-dialogo form>h3{margin:0}
+.in-dialogo form>section{display:grid;gap:14px;margin:0}
+.in-estado{margin:0 0 12px;font-size:14px;color:var(--nt-ink)}.in-estado:empty{display:none}
+.in-vigencia{display:grid;gap:8px;margin-bottom:16px}.in-vigencia p{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px;margin:0;font-size:14px}.in-vigencia strong{font-weight:600;color:var(--nt-ink)}.in-vigencia span{font-size:13px;color:var(--nt-muted)}
+.in-barra{height:6px;border-radius:3px;background:color-mix(in srgb,var(--nt-ink) 18%,transparent);overflow:hidden}.in-barra i{display:block;height:100%;border-radius:3px;background:var(--nt-ink)}
+.in-vigencia{--in-aviso:#854a37}:root[data-theme=dark] .in-vigencia{--in-aviso:#e5b49c}.in-vigencia:is(.es-vencido,.es-por-vencer) p strong{color:var(--in-aviso)}.in-vigencia.es-vencido i,.in-vigencia.es-por-vencer i{background:var(--in-aviso)}
+.in-tipos{margin:0;padding:0;list-style:none}.in-tipos li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 14px;padding:8px 0;border-top:1px solid color-mix(in srgb,var(--nt-ink) 14%,transparent)}.in-tipos li:first-child{border-top:0}
+.in-tipos strong{display:block;font-size:15px;font-weight:600}.in-tipos small{display:block;font-size:13px;color:var(--nt-muted)}.in-tipos .es-falta strong{font-weight:500;color:var(--nt-muted)}
+.in-opciones{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;padding:0 0 6px 27px}.in-opciones label{flex:1 1 180px;max-width:300px}
+.in-acciones,.in-fila{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.in-fila{flex-wrap:nowrap}.in-lista li{grid-template-columns:minmax(0,1fr) auto}.in-lista .nt-button.icon{width:44px;height:44px;padding:0;justify-content:center}.in-lista strong{text-align:right}
+.in-lista .es-alterado{color:var(--aviso)}
+.in-dos{display:grid;grid-template-columns:1fr 1fr;gap:12px}.in-dialogo fieldset.in-examenes{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+.in-imagen{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;font-size:14px}.in-imagen small{display:block;font-size:13px;color:var(--nt-muted)}.in-imagen .ap-logo label.nt-button{display:inline-flex;color:var(--nt-ink)}.in-dialogo .ap-logo img{background:#fff}
+.in-enlace{justify-self:start;min-height:44px;padding:0;font-size:14px!important;border:0;background:none;color:var(--nt-ink);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.in-visor{width:min(760px,calc(100vw - 24px))}.in-visor .in-cuerpo{display:grid;gap:14px}.in-visor .nt-pdf-page{aspect-ratio:210/297;background:#fff;color:#5c6158}
+.al-informes{margin:10px 0 0;padding:0;list-style:none}.al-informes li+li{border-top:1px solid var(--al-linea,var(--nt-line))}
+.al-informes button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 0;border:0;background:none;color:var(--al-tinta);font:inherit;text-align:left;cursor:pointer}.al-informes strong{display:block;font-size:15px;font-weight:600}.al-informes small{font-size:13px;color:var(--al-suave)}
+.in-dialogo :is(button,.nt-button):focus-visible,.al-informes button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media(max-width:600px){.in-dos,.in-dialogo fieldset.in-examenes{grid-template-columns:minmax(0,1fr)}.in-opciones{padding-left:0}.in-acciones .nt-button{flex:1 1 100%;justify-content:center}.ap-lista.in-lista li>span:first-child{grid-column:1}.in-dialogo{padding:16px}}
+/* Lectura de bioimpedancia y archivos adjuntos. */
+.ei{display:grid;gap:12px;margin:4px 0 18px}.ei:empty{display:none}.ei-acciones{display:flex;flex-wrap:wrap;gap:8px}.ei .nt-button,[data-cc-compartir] .nt-button,#anthropometry .actions .nt-button{min-height:44px;display:inline-flex;align-items:center;gap:7px}.ei .nt-button:focus-within{outline:2px solid var(--nt-ink);outline-offset:2px}.ei .es-inactivo{opacity:.55;pointer-events:none}
+.ei-dialogo{width:min(1080px,calc(100vw - 24px))}.ei-partes{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}.ei-partes form{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ei-ancho{grid-column:1/-1}.ei-partes form>label:first-child{grid-column:1/-1}
+.ei-vista{max-height:68dvh;overflow:auto;border:1px solid var(--nt-line);border-radius:4px}.ei-vista img{display:block;width:100%}.ei-vista.in-visor{width:auto}
+@media(max-width:760px){.ei-partes{grid-template-columns:minmax(0,1fr)}.ei-vista{max-height:34dvh}}

@@ -1,0 +1,17 @@
+/* Evaluación corporal: método, campos obligatorios y comparación de controles. */
+.an-metodo{display:grid;gap:10px;width:100%}.an-metodo .nd-modo{justify-self:start;max-width:100%}.an-metodo p{margin:0;font-size:14px}.an-metodo p span{white-space:nowrap}
+.an-req{color:#9a3f2c;font-weight:700}:root[data-theme=dark] .an-req{color:#eda08b}
+#anthropometry [hidden]{display:none!important}
+.cc{--favor:#48633a;--contra:#9a3f2c;margin-top:20px}:root[data-theme=dark] .cc{--favor:#b9cfa4;--contra:#eda08b}
+.cc-campos{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin:10px 0 16px}.cc-campos .field{flex:0 1 200px}.cc-campos select{min-height:44px}.cc-vacio{margin:0;font-size:14px;color:var(--nt-muted)}
+.cc-partes{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:start}
+.cc-tabla{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}.cc-tabla :is(th,td){padding:9px 8px;text-align:right;border-bottom:1px solid var(--nt-line);background:none}.cc-tabla th:first-child{padding-left:0;text-align:left;font-weight:500}.cc-tabla thead th{font-size:13px;font-weight:500;color:var(--nt-muted)}.cc-tabla small{color:var(--nt-muted)}.cc-tabla td:last-child{font-weight:600;white-space:nowrap}
+.cc .es-favor{color:var(--favor)}.cc .es-contra{color:var(--contra)}
+.cc-grafico{margin:0}.cc-grafico figcaption{padding:9px 0;font-size:13px;color:var(--nt-muted)}.cc-grafico ul{display:grid;gap:12px;margin:0;padding:0;list-style:none}.cc-grafico li{display:grid;grid-template-columns:minmax(0,150px) minmax(80px,1fr) 64px;align-items:center;gap:12px;font-size:13px}.cc-grafico b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.cc-pista{position:relative;height:14px;background:linear-gradient(var(--nt-line),var(--nt-line)) center/1px 100% no-repeat}.cc-pista i{position:absolute;top:2px;height:10px;border-radius:2px;background:var(--nt-muted)}.cc-pista i.es-favor{background:var(--favor)}.cc-pista i.es-contra{background:var(--contra)}
+@media(max-width:900px){.cc-partes{grid-template-columns:minmax(0,1fr);gap:20px}}
+@media(max-width:600px){.an-metodo .nd-modo{width:100%}html body .an-metodo .nd-modo button{padding:4px 6px}.cc-campos .field{flex:1 1 130px}.cc-tabla{font-size:13px}.cc-tabla :is(th,td){padding:9px 4px}.cc-grafico li{grid-template-columns:104px minmax(60px,1fr) 58px;gap:8px}}
+/* Detalles que se perdían: eje del gráfico, avance de pliegues en oscuro y aviso sobre la barra de composición. */
+.cc-pista{background-image:linear-gradient(color-mix(in srgb,var(--nt-ink) 45%,transparent),color-mix(in srgb,var(--nt-ink) 45%,transparent))}
+html body #anthro-measure-progress{background:var(--area-soft)!important;color:var(--nt-ink)!important;border-color:var(--nt-line)!important}
+html body .composition-bar:has(.composition-empty){height:auto;overflow:visible;background:none!important}html body .composition-bar .composition-empty{width:auto!important;background:none!important;color:inherit;font-size:14px;line-height:1.4}

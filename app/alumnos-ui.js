@@ -5,20 +5,20 @@
 import {icon} from './icons.js';
 
 const ENLACE='https://nutraining.cl/app/?alumno';
-// La invitación sin cuenta creada abre directo «Crear mi cuenta» en el acceso de alumnos.
+// Antes de la invitación por correo, el alumno puede crear su cuenta él mismo; después ya existe y entra con un enlace.
 const ENLACE_CREAR=ENLACE+'#crear';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nombreCorto=n=>String(n||'').trim().split(/\s+/)[0]||'';
 const iniciales=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(p=>p[0]||'').join('').toUpperCase()||'?';
 const fecha=iso=>{try{return new Date(iso).toLocaleDateString('es-CL',{day:'numeric',month:'short',year:'numeric'});}catch{return '';}};
 const pedir=async(ruta,opciones={})=>{const r=await fetch(ruta,{...opciones,headers:{'Content-Type':'application/json'}});const d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(d.error||'No se pudo completar.'),{datos:d});return d;};
-const invitacion=a=>`Hola ${nombreCorto(a.nombre)}. Ya puedes ver tu plan de entrenamiento y alimentación en NuTraining.\n\n1. Entra a ${ENLACE_CREAR}\n2. Crea tu cuenta con este correo: ${a.email}\n3. Listo: entras directo y ves tu plan.\n\nTus sesiones aparecen día por día, con el video de cada ejercicio, junto a tu pauta de alimentación.`;
+const invitacion=a=>`Hola ${nombreCorto(a.nombre)}. Ya puedes ver tu plan de entrenamiento y alimentación en NuTraining.\n\n${a.invitado?`1. Entra a ${ENLACE}\n2. Toca «Recibir un enlace por correo» y escribe ${a.email}\n3. Abre el correo que te llega y toca «Entrar a mi plan».`:`1. Entra a ${ENLACE_CREAR}\n2. Crea tu cuenta con este correo: ${a.email}\n3. Listo: entras directo y ves tu plan.`}\n\nTus sesiones aparecen día por día, con el video de cada ejercicio, junto a tu pauta de alimentación.`;
 const mensajeClave=(nombre,email,clave)=>`Hola ${nombreCorto(nombre)}. Ya tienes tu cuenta en NuTraining para ver tu entrenamiento y tu alimentación.\n\nEntra a: ${ENLACE}\nCorreo: ${email}\nContraseña temporal: ${clave}\n\nAl entrar te pedirá crear una contraseña propia.`;
 
 const hub=document.createElement('section');hub.id='nt-alumnos';hub.className='nt-alumnos nt-hub';hub.hidden=true;hub.setAttribute('aria-labelledby','nt-alumnos-titulo');
 hub.innerHTML=`<div class="nt-hub-cab"><div><span class="nt-alumnos-ceja">Espacio de trabajo</span><h1 id="nt-alumnos-titulo">Alumnos</h1>
  <p class="nt-alumnos-sub">Accesos, correos y lo que cada alumno ve hoy en su celular. Solo ven lo <b>publicado</b> y su pauta <b>vigente</b>.</p></div>
- <button type="button" class="primary nt-hub-nuevo" data-nuevo>${icon('plus',{size:16})}<span>Nuevo acceso</span></button></div>
+ <div class="nt-hub-cab-acc"><button type="button" class="nt-hub-nuevo" data-app-alumnos>${icon('smartphone',{size:16})}<span>Avisos y marca</span></button><button type="button" class="primary nt-hub-nuevo" data-nuevo>${icon('plus',{size:16})}<span>Nuevo acceso</span></button></div></div>
 <div id="nt-vista-accesos" class="nt-hub-vista">
 <div class="nt-hub-resumen" aria-live="polite"></div>
 <div class="nt-hub-cuerpo">
@@ -39,7 +39,7 @@ hub.innerHTML=`<div class="nt-hub-cab"><div><span class="nt-alumnos-ceja">Espaci
    <form class="nt-alumnos-form" novalidate>
     <div class="nt-alumnos-campo"><label for="nt-alumno-ficha">Ficha del alumno</label><select id="nt-alumno-ficha" required></select></div>
     <div class="nt-alumnos-campo"><label for="nt-alumno-correo">Correo del alumno</label><input id="nt-alumno-correo" type="email" autocomplete="off" placeholder="alumno@correo.cl" required></div>
-    <label class="nt-alumnos-crear"><input id="nt-alumno-crear" type="checkbox"><span><b>Crearle la cuenta yo</b> con una contraseña temporal que le envío. Si no, el alumno crea su cuenta con ese correo y entra directo.</span></label>
+    <label class="nt-alumnos-crear"><input id="nt-alumno-crear" type="checkbox"><span><b>Crearle la cuenta yo</b> con una contraseña temporal que le envío. Si no, le llega un correo con el botón «Entrar a mi plan», sin contraseña.</span></label>
     <button class="primary" type="submit">${icon('plus',{size:16})}<span>Dar acceso</span></button>
    <p class="nt-acceso-error" role="alert"></p></form></dialog>`;
 const $=s=>hub.querySelector(s);
@@ -87,15 +87,15 @@ const elegidosVisibles=()=>visibles.filter(a=>elegidos.has(a.id));
 
 function tarjeta(a){
  const m=porAlumno.get(a.patientId),ed=editando===a.id,sel=elegidos.has(a.id);
- const principal=a.activo?`<button type="button" class="quiet" data-escribir-a="${esc(a.patientId)}">${icon('message-circle',{size:16})}Escribirle</button>`:`<button type="button" class="quiet" data-copiar="${esc(a.id)}">${icon('copy',{size:16})}Copiar invitación</button>`;
- const mas=`${a.activo?`<button type="button" data-avisar="${esc(a.id)}">${icon('mail',{size:16})}Avisarle por correo</button>`:''}<button type="button" data-clave="${esc(a.id)}">${icon('key-round',{size:16})}<span>${a.activo?'Nueva contraseña temporal':'Crearle la cuenta'}</span></button><button type="button" class="nt-alumnos-quitar" data-quitar="${esc(a.id)}">${icon('user-x',{size:16})}<span>Quitar acceso</span></button>`;
+ const principal=a.activo?`<button type="button" class="quiet" data-escribir-a="${esc(a.patientId)}">${icon('message-circle',{size:16})}Escribirle</button>`:`<button type="button" class="quiet" data-invitar="${esc(a.id)}">${icon('send',{size:16})}${a.invitado?'Reenviar invitación':'Enviar invitación'}</button>`;
+ const mas=`${a.activo?`<button type="button" data-avisar="${esc(a.id)}">${icon('mail',{size:16})}Avisarle por correo</button>`:`<button type="button" data-copiar="${esc(a.id)}">${icon('copy',{size:16})}Copiar invitación</button>`}<button type="button" data-clave="${esc(a.id)}">${icon('key-round',{size:16})}<span>${a.activo?'Nueva contraseña temporal':'Crearle la cuenta'}</span></button><button type="button" class="nt-alumnos-quitar" data-quitar="${esc(a.id)}">${icon('user-x',{size:16})}<span>Quitar acceso</span></button>`;
  return `<li class="nt-alumnos-tarjeta nt-hub-alumno nt-fila${a.activo?'':' es-pendiente'}${sel?' es-elegido':''}" data-id="${esc(a.id)}">
   <label class="nt-elegir-fila"><input type="checkbox" data-elegir="${esc(a.id)}"${sel?' checked':''}><span class="sr-only">Seleccionar a ${esc(a.nombre)}</span></label>
   <div class="nt-hub-alumno-cab">${a.foto?`<img class="nt-mensaje-avatar nt-avatar" src="${esc(a.foto)}" alt="">`:`<span class="nt-mensaje-avatar" aria-hidden="true">${esc(iniciales(a.nombre))}</span>`}
    <div class="nt-alumnos-quien"><strong>${esc(a.nombre)}${m?.total?` <button type="button" class="nt-hub-msj${m.noLeidos?' es-nuevo':''}" data-mensajes aria-label="Mensajes de ${esc(a.nombre)}: ${m.noLeidos} sin leer">${icon('message-circle',{size:16})}${m.noLeidos?m.noLeidos+' nuevo'+(m.noLeidos===1?'':'s'):m.total}</button>`:''}</strong>
     ${ed?`<form class="nt-hub-correo" data-correo-form="${esc(a.id)}" novalidate><label class="sr-only" for="nt-correo-${esc(a.id)}">Nuevo correo de ${esc(a.nombre)}</label><input id="nt-correo-${esc(a.id)}" type="email" value="${esc(a.email)}" autocomplete="off" required><button type="submit" class="primary">Guardar</button><button type="button" class="quiet" data-cancelar-correo>Cancelar</button></form>`
      :`<span class="nt-hub-email"><span>${esc(a.email)}</span><button type="button" class="nt-hub-editar" data-editar="${esc(a.id)}" aria-label="Cambiar el correo de ${esc(a.nombre)}">Cambiar</button></span>`}
-    ${a.activo?`<span class="nt-alumnos-estado es-activo">${icon('circle-check',{size:16})}Cuenta activa${a.desde?` · desde ${esc(fecha(a.desde))}`:''}</span>`:`<span class="nt-alumnos-estado">${icon('clock',{size:16})}Falta que cree su cuenta</span>`}
+    ${a.activo?`<span class="nt-alumnos-estado es-activo">${icon('circle-check',{size:16})}Cuenta activa${a.desde?` · desde ${esc(fecha(a.desde))}`:''}</span>`:`<span class="nt-alumnos-estado">${icon('clock',{size:16})}${a.invitado?`Invitación enviada el ${esc(fecha(a.invitado))}`:'Falta que entre por primera vez'}</span>`}
    </div>
   </div>
   <div class="nt-fila-areas">${estadoAreas(a)}
@@ -110,7 +110,7 @@ function pintarBarra(){
  if(!caja)return;caja.hidden=!n;caja.closest('.nt-lista-cab').classList.toggle('es-seleccion',!!n);if(!n){confirmarQuitar=false;return;}
  const invitar=sel.filter(a=>!a.activo),avisar=sel.filter(a=>a.activo),publicar=sel.filter(a=>a.falta?.borradores);
  const b=(accion,ic,texto,lista,clase='quiet')=>lista.length?`<button type="button" class="${clase}" data-bloque="${accion}">${icon(ic,{size:16})}${texto}${lista.length!==n?` <span class="nt-bloque-n">${lista.length}</span>`:''}</button>`:'';
- caja.innerHTML=`<div class="nt-bloque-acciones">${b('publicar','send','Publicar borradores',publicar,'nt-bloque-principal')}${b('copiar','copy','Copiar invitaciones',invitar)}${b('avisar','mail','Avisar por correo',avisar)}
+ caja.innerHTML=`<div class="nt-bloque-acciones">${b('publicar','send','Publicar borradores',publicar,'nt-bloque-principal')}${b('invitar','send','Enviar invitaciones',invitar)}${b('copiar','copy','Copiar invitaciones',invitar)}${b('avisar','mail','Avisar por correo',avisar)}
   <button type="button" class="nt-bloque-peligro${confirmarQuitar?' es-confirmar':''}" data-bloque="quitar">${icon('user-x',{size:16})}${confirmarQuitar?`Confirmar: quitar ${n===1?'1 acceso':n+' accesos'}`:'Quitar acceso'}</button></div>
   <button type="button" class="nt-bloque-cerrar" data-bloque="limpiar" aria-label="Quitar la selección">${icon('x',{size:16})}</button>`;
 }
@@ -128,6 +128,7 @@ function pintarLista(){
  pintarBarra();
 }
 
+const invitar=id=>pedir('/api/alumnos/'+id+'/invitar',{method:'POST'});
 async function accionBloque(accion,boton){
  const sel=elegidosVisibles();if(!sel.length)return;
  if(accion==='limpiar'){elegidos.clear();confirmarQuitar=false;pintarLista();return;}
@@ -135,6 +136,8 @@ async function accionBloque(accion,boton){
   try{await navigator.clipboard.writeText(texto);aviso(xs.length===1?'Invitación copiada para '+xs[0].nombre+'.':xs.length+' invitaciones copiadas, una tras otra con el nombre de cada alumno.');}catch{aviso('No se pudo copiar. Envíales este enlace: '+ENLACE_CREAR+' y que creen su cuenta con su correo.',true);}return;}
  boton.disabled=true;
  try{
+  if(accion==='invitar'){let ok=0;const errores=[];for(const a of sel.filter(a=>!a.activo)){try{await invitar(a.id);ok++;}catch(e){errores.push(a.nombre+': '+e.message);}}
+   await cargar();aviso((ok?`${ok===1?'1 invitación enviada':ok+' invitaciones enviadas'} por correo.`:'')+(errores.length?' No se envió a '+errores.join('; '):''),!!errores.length&&!ok);return;}
   if(accion==='avisar'){let ok=0;const errores=[];for(const a of sel.filter(a=>a.activo)){try{await pedir('/api/alumnos/'+a.id+'/avisar',{method:'POST'});ok++;}catch(e){errores.push(a.nombre+': '+e.message);}}
    aviso((ok?`Listo: ${ok===1?'le enviamos un correo a 1 alumno':'les enviamos un correo a '+ok+' alumnos'} para que revisen su plan.`:'')+(errores.length?' No se pudo avisar a '+errores.join('; '):''),!!errores.length&&!ok);return;}
   if(accion==='publicar'){if(!window.ntPublicarBorradores)throw new Error('Abre Planificación una vez y vuelve a intentarlo.');let pub=0,faltan=0;
@@ -227,7 +230,8 @@ $('.nt-alumnos-form').addEventListener('submit',async e=>{
   const a=alumnos.find(x=>x.id===d.alumno.id);
   if(d.clave){aviso('');mostrarClave({nombre:a?.nombre||'',email:d.email,clave:d.clave,cuentaNueva:d.cuentaNueva});}
   else if(d.cuentaExistente)aviso((a?.nombre||'Tu alumno')+' ya tenía cuenta en NuTraining: entra con su contraseña de siempre y ya ve tu plan.');
-  else aviso(a?.activo?'Listo: ya puede ver su plan.':'Acceso creado. Copia la invitación y envíasela a tu alumno.');
+  else if(a?.activo)aviso('Listo: ya puede ver su plan.');
+  else try{await invitar(d.alumno.id);await cargar();aviso(`Acceso creado. Le enviamos la invitación a ${d.alumno.email}.`);}catch(err){aviso('Acceso creado, pero el correo no salió. '+err.message,true);}
  }catch(err){if(err.datos?.alumno)await cargar();errorAcceso(err.message);}finally{b.disabled=false;}
 });
 // Cambiar el correo: se reemplaza el acceso de esa ficha por el correo nuevo (el anterior deja de ver el plan).
@@ -263,9 +267,10 @@ hub.addEventListener('click',async e=>{
  if(t.matches('[data-ir]')){await ir(t.dataset.ir,t.dataset.paciente);return;}
  if(t.matches('[data-ocultar-clave]')){const c=$('.nt-alumnos-clave');c.hidden=true;c.innerHTML='';delete c.dataset.mensaje;return;}
  if(t.matches('[data-copiar-clave]')){try{await navigator.clipboard.writeText($('.nt-alumnos-clave').dataset.mensaje);aviso('Mensaje copiado. Pégalo en WhatsApp o en un correo.');}catch{aviso('No se pudo copiar: selecciona el texto y cópialo a mano.',true);}return;}
- const a=alumnos.find(x=>x.id===(t.dataset.copiar||t.dataset.clave||t.dataset.quitar||t.dataset.avisar));if(!a)return;
+ const a=alumnos.find(x=>x.id===(t.dataset.copiar||t.dataset.clave||t.dataset.quitar||t.dataset.avisar||t.dataset.invitar));if(!a)return;
+ if(t.dataset.invitar){t.disabled=true;try{await invitar(a.id);await cargar();aviso(`Invitación enviada a ${a.email}.`);}catch(err){aviso(err.message,true);t.disabled=false;}return;}
  if(t.dataset.avisar){t.disabled=true;try{await pedir('/api/alumnos/'+a.id+'/avisar',{method:'POST'});aviso('Listo: le enviamos un correo a '+a.nombre+' para que revise su plan.');}catch(err){aviso(err.message,true);}finally{t.disabled=false;}return;}
- if(t.dataset.copiar){try{await navigator.clipboard.writeText(invitacion(a));aviso('Invitación copiada. Pégala en WhatsApp o en un correo para '+a.nombre+'.');}catch{aviso('No se pudo copiar. Envíale este enlace: '+ENLACE_CREAR+' y que cree su cuenta con '+a.email+'.');}return;}
+ if(t.dataset.copiar){try{await navigator.clipboard.writeText(invitacion(a));aviso('Invitación copiada. Pégala en WhatsApp o en un correo para '+a.nombre+'.');}catch{aviso('No se pudo copiar. Envíale este enlace: '+(a.invitado?ENLACE:ENLACE_CREAR)+' y que entre con '+a.email+'.');}return;}
  if(t.dataset.clave){
   if(a.activo&&t.dataset.confirmar!=='1'){t.dataset.confirmar='1';t.querySelector('span').textContent='Confirmar: nueva contraseña';aviso('Pulsa de nuevo: la contraseña actual de '+a.nombre+' dejará de servir.');return;}
   t.disabled=true;

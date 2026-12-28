@@ -317,9 +317,9 @@ html.nt-alumno body{margin:0;background:var(--al-fondo,#f3efe6)}
 @media(max-width:520px){.al-feedback-pie .al-boton{width:100%}}
 
 /* ── Alumnos como sección propia (centro de accesos) ─────────────────────────────────────── */
-html[data-nt-hub] main>*:not(.nt-barra-cuenta):not(#nt-alumnos):not(#nt-consulta):not(#nt-admin){display:none!important}
+html[data-nt-hub] main>*:not(.nt-barra-cuenta):not(#nt-alumnos):not(#nt-consulta):not(#nt-agenda):not(#nt-config):not(#nt-admin){display:none!important}
 html[data-nt-hub] body>header{display:none!important}
-.nt-hub.nt-alumnos,.nt-hub.nt-consulta{display:block;width:auto;max-width:1240px;max-height:none;margin:0;padding:40px 44px 64px;border:0;border-radius:0;background:none;box-shadow:none}
+.nt-hub.nt-alumnos,.nt-hub.nt-consulta,.nt-hub.nt-agenda,.nt-hub.nt-config{display:block;width:auto;max-width:1240px;max-height:none;margin:0;padding:40px 44px 64px;border:0;border-radius:0;background:none;box-shadow:none}
 .nt-hub[hidden]{display:none!important}
 .nt-hub-cab{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding-bottom:22px;border-bottom:1px solid var(--nt-line,#d6d4c9)}
 .nt-hub-cab h1{margin:6px 0 0;font-size:44px;font-weight:400;letter-spacing:-.02em;line-height:1.05;color:var(--nt-ink,#252724)}
@@ -950,3 +950,28 @@ path.cs-proyectado{fill:url(#cs-trama);stroke:var(--cs-s1);stroke-width:1}
 .al-bloque:not(.al-ejercicio) .al-lista{font-size:14.5px}
 #nt-alumno .al-sesion .al-detalle{background:transparent!important}
 #nt-alumno .al-burbuja{min-width:min-content}#nt-alumno .al-burbuja small{white-space:nowrap}
+
+/* Esfuerzo de la sesión y bienestar del día */
+.al-esfuerzo{display:grid;gap:12px;margin:14px 0;padding:16px;border-radius:4px;background:var(--al-elev)}
+.al-esfuerzo-cab{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:16px;font-weight:600}
+.al-rpe-valor{display:flex;align-items:baseline;gap:8px;font-size:14px;font-weight:400;color:var(--al-suave)}.al-rpe-valor strong{font-size:28px;line-height:1;color:var(--al-tinta);font-variant-numeric:tabular-nums}
+#nt-alumno .al-rpe{width:100%;height:44px;margin:0;padding:0;border:0!important;background:none!important;box-shadow:none;accent-color:var(--al-boton);cursor:pointer}.al-rpe.sin-valor{opacity:.55}
+.al-rpe-extremos{display:flex;justify-content:space-between;margin:-10px 0 0!important;font-size:13px;color:var(--al-suave)!important}
+.al-esfuerzo-campos{display:grid;grid-template-columns:1fr 1fr;gap:12px}.al-con-unidad{display:flex;align-items:center;gap:8px}.al-con-unidad input{min-width:0;flex:1}.al-con-unidad small{font-size:13px;color:var(--al-suave)}
+.al-esfuerzo .al-registro .al-esfuerzo-campos{padding:0 12px 12px}.al-hidrata{display:flex;gap:8px;align-items:flex-start;margin:0!important;font-size:14px}.al-hidrata svg{flex:none;margin-top:3px}.al-hidrata.es-aviso{color:var(--al-nueva-tinta)!important}
+.al-bien{margin:0 0 18px;border:1px solid var(--al-linea);border-radius:4px;background:var(--al-sup)}
+.al-bien>summary{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;min-height:60px;padding:10px 16px;cursor:pointer;list-style:none}.al-bien>summary::-webkit-details-marker{display:none}.al-bien strong{display:block;font-weight:600;font-size:16px}.al-bien small{font-size:14px;color:var(--al-suave)}.al-bien[open] .al-flecha{transform:rotate(180deg)}
+.al-bien-cuerpo{display:grid;gap:18px;padding:6px 16px 18px}.al-bien fieldset{margin:0;padding:0;border:0;min-width:0}.al-bien legend{padding:0;margin-bottom:8px;font-size:15px;font-weight:600}
+.al-escala{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}#nt-alumno .al-escala button{min-height:46px;border:1px solid var(--al-linea);border-radius:4px;background:var(--al-fondo);color:var(--al-tinta);font-size:16px;font-weight:600}#nt-alumno .al-escala button[aria-pressed=true]{background:var(--al-boton);border-color:var(--al-boton);color:var(--al-boton-tinta)}
+.al-bien fieldset p{display:flex;justify-content:space-between;margin:5px 0 0!important;font-size:13px;color:var(--al-suave)!important}
+.al-bien-listo{display:flex;align-items:center;gap:10px;margin:0 0 18px;padding:8px 8px 8px 16px;border:1px solid var(--al-linea);border-radius:4px;background:var(--al-sup);font-size:15px}.al-bien-listo span{flex:1}
+
+/* Pauta por tipo de día, suplementos y recetas */
+.al-moldes,.al-filtro{display:flex;flex-wrap:wrap;gap:8px}.al-filtro{margin:12px 0}
+.al-moldes button,.al-filtro button{min-height:44px;padding:8px 14px;border:1px solid var(--al-linea);border-radius:4px;background:var(--al-sup);color:var(--al-tinta);font:inherit;font-size:15px;text-align:left;cursor:pointer}
+.al-moldes button{flex:1 1 140px;display:grid;gap:2px;align-content:center;min-height:56px}.al-moldes strong{font-weight:600}.al-moldes small{font-size:13px;color:var(--al-suave)}
+.al-moldes button[aria-pressed=true],.al-filtro button[aria-pressed=true]{border-color:var(--al-tinta);box-shadow:inset 0 0 0 1px var(--al-tinta);background:var(--al-elev)}
+.al-suplementos{display:grid;margin:8px 0 0;padding:0;list-style:none}.al-suplementos li{display:grid;gap:3px;padding:12px 0;border-top:1px solid var(--al-linea);font-size:15px}.al-suplementos small{font-size:14px;color:var(--al-suave);line-height:1.5}
+.al-receta{padding:2px 14px 16px}.al-receta h3{margin:14px 0 4px;font-size:15px;font-weight:600}.al-receta .al-texto{white-space:pre-line}
+.al-guia-grupo{display:grid;gap:inherit}.al-guia details{border-top:1px solid var(--al-linea)}.al-guia summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:8px 0;font-size:16px;font-weight:600;cursor:pointer;list-style:none}.al-guia summary::-webkit-details-marker{display:none}.al-guia [open] .al-flecha{transform:rotate(180deg)}.al-guia p{margin:0 0 16px;font-size:16px;line-height:1.55;white-space:pre-line}
+.al-agua{margin:6px 0 0;font-size:16px}.al-agua strong{font-size:26px;font-weight:600;letter-spacing:-.02em}.al-agua small{display:block;margin-top:4px;font-size:15px;color:var(--al-suave)}

@@ -14,7 +14,7 @@ const deFecha=f=>{const [a,m,d]=f.split('-').map(Number);return new Date(a,m-1,d
 const lunes=f=>{const d=deFecha(f);d.setDate(d.getDate()-((d.getDay()+6)%7));return dia(d);};
 const mes=f=>f.slice(0,7);
 const fechaCorta=f=>deFecha(f).toLocaleDateString('es-CL',{day:'numeric',month:'short'});
-const MEDIOS={transferencia:'Transferencia',efectivo:'Efectivo',tarjeta:'Tarjeta',otro:'Otro'};
+const MEDIOS={transferencia:'Transferencia',efectivo:'Efectivo',tarjeta:'Tarjeta',mercadopago:'Mercado Pago',otro:'Otro'};
 const pedir=async(ruta,opciones={})=>{const r=await fetch(ruta,{...opciones,headers:{'Content-Type':'application/json'}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'No se pudo completar.');return d;};
 export const estadoDe=p=>p.pagado?'pagado':p.vence<hoy()?'vencido':'pendiente';
 

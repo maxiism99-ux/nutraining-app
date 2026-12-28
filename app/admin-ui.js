@@ -8,14 +8,6 @@ const pedir=async(ruta,opciones={})=>{const r=await fetch(ruta,{...opciones,head
 const hace=iso=>{if(!iso)return 'nunca';const m=Math.round((Date.now()-Date.parse(iso))/6e4);if(m<2)return 'recién';if(m<60)return `hace ${m} min`;const h=Math.round(m/60);if(h<24)return `hace ${h} h`;const d=Math.round(h/24);if(d<31)return `hace ${d} ${d===1?'día':'días'}`;return new Date(iso).toLocaleDateString('es-CL',{day:'numeric',month:'short',year:'numeric'});};
 const fechaHora=iso=>iso?new Date(iso).toLocaleString('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
 const TIPOS={mensaje:'Aviso de mensaje',plan:'Plan actualizado',prueba:'Prueba'};
-// Acceso de cada consulta (suscripción): pendiente de pago, pagada hasta una fecha, cancelada o cortesía.
-const fechaCorta=iso=>iso?new Date(iso).toLocaleDateString('es-CL',{day:'numeric',month:'short',year:'numeric'}):'';
-const vigente=e=>e.acceso==='cortesia'||((e.acceso==='activa'||e.acceso==='cancelada')&&e.accesoHasta&&Date.parse(e.accesoHasta)>Date.now());
-function etiquetaAcceso(e){
- if(e.acceso==='cortesia')return `<span class="ad-estado es-ok">${icon('circle-check',{size:14})}Cortesía</span>`;
- if(vigente(e))return `<span class="ad-estado es-ok">${icon('circle-check',{size:14})}${e.acceso==='cancelada'?'Cancelada, ':'Pagada '}hasta ${esc(fechaCorta(e.accesoHasta))}</span>`;
- return `<span class="ad-estado">${icon('clock',{size:14})}${e.acceso==='pendiente'?'Sin pagar':'Vencida'}</span>`;
-}
 const FUENTES={web:'Profesional',alumno:'Alumno',servidor:'Servidor'};
 
 const hub=document.createElement('section');hub.id='nt-admin';hub.className='nt-hub nt-admin';hub.hidden=true;hub.setAttribute('aria-labelledby','nt-admin-titulo');
@@ -25,13 +17,14 @@ hub.innerHTML=`<div class="nt-hub-cab"><div><h1 id="nt-admin-titulo">Administrac
 <div class="nt-hub-resumen ad-resumen" aria-live="polite"></div>
 <div class="nt-hub-pestanas" role="tablist" aria-label="Apartados de Administración">
  <button type="button" role="tab" aria-selected="true" aria-controls="ad-vista" data-ad-vista="entrenadores">${icon('users',{size:16})}Entrenadores</button>
+ <button type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="ad-vista" data-ad-vista="planes">${icon('list-checks',{size:16})}Funciones por plan</button>
  <button type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="ad-vista" data-ad-vista="correos">${icon('mail',{size:16})}Correos</button>
  <button type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="ad-vista" data-ad-vista="errores">${icon('bug',{size:16})}Errores<span class="ad-pestana-n" hidden></span></button>
 </div>
 <p class="nt-alumnos-aviso ad-aviso" role="status" aria-live="polite"></p>
 <div id="ad-vista" role="tabpanel" class="ad-vista"></div>`;
 const $=s=>hub.querySelector(s);
-let vista='entrenadores',resumen=null,entrenadores=[],abierto=null,detalle=null,correos=null,errores=null,buscar='';
+let vista='entrenadores',resumen=null,entrenadores=[],abierto=null,detalle=null,correos=null,errores=null,planes=null,buscar='';
 const aviso=(t,mal=false)=>{const a=$('.ad-aviso');a.textContent=t||'';a.classList.toggle('es-error',!!mal);};
 
 function pintarResumen(){
@@ -51,7 +44,7 @@ function filaEntrenador(e){
   ${avatar({nombre:e.nombre,foto:e.foto},e.email,40)}
   <span class="ad-persona-txt"><b>${esc(nombre)}</b><span>${esc(e.consulta)}${e.especialidad?` · ${esc(e.especialidad)}`:''}</span>${e.nombre?`<span class="ad-correo">${esc(e.email)}</span>`:''}</span>
   <span class="ad-cifras"><span><b>${e.fichas}</b> ${e.fichas===1?'ficha':'fichas'}</span><span><b>${e.activos}</b>/${e.alumnos} alumnos</span></span>
-  <span class="ad-cuando">${etiquetaAcceso(e)}<br>${esc(hace(e.ultimaVisita))}</span>
+  <span class="ad-cuando">${esc(hace(e.ultimaVisita))}</span>
   ${icon(abierto===e.id?'chevron-up':'chevron-down',{size:16})}</button>
   ${abierto===e.id?`<div class="ad-detalle">${detalle?pintarDetalle(detalle):'<p class="ad-vacio">Cargando…</p>'}</div>`:''}</li>`;
 }
@@ -63,17 +56,17 @@ function pintarDetalle(d){
    <td data-l="Último ingreso:">${esc(a.cuenta?hace(a.ultimaVisita):'')}</td><td data-l="Último mensaje:">${esc(a.ultimoMensaje?hace(a.ultimoMensaje):'')}</td></tr>`).join('')}</tbody></table>`
   :'<p class="ad-vacio">Aún no le da acceso a ningún alumno.</p>';
  const mails=d.correos.length?`<h3>Últimos correos de esta consulta</h3><ul class="ad-mini">${d.correos.slice(0,5).map(c=>`<li><b>${esc(c.para)}</b><span>${esc(TIPOS[c.tipo]||c.tipo)} · ${esc(fechaHora(c.fecha))}${c.ok?'':` · <em class="ad-mal">no se envió</em>`}</span></li>`).join('')}</ul>`:'';
- const e=entrenadores.find(x=>x.id===abierto);
- const acceso=e?`<h3>Plan</h3><p class="ad-acceso">${etiquetaAcceso(e)}</p><div class="ad-acceso-botones">
-  <button type="button" class="ad-boton" data-ad-acceso="meses" data-ad-meses="1">${icon('plus',{size:14})}1 mes pagado</button>
-  <button type="button" class="ad-boton" data-ad-acceso="cortesia"${e.acceso==='cortesia'?' disabled':''}>Dar cortesía</button>
-  <button type="button" class="ad-boton" data-ad-acceso="quitar"${vigente(e)?'':' disabled'}>Quitar acceso</button></div>`:'';
- return `${acceso}${equipo}<h3>Alumnos <span>${d.alumnos.length}</span></h3>${alumnos}${mails}`;
+ const e=entrenadores.find(x=>x.id===abierto),plan=planes&&e?`<label class="ad-plan">Plan de NuTraining<select data-ad-plan-de="${esc(e.id)}">${planes.planes.map(p=>`<option value="${esc(p.id)}" ${p.id===(e.plan||'gratis')?'selected':''}>${esc(p.nombre)}</option>`).join('')}</select></label>`:'';
+ return `${plan}${equipo}<h3>Alumnos <span>${d.alumnos.length}</span></h3>${alumnos}${mails}`;
 }
 function pintarEntrenadores(){
  const q=buscar.trim().toLowerCase(),lista=entrenadores.filter(e=>!q||[e.nombre,e.email,e.consulta,e.especialidad].join(' ').toLowerCase().includes(q));
  $('#ad-vista').innerHTML=`<div class="nt-hub-herramientas"><label class="nt-hub-buscar"><span class="sr-only">Buscar entrenador</span>${icon('search',{size:16})}<input type="search" data-ad-buscar placeholder="Buscar por nombre, correo o consulta" autocomplete="off" value="${esc(buscar)}"></label></div>
  ${lista.length?`<ul class="ad-lista">${lista.map(filaEntrenador).join('')}</ul>`:`<p class="ad-vacio">${entrenadores.length?'Nadie coincide con esa búsqueda.':'Todavía no hay consultas creadas.'}</p>`}`;
+}
+function pintarPlanes(){
+ if(!planes){$('#ad-vista').innerHTML='<p class="ad-vacio">Cargando…</p>';return;}
+ $('#ad-vista').innerHTML=planes.funciones.map(f=>`<section class="ad-panel ad-funcion"><div><h3>${esc(f.nombre)}</h3><p>${esc(f.detalle)}</p></div><div class="ad-funcion-planes">${planes.planes.map(p=>{const v=f.planes[p.id];return `<form data-ad-funcion="${esc(f.id)}" data-ad-plan="${esc(p.id)}"><label class="ad-marca"><input type="checkbox" name="activa" ${v.activa?'checked':''}>Plan ${esc(p.nombre)}</label><label>Usos al mes por consulta<input type="number" name="limite" min="0" max="100000" step="1" required value="${v.limite}"></label><button type="submit" class="ad-boton">Guardar</button></form>`;}).join('')}</div></section>`).join('')+'<p class="ad-vacio">El plan de cada consulta se cambia en Entrenadores, al abrir su detalle.</p>';
 }
 function pintarCorreos(){
  const c=correos||{activo:true,correos:[]};
@@ -97,13 +90,14 @@ function pintarErrores(){
 function pintar(){
  for(const b of hub.querySelectorAll('[data-ad-vista]')){const si=b.dataset.adVista===vista;b.setAttribute('aria-selected',String(si));b.tabIndex=si?0:-1;}
  pintarResumen();
- if(vista==='entrenadores')pintarEntrenadores();else if(vista==='correos')pintarCorreos();else pintarErrores();
+ if(vista==='entrenadores')pintarEntrenadores();else if(vista==='planes')pintarPlanes();else if(vista==='correos')pintarCorreos();else pintarErrores();
 }
 async function cargar(){
  aviso('');
  try{
   resumen=await pedir('/api/admin/resumen');
   if(vista==='entrenadores')entrenadores=(await pedir('/api/admin/entrenadores')).entrenadores;
+  if(vista==='planes'||!planes)planes=await pedir('/api/admin/planes');
   if(vista==='correos')correos=await pedir('/api/admin/correos');
   if(vista==='errores')errores=(await pedir('/api/admin/errores')).errores;
   if(abierto&&vista==='entrenadores')detalle=await pedir('/api/admin/entrenadores/'+abierto).catch(()=>null);
@@ -118,11 +112,10 @@ hub.addEventListener('click',async e=>{
  if(t.dataset.adEntrenador){const id=t.dataset.adEntrenador;if(abierto===id){abierto=null;detalle=null;pintar();return;}
   abierto=id;detalle=null;pintar();try{detalle=await pedir('/api/admin/entrenadores/'+id);}catch(err){aviso(err.message,true);}pintar();hub.querySelector(`[data-ad-entrenador="${CSS.escape(id)}"]`)?.focus();return;}
  if(t.hasAttribute('data-ad-prueba')){t.disabled=true;try{const d=await pedir('/api/admin/correos/prueba',{method:'POST'});aviso(`Correo de prueba enviado a ${d.enviado}. Revisa tu bandeja (y la carpeta de spam).`);}catch(err){aviso(err.message,true);}await cargar();return;}
- if(t.dataset.adAcceso&&abierto){
-  if(t.dataset.adAcceso==='quitar'&&!confirm('¿Quitar el acceso a esta consulta? Sus datos quedan guardados, pero no podrá entrar hasta pagar.'))return;
-  t.disabled=true;try{await pedir(`/api/admin/entrenadores/${abierto}/acceso`,{method:'POST',body:JSON.stringify({acceso:t.dataset.adAcceso,meses:Number(t.dataset.adMeses||0)})});aviso('Acceso actualizado.');}catch(err){aviso(err.message,true);}await cargar();return;}
  if(t.dataset.adResolver){t.disabled=true;try{await pedir(`/api/admin/errores/${t.dataset.adResolver}/resuelto`,{method:'POST'});aviso('Marcado como resuelto. Si vuelve a pasar, se reabre solo.');}catch(err){aviso(err.message,true);}await cargar();}
 });
+hub.addEventListener('submit',async e=>{const f=e.target.closest('[data-ad-funcion]');if(!f)return;e.preventDefault();try{await pedir('/api/admin/planes',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({plan:f.dataset.adPlan,funcion:f.dataset.adFuncion,activa:f.activa.checked,limite:Number(f.limite.value)})});await cargar();aviso('Cambios guardados.');}catch(err){aviso(err.message,true);}});
+hub.addEventListener('change',async e=>{const id=e.target.dataset?.adPlanDe;if(!id)return;const plan=e.target.value;try{await pedir(`/api/admin/entrenadores/${id}/plan`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({plan})});entrenadores.find(x=>x.id===id).plan=plan;aviso('Plan actualizado.');}catch(err){aviso(err.message,true);pintar();}});
 hub.addEventListener('input',e=>{if(e.target.matches('[data-ad-buscar]')){buscar=e.target.value;const pos=e.target.selectionStart;pintarEntrenadores();const i=$('[data-ad-buscar]');i.focus();i.setSelectionRange(pos,pos);}});
 $('.nt-hub-pestanas').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const t=[...hub.querySelectorAll('[data-ad-vista]')],i=t.indexOf(document.activeElement);if(i<0)return;const n=t[(i+(e.key==='ArrowRight'?1:t.length-1))%t.length];n.focus();n.click();});
 

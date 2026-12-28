@@ -24,17 +24,38 @@
  <div class="contenedor legal-dentro">
   <p class="ceja">Privacidad y datos</p>
   <h1>Cómo cuidamos los datos en NuTraining.</h1>
-  <p class="portada-sub">NuTraining guarda datos de salud: medidas, evaluaciones, pautas y planes de entrenamiento. Aquí está, en simple, qué se guarda, dónde y quién puede verlo. Última actualización: 9 de diciembre de 2026.</p>
+  <p class="portada-sub">NuTraining guarda datos de salud: medidas, evaluaciones, pautas y planes de entrenamiento. Aquí está, en simple, qué se guarda, dónde y quién puede verlo. Última actualización: 22 de diciembre de 2026.</p>
 
   <h2>Qué datos se guardan</h2>
   <ul>
    <li><b>De cada profesional:</b> nombre, correo, el nombre de su consulta y su contraseña (cifrada; nadie puede leerla).</li>
-   <li><b>De cada paciente o alumno:</b> lo que el profesional registra en su ficha: datos personales básicos, antropometría, datos de InBody, entrevista, pautas de alimentación, sesiones de entrenamiento y pagos.</li>
-   <li><b>De cada alumno con cuenta:</b> su correo y los mensajes que le envía a su profesional.</li>
+   <li><b>De cada paciente o alumno:</b> lo que el profesional registra en su ficha: datos personales básicos, antropometría, datos de InBody, entrevista, pautas de alimentación, sesiones de entrenamiento, citas, informes, exámenes que adjunte y pagos.</li>
+   <li><b>De cada alumno con cuenta:</b> su correo, los mensajes que le envía a su profesional y lo que registra en su app: porciones, peso, sensaciones, bienestar y resultados de sus sesiones.</li>
+   <li><b>De quien reserva una cita:</b> nombre, correo, teléfono si lo escribe, y la hora elegida.</li>
   </ul>
 
   <h2>Dónde se guardan</h2>
-  <p>En una base de datos de Supabase alojada en Estados Unidos, con conexión cifrada. Los correos de la cuenta (confirmación, avisos) se envían desde hola@nutraining.cl a través de Resend. No vendemos ni compartimos datos con nadie más, y no usamos publicidad.</p>
+  <p>En una base de datos de Supabase alojada en Estados Unidos, con conexión cifrada. Los correos de la cuenta (confirmación, avisos) se envían desde hola@nutraining.cl a través de Resend. No vendemos datos y no usamos publicidad.</p>
+
+  <h2>Fotos de progreso y ciclo menstrual</h2>
+  <p>Son opcionales y parten desactivados. El alumno los activa desde su app, después de leer para qué se usan. Solo los ven esa persona y su profesional. Puede desactivarlos cuando quiera: al hacerlo, sus fotos o los registros de su ciclo se borran de la aplicación. Las copias de seguridad pueden conservarlos por un tiempo limitado.</p>
+
+  <h2>Datos sensibles en la ficha</h2>
+  <p>Las preguntas de la entrevista marcadas como sensibles, por ejemplo sobre salud, se guardan solo cuando el profesional registra la autorización del paciente. Los documentos se abren con enlaces que vencen a los pocos minutos.</p>
+
+  <h2>Inteligencia artificial</h2>
+  <p>Algunas funciones usan Claude, un servicio de Anthropic, con servidores fuera de Chile. Se activan solo cuando el profesional las pide y el resultado siempre lo revisa esa persona.</p>
+  <ul>
+   <li><b>Propuesta de pauta:</b> enviamos objetivos, horarios, porciones, edad, peso, sexo y lo que el paciente evita o prefiere. No enviamos su nombre ni su correo.</li>
+   <li><b>Lectura de bioimpedancia:</b> enviamos la foto o el PDF que sube el profesional. Si ese archivo muestra el nombre u otros datos, también se envían; conviene taparlos antes.</li>
+  </ul>
+
+  <h2>Pagos con Mercado Pago</h2>
+  <p>Si un profesional cobra al reservar, el pago se hace en Mercado Pago. NuTraining no recibe ni guarda los datos de la tarjeta: solo sabe si el pago se aprobó, su monto y su identificador.</p>
+
+  <h2>Google Calendar</h2>
+  <p>Si un profesional conecta su cuenta de Google, NuTraining crea un calendario propio para sus citas y consulta qué horas tiene ocupadas. No lee el detalle de sus otros eventos. Usamos esos datos solo para mostrar y sincronizar la agenda, no los vendemos ni los usamos para publicidad o para entrenar modelos de inteligencia artificial. El uso que hace NuTraining de la información recibida de las API de Google cumple la <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener">Política de datos del usuario de los servicios de API de Google</a>, incluidos los requisitos de uso limitado. Se puede desconectar cuando quiera desde la agenda o desde su cuenta de Google.</p>
+  <p>Los permisos de Mercado Pago y Google se guardan cifrados y nunca llegan al navegador.</p>
 
   <h2>Quién los ve</h2>
   <ul>
@@ -47,7 +68,7 @@
   <p>Tu sesión iniciada y tus preferencias, como el modo claro u oscuro. No usamos cookies de publicidad ni de seguimiento.</p>
 
   <h2>Tus derechos</h2>
-  <p>Puedes pedir acceso a tus datos, corregirlos o borrarlos, como establece la ley chilena de protección de datos personales. El profesional puede descargar todo con «Crear respaldo» y quitar a un paciente desde su ficha: queda 14 días en la papelera y luego se borra solo. Si eres paciente o alumno, pídeselo a tu profesional o escríbenos.</p>
+  <p>Puedes pedir acceso a tus datos, corregirlos o borrarlos, como establece la ley chilena de protección de datos personales. El profesional puede descargar los datos de su consulta con «Crear respaldo» (no incluye las fotos de progreso ni el ciclo menstrual) y quitar a un paciente desde su ficha: queda 14 días en la papelera y luego se borra solo. Si eres paciente o alumno, pídeselo a tu profesional o escríbenos.</p>
 
   <h2>Contacto</h2>
   <p>Escríbenos a <a href="mailto:hola@nutraining.cl">hola@nutraining.cl</a> por cualquier pregunta sobre tus datos.</p>
