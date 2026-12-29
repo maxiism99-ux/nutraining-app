@@ -59,8 +59,8 @@ html.nt-glass body dialog:not(.rc){border:1px solid transparent!important;backgr
 .ad-secciones{display:flex;gap:4px;width:fit-content;max-width:100%;margin:22px 0 0;padding:5px;overflow-x:auto;scrollbar-width:none;border-radius:999px;border:1px solid transparent;background:linear-gradient(var(--lg-carta),var(--lg-carta)) padding-box,var(--lg-canto) border-box;box-shadow:var(--lg-sombra)}
 .nt-admin .ad-secciones button{position:relative;display:inline-flex;flex:none;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:none;color:var(--nt-muted);font:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:color .25s,background-color .25s,box-shadow .3s}
 .nt-admin .ad-secciones button:hover{color:var(--nt-ink);background:rgb(var(--lg-area) / .06)}
-.nt-admin .ad-secciones button[aria-selected=true]{color:#fbf8f1;background:var(--ch-luz),#1d3a57;box-shadow:inset 0 1px 0 rgb(255 255 255 / .34),0 8px 18px -10px #1d3a57}
-html[data-theme=dark] .nt-admin .ad-secciones button[aria-selected=true]{background:var(--ch-luz),#33587f}
+.nt-admin .ad-secciones button[aria-selected=true]{color:#fbf8f1;background:var(--ch-luz),#2b3236;box-shadow:inset 0 1px 0 rgb(255 255 255 / .34),0 8px 18px -10px #2b3236}
+html[data-theme=dark] .nt-admin .ad-secciones button[aria-selected=true]{background:var(--ch-luz),#566066}
 .ad-pestana-n{background:#9c4a33;border-radius:999px}
 .ad-aviso{min-height:24px;margin:14px 2px 0!important;font-size:15px;color:var(--nt-ink)!important}
 .ad-aviso:empty{min-height:0;margin:0!important}
@@ -75,8 +75,8 @@ html[data-theme=dark] .nt-admin .ad-boton{border-color:transparent;background:rg
 .nt-admin .ad-boton:hover{background:rgb(var(--lg-area) / .15)}
 html[data-theme=dark] .nt-admin .ad-boton:hover{background:rgb(255 255 255 / .16)}
 .nt-admin .ad-boton:active{transform:scale(.96)}
-html:is([data-theme],:root) body .nt-admin .ad-boton:is(button).es-fuerte{color:#fbf8f1;background:var(--ch-luz),#1d3a57;box-shadow:inset 0 1px 0 rgb(255 255 255 / .34),0 8px 18px -10px #1d3a57}
-html[data-theme=dark] body .nt-admin .ad-boton:is(button).es-fuerte{background:var(--ch-luz),#33587f}
+html:is([data-theme],:root) body .nt-admin .ad-boton:is(button).es-fuerte{color:#fbf8f1;background:var(--ch-luz),#2b3236;box-shadow:inset 0 1px 0 rgb(255 255 255 / .34),0 8px 18px -10px #2b3236}
+html[data-theme=dark] body .nt-admin .ad-boton:is(button).es-fuerte{background:var(--ch-luz),#566066}
 html:is([data-theme],:root) body .nt-admin .ad-boton:is(button).es-peligro{color:#fff;background:var(--ch-luz),#9a3b2b;box-shadow:inset 0 1px 0 rgb(255 255 255 / .28)}
 .nt-admin .ad-boton.es-icono{width:44px;padding:0}
 .nt-admin .ad-boton.es-ocupado svg{animation:ad-gira .8s linear infinite}

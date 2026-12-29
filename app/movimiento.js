@@ -7,9 +7,7 @@ let vigia=null,fin=0;
 function animar(raiz){
  const altos=innerHeight,elegidos=[];
  for(const el of raiz.querySelectorAll(PIEZAS)){if(elegidos.length>=26)break;const r=el.getBoundingClientRect();if(!r.width||r.bottom<0||r.top>altos||elegidos.some(x=>x!==el&&x.contains(el)&&!x.matches('.nt-panel,.card,.ad-panel')))continue;elegidos.push(el);}
- elegidos.forEach((el,i)=>el.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:420,delay:Math.min(i*26,360),easing:'cubic-bezier(.32,.72,0,1)',fill:'backwards'}));
- // Al llegar, un reflejo cruza cada pieza de vidrio una vez.
- elegidos.slice(0,8).forEach((el,i)=>el.animate([{'--barrido':'0%'},{'--barrido':'100%'},{'--barrido':'0%'}],{duration:1500,delay:260+i*60,easing:'cubic-bezier(.4,0,.2,1)'}));
+ elegidos.forEach((el,i)=>el.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:380,delay:Math.min(i*18,220),easing:'cubic-bezier(.25,.6,.3,1)',fill:'backwards'}));
  return elegidos.length;
 }
 export function entrar(){
