@@ -23,7 +23,14 @@ function pintar(){
   +'<p class="pp-aviso" role="status"></p>';
  if(slot.dataset.html===html)return;slot.dataset.html=html;slot.className=lista||datos.ejemplo?'pp'+(lista?'':' es-solo-ejemplo'):'';slot.innerHTML=lista||datos.ejemplo?html:'';
 }
-async function cargar(){if(cargando)return;cargando=true;pidio=Date.now();try{const r=await fetch(API);if(r.ok){datos=await r.json();pintar();}}catch{}finally{cargando=false;}}
+async function cargar(){if(cargando)return;cargando=true;pidio=Date.now();try{const r=await fetch(API);if(r.ok){datos=await r.json();pintar();presentar();}}catch{}finally{cargando=false;}}
+// Cuenta nueva: el recorrido hace de bienvenida, una sola vez, y deja la lista de primeros pasos para después.
+let presentado=false;
+async function presentar(){
+ if(presentado||!datos.bienvenida||datos.oculto)return;presentado=true;
+ const m=await import('./recorrido.js');if(m.esDemo())return;
+ m.recorrido('profesional',()=>{datos.bienvenida=false;pintar();pedir(API,'PUT',{bienvenida:false}).catch(()=>{});});
+}
 // Al volver a Inicio se vuelve a calcular qué está listo.
 new MutationObserver(()=>{const s=document.querySelector('[data-rapido-pasos]');if(s&&!s.dataset.visto){s.dataset.visto='1';pintar();if(Date.now()-pidio>1500)cargar();}}).observe(document.querySelector('main'),{childList:true,subtree:true});
 const inicial=document.querySelector('[data-rapido-pasos]');if(inicial)inicial.dataset.visto='1';cargar();

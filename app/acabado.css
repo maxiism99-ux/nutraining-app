@@ -1,0 +1,39 @@
+/* Acabado de lanzamiento: los tres colores de la marca con más presencia, y los íconos que guían como chapas con filo de luz y sombra suave.
+   Azul: entrenamiento y espacio de trabajo. Oliva: nutrición. Terracota: consulta, personas y avisos. Va al final de todas las hojas. */
+html{--ch-azul:#1d3a57;--ch-oliva:#5b6a4a;--ch-tierra:#a2593f;--ch-luz:linear-gradient(180deg,rgb(255 255 255 / .2),rgb(255 255 255 / 0) 60%)}
+html[data-theme=dark]{--ch-azul:#35597f;--ch-oliva:#65764f;--ch-tierra:#a55f45}
+/* Tarjetas: borde más definido y una sombra corta que las separa del fondo */
+html.nt-glass:not([data-theme=dark]),html.nt-glass:not([data-theme=dark]) body{--lg-filo:inset 0 1px 0 rgb(255 255 255 / .95),inset 0 -1px 0 rgb(255 255 255 / .4),0 0 0 1px rgb(var(--lg-area) / .1);--lg-sombra:0 1px 2px rgb(var(--lg-area) / .08),0 6px 14px -8px rgb(var(--lg-area) / .18),0 20px 38px -22px rgb(var(--lg-area) / .36)}
+/* Chapa: la misma pieza en todas las pantallas */
+html.nt-glass body :is(.nt-inicio-icono,.nt-hub-dato-icono),html body .cf-nav button svg{color:#fbf8f1!important;background:var(--ch-luz),var(--c,var(--ch-azul))!important;box-shadow:inset 0 1px 0 rgb(255 255 255 / .38),0 1px 2px rgb(23 42 61 / .22),0 7px 14px -7px var(--c,var(--ch-azul))!important}
+html.nt-glass body :is(.nt-inicio-icono,.nt-hub-dato-icono){border-radius:12px!important}
+html body .cf-nav button svg{box-sizing:content-box;width:16px;height:16px;padding:6px;border-radius:9px}
+.cf-nav>div:nth-child(2),.nt-hub-dato:nth-child(4n+2){--c:var(--ch-tierra)}.cf-nav>div:nth-child(3),.nt-hub-dato:nth-child(4n+3),body[data-brand-area=nutrition] .nt-inicio-icono{--c:var(--ch-oliva)}
+html body .nt-admin .nt-hub-dato.es-alerta{--c:#9a3b2b}
+/* Accesos del Inicio */
+.nt-rapido{--r-entreno:29 58 87;--r-nutricion:91 106 74;--r-consulta:162 89 63}
+[data-theme=dark] .nt-rapido-squircle{color:#14181a}
+.nt-rapido-squircle{background:var(--ch-luz),rgb(var(--r-area));box-shadow:inset 0 1px 0 rgb(255 255 255 / .4),inset 0 0 0 1px rgb(255 255 255 / .08),0 1px 3px rgb(var(--r-area) / .35),0 14px 24px -12px rgb(var(--r-area) / .85)}
+/* Menú: la sección abierta lleva el color de su área (la sombra sin desenfoque agranda la chapa sin mover nada) */
+html body .office-rail nav>button.active svg{border-radius:3px;color:#fbf8f1!important;background:var(--c,#3f6a96)!important;box-shadow:0 0 0 5px var(--c,#3f6a96),0 -1px 0 5px rgb(255 255 255 / .3),0 5px 10px 3px rgb(0 0 0 / .3)!important}
+html body .office-rail nav>button.tab.active{--c:#6d7e58}html body .office-rail nav>button:is([data-nt-hub=alumnos],[data-nt-hub=consulta],[data-nt-page=people]).active{--c:#b0664a}
+/* App del alumno: cada pestaña y cada acceso con el color de su área */
+html body #nt-alumno .al-hoy-tarjeta>svg:first-child{box-sizing:content-box;width:22px;height:22px;padding:11px;border-radius:14px;color:#fbf8f1!important;background:var(--ch-luz),var(--c,var(--ch-tierra));box-shadow:inset 0 1px 0 rgb(255 255 255 / .38),0 1px 2px rgb(23 42 61 / .22),0 9px 16px -8px var(--c,var(--ch-tierra))}
+.al-hoy-tarjeta.es-entreno{--c:var(--ch-azul)}.al-hoy-tarjeta.es-pauta{--c:var(--ch-oliva)}
+html body #nt-alumno .al-pestanas:has(#al-tab-nutricion[aria-selected=true]) .al-pestanas-fondo{background:var(--ch-luz),var(--ch-oliva)!important}
+html body #nt-alumno .al-pestanas:has(:is(#al-tab-controles,#al-tab-mensajes)[aria-selected=true]) .al-pestanas-fondo{background:var(--ch-luz),var(--ch-tierra)!important}
+html body #nt-alumno .al-pestanas:has(:is(#al-tab-nutricion,#al-tab-controles,#al-tab-mensajes)[aria-selected=true]) .al-pestana[aria-selected=true]{color:#fff!important}
+/* Administración: seis datos en filas parejas */
+@media(min-width:1000px){.nt-admin .ad-resumen{grid-template-columns:repeat(6,minmax(0,1fr))}}
+/* Recorrido de entrada: un foco sobre la zona y una tarjeta corta */
+html body dialog.rc{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;overflow:hidden}
+html body dialog.rc::backdrop{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.rc-foco{position:absolute;box-sizing:border-box;border-radius:16px;border:2px solid #f3efe6;box-shadow:0 0 0 200vmax rgb(16 22 28 / .58);pointer-events:none;transition:left .32s ease,top .32s ease,width .32s ease,height .32s ease}
+.rc-foco[hidden]{display:block;left:-20px!important;top:-20px!important;width:0!important;height:0!important}
+.rc-carta{position:absolute;box-sizing:border-box;width:min(360px,calc(100vw - 32px));padding:20px;border-radius:22px;background:#fbf8f1;color:#252724;box-shadow:inset 0 1px 0 #fff,0 24px 50px -18px rgb(0 0 0 / .55)}
+html[data-theme=dark] .rc-carta{background:#2b302e;color:#f3efe6;box-shadow:inset 0 1px 0 rgb(255 255 255 / .16),0 24px 50px -18px rgb(0 0 0 / .8)}
+.rc-cab{display:flex;align-items:center;gap:12px}.rc-cab p{flex:1;margin:0;font-size:14px;color:inherit;opacity:.8}.rc-icono{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;color:#fbf8f1;background:var(--ch-luz),var(--c,var(--ch-azul));box-shadow:inset 0 1px 0 rgb(255 255 255 / .38),0 8px 16px -8px var(--c,var(--ch-azul))}.rc-icono.es-1{--c:var(--ch-tierra)}.rc-icono.es-2{--c:var(--ch-oliva)}
+.rc-carta h2{margin:16px 0 6px;font-size:21px;font-weight:600;letter-spacing:-.02em;color:inherit}.rc-carta h2+p{margin:0;font-size:16px;line-height:1.5;color:inherit}
+.rc-pie{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}html body .rc-pie .nt-button{min-height:44px;padding:0 20px;border-radius:999px;font-size:15px}html body .rc-pie [hidden]{display:none!important}
+html body .rc-cab button{min-height:44px;padding:0 10px;border:0;background:none;color:inherit;font:inherit;font-size:15px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.rc-foco{transition:none}}

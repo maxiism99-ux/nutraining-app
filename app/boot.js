@@ -35,6 +35,7 @@ window.fetch=async function(input,init={}){
   else if(perfilElegido()==='alumno')headers.set('x-nt-perfil','alumno');
   const r=await fetchOriginal(CONFIG.api+raw,{...init,method:init.method||(input instanceof Request?input.method:'GET'),headers});
   if(r.status===401){mostrarAcceso('Tu sesión terminó. Vuelve a entrar.');}
+  if(r.status===402)r.clone().json().then(d=>{if(d?.sinPlan)mostrarPlan();}).catch(()=>{});
   return r;
  }
  return fetchOriginal(input,init);
@@ -48,6 +49,7 @@ const caja=document.getElementById('nt-acceso');
 // Sin indicación (y sin un acceso recordado en este equipo) se muestra primero «¿Cómo quieres entrar?».
 const pideAlumno=/(^|[?&])alumno(=|&|$)/.test(location.search.slice(1))||location.hash==='#alumno';
 let recordado='';try{recordado=localStorage.getItem('nt-acceso-perfil')||'';}catch{}
+{const p=new URLSearchParams(location.search).get('plan');if(/^(mensual|trimestral|anual)$/.test(p||''))try{localStorage.setItem('nt-plan',p);}catch{}}
 let modo=location.hash==='#crear'?'crear':pideAlumno||recordado?'entrar':'elegir';
 let publico=pideAlumno||(location.hash!=='#crear'&&recordado==='alumno')?'alumno':'profesional';
 // Enlace de un uso que llega por correo (#enlace=…). Se usa recién al tocar el botón: así no lo gastan los
@@ -72,7 +74,7 @@ const recordarPuerta=()=>{try{localStorage.setItem('nt-perfil-activo',publico===
 function pintarAcceso(aviso='',error=false,reenviar=''){
  const alumno=publico==='alumno';
  // [texto del botón, título, bajada]
- const titulos={entrar:['Entrar',alumno?'Entrar a mi entrenamiento':'Entrar a tu consulta',alumno?'Usa el correo que le diste a tu profesional.':'Usa el correo y la contraseña de tu cuenta.'],crear:['Crear cuenta',alumno?'Crear mi cuenta':'Crear cuenta',alumno?'Usa el mismo correo que le diste a tu profesional: así tu plan aparece solo.':'Tu consulta y los datos de tus pacientes quedan solo para ti.'],enlace:['Enviar enlace','Entrar con un enlace',alumno?'Te enviamos un correo con un botón para entrar, sin contraseña. Usa el correo que le diste a tu profesional.':'Te enviamos un correo con un enlace para entrar, sin contraseña.'],abrir:['Entrar a mi plan','Tu plan está listo','Toca el botón para entrar. El enlace sirve una vez.'],olvido:['Enviar enlace','Recuperar contraseña',alumno?'Te enviamos un enlace a tu correo. Si no te llega, pídele a tu profesional una contraseña temporal: la cambias al entrar.':'Te enviamos un enlace a tu correo para crear una nueva.'],nueva:['Guardar contraseña','Nueva contraseña','Escribe tu nueva contraseña, de al menos 8 caracteres.'],temporal:['Guardar y entrar','Crea tu contraseña','Entraste con una contraseña temporal. Elige una propia que recuerdes, de al menos 8 caracteres.']};
+ const titulos={entrar:['Entrar',alumno?'Entrar a mi entrenamiento':'Entrar a tu consulta',alumno?'Usa el correo que le diste a tu profesional.':'Usa el correo y la contraseña de tu cuenta.'],crear:['Crear cuenta',alumno?'Crear mi cuenta':'Crear cuenta',alumno?'Usa el mismo correo que le diste a tu profesional: así tu plan aparece solo.':'Prueba 14 días con todo incluido, sin tarjeta. Los datos de tus pacientes quedan solo para ti.'],enlace:['Enviar enlace','Entrar con un enlace',alumno?'Te enviamos un correo con un botón para entrar, sin contraseña. Usa el correo que le diste a tu profesional.':'Te enviamos un correo con un enlace para entrar, sin contraseña.'],abrir:['Entrar a mi plan','Tu plan está listo','Toca el botón para entrar. El enlace sirve una vez.'],olvido:['Enviar enlace','Recuperar contraseña',alumno?'Te enviamos un enlace a tu correo. Si no te llega, pídele a tu profesional una contraseña temporal: la cambias al entrar.':'Te enviamos un enlace a tu correo para crear una nueva.'],nueva:['Guardar contraseña','Nueva contraseña','Escribe tu nueva contraseña, de al menos 8 caracteres.'],temporal:['Guardar y entrar','Crea tu contraseña','Entraste con una contraseña temporal. Elige una propia que recuerdes, de al menos 8 caracteres.']};
  const elegir=modo==='elegir',conGoogle=googleActivo&&!alumno&&(modo==='entrar'||modo==='crear');
  const [boton,titulo,sub]=titulos[modo]||[];
  caja.dataset.publico=elegir?'':publico;caja.dataset.modo=modo;
@@ -215,6 +217,15 @@ function reportarErrores(rol){
   if(/^(Transition was|Skipped ViewTransition)/i.test(r?.message||'')){e.preventDefault();return;}
   enviar(r?.message||String(r),r?.stack||'');});
 }
+// Terminó la prueba o el plan: se eligen los planes antes de entrar.
+let enPlan=false;
+async function mostrarPlan(s){
+ if(enPlan)return;enPlan=true;modo='plan';
+ if(!s)try{s=(await(await fetch('/api/suscripcion')).json()).suscripcion;}catch{enPlan=false;return;}
+ const {pantallaPlan}=await import('./planes-ui.js');document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+ document.body.classList.add('nt-sin-sesion');caja.hidden=false;caja.dataset.modo='plan';root.classList.remove('nt-booting');
+ pantallaPlan(caja,s,{salir:()=>sb.auth.signOut(),respaldo:async()=>{const {crearRespaldo}=await import('./respaldo-web.js'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(await crearRespaldo())],{type:'application/json'}));a.download=`respaldo-nutraining-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);}});
+}
 let abierta=false;
 async function abrirApp(session){
  if(abierta)return;abierta=true;
@@ -228,12 +239,13 @@ async function abrirApp(session){
  try{const r=await fetch('/api/cuenta');if(r.ok){const c=await r.json();rol=c.rol||'profesional';
   // Cuenta creada por su entrenador con contraseña temporal: primero elige una propia.
   if(c.claveTemporal){abierta=false;modo='temporal';if(rol==='alumno')publico='alumno';mostrarAcceso();pintarAcceso();return;}
-  window.ntCuenta.tambienAlumno=!!c.tambienAlumno;window.ntCuenta.tambienProfesional=!!c.tambienProfesional;window.ntCuenta.admin=!!c.admin;window.ntCuenta.perfil=c.perfil||null;}}catch(e){console.warn('Cuenta:',e);}
+  window.ntCuenta.tambienAlumno=!!c.tambienAlumno;window.ntCuenta.tambienProfesional=!!c.tambienProfesional;window.ntCuenta.admin=!!c.admin;window.ntCuenta.perfil=c.perfil||null;window.ntCuenta.suscripcion=c.suscripcion||null;
+  if(rol!=='alumno'&&c.suscripcion&&!c.suscripcion.acceso){await mostrarPlan(c.suscripcion);return;}}}catch(e){console.warn('Cuenta:',e);}
  reportarErrores(rol);
  try{localStorage.setItem('nt-acceso-perfil',rol==='alumno'?'alumno':'profesional');}catch{}
  if(rol==='alumno'){
   root.classList.add('nt-alumno');
-  try{const {iniciarAlumno}=await import('./alumno.js');await iniciarAlumno(session);}
+  try{const {iniciarAlumno}=await import('./alumno.js');await iniciarAlumno(session);import('./recorrido.js').then(m=>{if(m.esDemo())m.recorridoDemo('alumno');}).catch(e=>console.error(e));}
   catch(e){console.error(e);document.getElementById('nt-alumno').textContent='No se pudo abrir tu entrenamiento. Recarga la página.';}
   finally{root.classList.remove('nt-booting');}
   return;
@@ -247,6 +259,7 @@ async function abrirApp(session){
   await import('./theme-toggle.js');
   await import('./brand-system.js');
   await import('./web-ui.js');
+  import('./recorrido.js').then(m=>{if(m.esDemo())m.recorridoDemo('profesional');}).catch(e=>console.error(e));
  }catch(e){console.error(e);const n=document.getElementById('notice');if(n)n.textContent='No se pudo abrir NuTraining. Recarga la página.';}
  finally{root.classList.remove('nt-booting');}
 }

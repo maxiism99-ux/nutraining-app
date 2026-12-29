@@ -1,10 +1,10 @@
 // Mi perfil (profesional y alumno): nombre visible y foto; el profesional suma especialidad y una presentación corta.
-// La foto se recorta en cuadrado y se reduce a 256 px en el navegador antes de subirla (queda en ~20-40 KB).
+// La foto se recorta en cuadrado y se reduce a 400 px en el navegador antes de subirla (queda en ~40-70 KB).
 import {icon} from './icons.js';
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const iniciales=(nombre,correo)=>{const n=String(nombre||'').trim();if(n)return n.split(/\s+/).slice(0,2).map(p=>p[0]||'').join('').toUpperCase();return (String(correo||'N')[0]||'N').toUpperCase();};
-const LADO=256;
+const LADO=400;
 
 // Círculo con la foto, o las iniciales si no hay foto. tam en px.
 export function avatar(perfil,correo,tam=40,clase=''){

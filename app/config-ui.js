@@ -5,13 +5,15 @@ import {foods,exchangeLabels} from './core.js';
 import {textoBase} from './alimentos-info.js';
 import {CONTABLES,EJEMPLOS,AJUSTES_CONSULTA,ajustes,aplicarAjustes,alimentoPropio,aguaDiaria} from './consulta-config.js';
 import {NOVEDADES} from './novedades.js';
+import {tarjetasPlanes,textoEstado,elegirPlan} from './planes-ui.js';
+import {montarDirectorio,refrescarDirectorio} from './directorio-ui.js';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),num=(n,d=1)=>Number(n).toLocaleString('es-CL',{maximumFractionDigits:d});
 const CORREO='hola@nutraining.cl',WHATSAPP='56981435633';// Número de soporte en formato 569XXXXXXXX. Vacío: el botón no se muestra.
 const base=structuredClone(foods),reducido=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pedir=async(method='GET',body)=>{let r;try{r=await fetch('/api/configuracion',{method,...(body?{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});}catch{throw new Error('No hay conexión. Intenta de nuevo.');}const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'No se pudo guardar. Intenta de nuevo.');return d;};
 const SECCIONES=[
- ['Tu cuenta',[['datos','Perfil y consulta','user-round'],['clave','Contraseña','key-round'],['apariencia','Apariencia','moon'],['suscripcion','Suscripción','layers']]],
- ['Tu consulta',[['marca','Marca','image'],['mensajes','Correo y reseñas','send'],['anamnesis','Anamnesis','clipboard-list'],['conexiones','Conexiones','arrow-right-left']]],
+ ['Tu cuenta',[['datos','Perfil y consulta','user-round'],['clave','Contraseña','key-round'],['apariencia','Apariencia','moon'],['suscripcion','Suscripción','credit-card']]],
+ ['Tu consulta',[['publico','Perfil público','badge-check'],['marca','Marca','image'],['mensajes','Correo y reseñas','send'],['anamnesis','Anamnesis','clipboard-list'],['conexiones','Conexiones','arrow-right-left']]],
  ['Tus pautas',[['grupos','Grupos y alimentos','apple'],['recomendaciones','Recomendaciones','list-checks'],['agua','Agua','droplet'],['sos','Alimentos SOS','cookie'],['preguntas','Preguntas frecuentes','message-circle-question']]],
  ['Ayuda',[['ayuda','Ayuda y novedades','info']]]];
 const TODAS=SECCIONES.flatMap(s=>s[1]);
@@ -38,7 +40,8 @@ const VISTAS={
  datos:()=>cab('Perfil y consulta','Tu nombre, foto y especialidad se ven en la app de tus alumnos, en tus informes y en tu página de reserva.')+`<div class="cf-filas"><div><span><strong>Perfil</strong><small>${esc([window.ntCuenta?.perfil?.nombre,window.ntCuenta?.perfil?.especialidad].filter(Boolean).join(' · ')||'Aún sin completar')}</small></span>${abrir('perfil','Editar perfil')}</div><div><span><strong>Correo de la cuenta</strong><small>${esc(window.ntCuenta?.email||'')}</small></span></div></div><form data-cf-form="consulta" novalidate><label>Nombre de tu consulta<input name="nombre" maxlength="80" autocomplete="organization" placeholder="Ej.: Nutrición y Movimiento" value="${esc(document.querySelector('#nt-consulta-nombre')?.value||'')}"></label>${pie('Guardar nombre')}</form>`,
  clave:()=>`<form data-cf-form="clave" novalidate>${cab('Contraseña','Usa 8 caracteres o más. Si entras con Google o con un enlace por correo, quizá aún no tienes una.')}<input type="email" autocomplete="username" value="${esc(window.ntCuenta?.email||'')}" hidden><div class="cf-campos es-angosto"><label>Contraseña actual<input name="actual" type="password" autocomplete="current-password" required></label><label>Contraseña nueva<input name="nueva" type="password" minlength="8" autocomplete="new-password" required></label><label>Repite la contraseña nueva<input name="repite" type="password" minlength="8" autocomplete="new-password" required></label></div>${pie('Cambiar contraseña')}<button type="button" class="nt-button text" data-cf-olvido>No la recuerdo o no tengo: envíame un enlace</button></form>`,
  apariencia:()=>{const o=document.documentElement.dataset.theme==='dark';return cab('Apariencia','Se guarda en este dispositivo. El color de la app de tus alumnos se elige en Marca.')+`<div class="nd-modo cf-tema" role="group" aria-label="Tema"><button type="button" data-cf-tema="light" aria-pressed="${!o}">${icon('sun',{size:18})}Claro</button><button type="button" data-cf-tema="dark" aria-pressed="${o}">${icon('moon',{size:18})}Oscuro</button></div>`;},
- suscripcion:()=>{const s=datos.suscripcion;return cab('Suscripción',`Tu plan es <b>${esc(s.plan)}</b>. Pacientes, pautas, entrenamiento e informes vienen en todos los planes.`)+`<ul class="cf-funciones">${s.funciones.map(f=>`<li><span><strong>${esc(f.nombre)}</strong><small>${esc(f.detalle)}</small></span><span class="cf-estado${f.permitido?' es-ok':''}">${icon(f.permitido?'circle-check':'lock',{size:16})}${f.permitido?'Incluida'+(f.limite&&f.id.startsWith('ia-')?` · ${f.usadas} de ${f.limite} este mes`:''):'No incluida'}</span></li>`).join('')}</ul><p class="nd-nota">Si necesitas cambiar tu plan, escríbenos a <a href="mailto:${CORREO}">${CORREO}</a>.</p>`;},
+ publico:()=>'<div data-cf-publico></div>',
+ suscripcion:()=>{const s=datos.suscripcion,c=window.ntCuenta?.suscripcion,[t,x]=c?textoEstado(c):['Suscripción',''];return cab('Suscripción')+(c?`<div class="pl-estado">${icon(c.acceso?'circle-check':'clock',{size:20})}<div><b>${t}</b><p>${x}</p></div>${c.cancelable?'<button type="button" class="nt-button subtle" data-pl-cancelar>Cancelar renovación</button>':''}</div>${tarjetasPlanes(c)}<p class="nd-nota">Un solo plan con todo. Precios con IVA incluido, pacientes y alumnos sin límite.</p>`:'')+(s.funciones.some(f=>f.permitido)?`<h3>Funciones conectadas</h3><ul class="cf-funciones">${s.funciones.filter(f=>f.permitido).map(f=>`<li><span><strong>${esc(f.nombre)}</strong><small>${esc(f.detalle)}</small></span><span class="cf-estado${f.permitido?' es-ok':''}">${icon(f.permitido?'circle-check':'lock',{size:16})}${f.permitido?'Incluida'+(f.limite&&f.id.startsWith('ia-')?` · ${f.usadas} de ${f.limite} este mes`:''):'No incluida'}</span></li>`).join('')}</ul>`:'')+`<p class="nd-nota">Si tienes dudas sobre tu plan, escríbenos a <a href="mailto:${CORREO}">${CORREO}</a>.</p>`;},
  marca:()=>cab('Marca','Tu logo y un color de acento, entre seis, para la app de tus alumnos y tus informes.')+`<div class="cf-filas"><div><span><strong>Logo y color</strong><small>Se aplican al guardar</small></span>${abrir('marca','Editar marca')}</div><div><span><strong>Avisos y recursos</strong><small>Lo que publicas para tus alumnos en su app</small></span>${abrir('recursos','Abrir')}</div></div>`,
  mensajes:()=>`<form data-cf-form="mensajes" novalidate>${cab('Correo y reseñas')}<label>Mensaje para enviar informes<textarea name="mensaje" maxlength="2000" rows="6" placeholder="Hola {nombre}, te envío el informe de tu control.">${esc(ajustes.correo.mensaje)}</textarea><small>Escribe {nombre} donde quieras que aparezca el nombre del paciente. Puedes cambiar el texto antes de cada envío.</small></label><label>Enlace a tu página de reseñas<input name="resenas" type="url" inputmode="url" maxlength="400" placeholder="https://" value="${esc(ajustes.resenas)}"><small>Por ejemplo, tu ficha de Google. Lo mostramos después de que un paciente deja su reseña verificada en NuTraining.</small></label>${pie()}</form>`,
  anamnesis:()=>cab('Anamnesis','Elige las preguntas de tu ficha, su orden y cuáles son obligatorias. Las de datos sensibles piden autorización al paciente.')+`<div class="cf-filas"><div><span><strong>Preguntas de la ficha</strong><small>Se aplican a todos tus pacientes</small></span>${abrir('anamnesis','Editar preguntas')}</div></div>`,
@@ -51,7 +54,7 @@ const VISTAS={
 const calcularAgua=()=>{const f=panel.querySelector('[data-cf-form=agua]');if(f)f.querySelector('[data-cf-agua]').textContent=`Ejemplo: con 70 kg, ${num(aguaDiaria(70,{mlKg:Number(f.mlKg.value)||0})/1000)} litros al día, más ${num(Number(f.mlHora.value)||0,0)} ml por cada hora de entrenamiento.`;};
 function pintar(foco=false){
  panel.innerHTML=VISTAS[vista]();hub.querySelectorAll('[data-cf-vista]').forEach(b=>b.dataset.cfVista===vista?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$('[data-cf-elegir]').value=vista;calcularAgua();if(foco)panel.focus({preventScroll:true});
- if(vista==='ayuda')verNovedades();
+ if(vista==='ayuda')verNovedades();if(vista==='publico')montarDirectorio(panel.querySelector('[data-cf-publico]'));
 }
 // Pasa lo escrito en pantalla al borrador antes de volver a pintar una lista.
 function leer(){
@@ -68,12 +71,16 @@ async function abrirOtra(que){
  else if(que==='anamnesis')await (await import('./ficha-ui.js')).configurarAnamnesis(()=>{});
  else await (await import('./agenda-ui.js')).abrirAgenda({vista:que});
 }
+// Al volver de completar un requisito, la lista se pone al día sola.
+document.addEventListener('close',()=>{if(!hub.hidden&&vista==='publico'&&!panel.querySelector('[data-dr-form=perfil]')?.matches(':focus-within'))refrescarDirectorio().catch(()=>{});},true);
 hub.addEventListener('input',e=>{if(e.target.closest('form')&&!e.target.closest('.cf-nuevo'))sucio=true;calcularAgua();});
 hub.addEventListener('change',e=>{if(e.target.matches('[data-cf-elegir]'))mostrar(e.target.value);});
 hub.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.cf-nuevo input')){e.preventDefault();e.target.closest('.cf-nuevo').querySelector('[data-cf-agregar]').click();}});
 hub.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.cfVista)return mostrar(d.cfVista,true);
+ if(d.plElegir)return elegirPlan(d.plElegir,panel.querySelector('.pl-aviso'),b);
+ if('plCancelar' in d){if(!confirm('¿Cancelar la renovación? Sigues con acceso hasta el final del período pagado.'))return;b.disabled=true;const p=panel.querySelector('.pl-aviso');try{const r=await fetch('/api/suscripcion/cancelar',{method:'POST'}),x=await r.json();if(!r.ok)throw new Error(x.error);window.ntCuenta.suscripcion=x.suscripcion;pintar();}catch(err){p.textContent=err.message||'No se pudo cancelar.';p.classList.add('es-error');b.disabled=false;}return;}
  if(d.cfAbrir){b.disabled=true;try{await abrirOtra(d.cfAbrir);}catch(err){console.error(err);}b.disabled=false;return;}
  if(d.cfTema){if((document.documentElement.dataset.theme==='dark')!==(d.cfTema==='dark'))document.querySelector('#nt-theme-switch')?.click();pintar();panel.querySelector(`[data-cf-tema="${d.cfTema}"]`).focus();return;}
  if(d.cfMas!==undefined){leer();borrador[vista].push({titulo:'',texto:''});sucio=true;pintar();[...panel.querySelectorAll('[data-cf-titulo]')].at(-1).focus();return;}
