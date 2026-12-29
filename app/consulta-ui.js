@@ -23,7 +23,7 @@ const CONTROL_AL_DIA=45;
 
 const hub=document.createElement('section');hub.id='nt-consulta';hub.className='nt-hub nt-consulta';hub.hidden=true;hub.setAttribute('aria-labelledby','nt-consulta-titulo');
 hub.innerHTML=`<div class="nt-hub-cab"><div><h1 id="nt-consulta-titulo">Mi consulta</h1>
- <p class="nt-alumnos-sub">Tus planes, lo que ganas cada mes y lo que le falta a cada paciente, en un solo lugar.</p></div>
+ <p class="nt-alumnos-sub">Tus planes, lo que ganas cada mes y lo que le falta a cada paciente.</p></div>
  <div class="cs-cab-acciones"></div></div>
 <div class="nt-hub-pestanas" role="tablist" aria-label="Apartados de Mi consulta">
  <button type="button" role="tab" id="cs-tab-resumen" aria-controls="cs-resumen" aria-selected="true" data-cs-vista="resumen">${icon('chart-line',{size:16})}Resumen</button>

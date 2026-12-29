@@ -1,6 +1,7 @@
 // Alumnos (versión web, solo el profesional): una sección propia del menú, como centro de accesos.
 // Arriba el resumen; a la izquierda la lista con buscador y filtros (correo, cuenta, qué ve hoy, mensajes);
-// a la derecha las fichas que aún no tienen acceso. «Nuevo acceso» abre un solo formulario en un diálogo. Cada alumno se puede editar en su lugar:
+// las fichas que aún no tienen cuenta. «Agregar alumno» abre un solo formulario en dos pasos. Quien crea su cuenta solo pide unirse
+// con el código de la consulta (backend/asociar.js) y aquí se acepta o se rechaza. Cada alumno se puede editar en su lugar:
 // cambiar el correo, darle una contraseña temporal, copiar la invitación o quitar el acceso.
 import {icon} from './icons.js';
 
@@ -16,10 +17,12 @@ const invitacion=a=>`Hola ${nombreCorto(a.nombre)}. Ya puedes ver tu plan de ent
 const mensajeClave=(nombre,email,clave)=>`Hola ${nombreCorto(nombre)}. Ya tienes tu cuenta en NuTraining para ver tu entrenamiento y tu alimentación.\n\nEntra a: ${ENLACE}\nCorreo: ${email}\nContraseña temporal: ${clave}\n\nAl entrar te pedirá crear una contraseña propia.`;
 
 const hub=document.createElement('section');hub.id='nt-alumnos';hub.className='nt-alumnos nt-hub';hub.hidden=true;hub.setAttribute('aria-labelledby','nt-alumnos-titulo');
-hub.innerHTML=`<div class="nt-hub-cab"><div><span class="nt-alumnos-ceja">Espacio de trabajo</span><h1 id="nt-alumnos-titulo">Alumnos</h1>
- <p class="nt-alumnos-sub">Accesos, correos y lo que cada alumno ve hoy en su celular. Solo ven lo <b>publicado</b> y su pauta <b>vigente</b>.</p></div>
- <div class="nt-hub-cab-acc"><button type="button" class="nt-hub-nuevo" data-app-alumnos>${icon('smartphone',{size:16})}<span>Avisos y marca</span></button><button type="button" class="primary nt-hub-nuevo" data-nuevo>${icon('plus',{size:16})}<span>Nuevo acceso</span></button></div></div>
+hub.innerHTML=`<div class="nt-hub-cab"><div><h1 id="nt-alumnos-titulo">Alumnos</h1>
+ <p class="nt-alumnos-sub">Quién entra a la app y qué ve hoy. Solo ven lo publicado y su pauta vigente.</p></div>
+ <div class="nt-hub-cab-acc"><button type="button" class="nt-hub-nuevo" data-app-alumnos>${icon('smartphone',{size:16})}<span>Avisos y marca</span></button><button type="button" class="primary nt-hub-nuevo" data-nuevo>${icon('user-plus',{size:16})}<span>Agregar alumno</span></button></div></div>
 <div id="nt-vista-accesos" class="nt-hub-vista">
+<div class="nt-solicitudes" aria-live="polite"></div>
+<section class="nt-hub-panel nt-codigo" aria-labelledby="nt-codigo-titulo"></section>
 <div class="nt-hub-resumen" aria-live="polite"></div>
 <div class="nt-hub-cuerpo">
  <div class="nt-hub-principal">
@@ -32,23 +35,31 @@ hub.innerHTML=`<div class="nt-hub-cab"><div><span class="nt-alumnos-ceja">Espaci
   <div class="nt-alumnos-lista"></div>
  </div>
  <aside class="nt-hub-lado">
-  <section class="nt-hub-panel nt-hub-sin" aria-labelledby="nt-hub-sin-titulo"><h2 id="nt-hub-sin-titulo">Fichas sin acceso</h2><div class="nt-hub-sin-lista"></div></section>
+  <section class="nt-hub-panel nt-hub-sin" aria-labelledby="nt-hub-sin-titulo"><h2 id="nt-hub-sin-titulo">Fichas sin cuenta de alumno</h2><div class="nt-hub-sin-lista"></div></section>
  </aside>
 </div></div>
-  <dialog class="nt-acceso-dialogo" aria-labelledby="nt-hub-nuevo-titulo"><div class="nt-acceso-cab"><h2 id="nt-hub-nuevo-titulo">Nuevo acceso</h2><button type="button" class="nt-acceso-cerrar" data-cerrar-acceso aria-label="Cerrar">${icon('x',{size:16})}</button></div><p class="nt-acceso-intro">El alumno verá en su celular lo que publiques y su pauta vigente.</p>
+  <dialog class="nt-acceso-dialogo" aria-labelledby="nt-hub-nuevo-titulo"><div class="nt-acceso-cab"><h2 id="nt-hub-nuevo-titulo">Agregar alumno</h2><button type="button" class="nt-acceso-cerrar" data-cerrar-acceso aria-label="Cerrar">${icon('x',{size:16})}</button></div>
    <form class="nt-alumnos-form" novalidate>
-    <div class="nt-alumnos-campo"><label for="nt-alumno-ficha">Ficha del alumno</label><select id="nt-alumno-ficha" required></select></div>
-    <div class="nt-alumnos-campo"><label for="nt-alumno-correo">Correo del alumno</label><input id="nt-alumno-correo" type="email" autocomplete="off" placeholder="alumno@correo.cl" required></div>
-    <label class="nt-alumnos-crear"><input id="nt-alumno-crear" type="checkbox"><span><b>Crearle la cuenta yo</b> con una contraseña temporal que le envío. Si no, le llega un correo con el botón «Entrar a mi plan», sin contraseña.</span></label>
-    <button class="primary" type="submit">${icon('plus',{size:16})}<span>Dar acceso</span></button>
-   <p class="nt-acceso-error" role="alert"></p></form></dialog>`;
+    <fieldset class="nt-paso"><legend><span aria-hidden="true">1</span>Quién es</legend>
+     <div class="nt-alumnos-campo"><label for="nt-alumno-ficha">Ficha</label><select id="nt-alumno-ficha"></select></div>
+     <div class="nt-alumnos-campo" data-nombre><label for="nt-alumno-nombre">Nombre y apellido</label><input id="nt-alumno-nombre" autocomplete="off" maxlength="100"></div>
+     <div class="nt-alumnos-campo"><label for="nt-alumno-correo">Correo con el que va a entrar</label><input id="nt-alumno-correo" type="email" autocomplete="off" placeholder="alumno@correo.cl" required></div></fieldset>
+    <fieldset class="nt-paso"><legend><span aria-hidden="true">2</span>Cómo recibe su acceso</legend><div class="nt-vias">
+     <label><input type="radio" name="nt-via" value="correo" checked>${icon('mail',{size:20})}<span><b>Le enviamos un correo</b><small>Toca un botón y entra, sin contraseña.</small></span></label>
+     <label><input type="radio" name="nt-via" value="mensaje">${icon('message-circle',{size:20})}<span><b>Le escribo yo</b><small>Te damos el mensaje listo para WhatsApp.</small></span></label>
+     <label><input type="radio" name="nt-via" value="clave">${icon('key-round',{size:20})}<span><b>Le creo la cuenta</b><small>Con una contraseña temporal que cambia al entrar.</small></span></label></div></fieldset>
+    <button class="primary" type="submit">${icon('user-plus',{size:16})}<span>Agregar alumno</span></button>
+   <p class="nt-acceso-error" role="alert"></p></form></dialog>
+  <dialog class="nt-acceso-dialogo nt-aceptar" aria-labelledby="nt-aceptar-titulo"><div class="nt-acceso-cab"><h2 id="nt-aceptar-titulo"></h2><button type="button" class="nt-acceso-cerrar" data-cerrar-acceso aria-label="Cerrar">${icon('x',{size:16})}</button></div>
+   <form class="nt-aceptar-form" novalidate><p class="nt-acceso-intro">Elige qué ficha va a ver en su app.</p><div class="nt-alumnos-campo"><label for="nt-aceptar-ficha">Ficha</label><select id="nt-aceptar-ficha"></select></div><p class="nt-aceptar-nota"></p>
+    <button class="primary" type="submit">${icon('user-check',{size:16})}<span>Aceptar y unir</span></button><p class="nt-acceso-error" role="alert"></p></form></dialog>`;
 const $=s=>hub.querySelector(s);
 const aviso=(t,error=false)=>{const p=$('.nt-alumnos-aviso');p.textContent=t;p.classList.toggle('es-error',error);};
 let pagosMod=null,cobros=new Map();
 let alumnos=[],fichas=[],correos=new Map(),porAlumno=new Map(),filtro='todos',busqueda='',editando=null;
-const botonCrear=()=>{$('.nt-alumnos-form button[type=submit] span').textContent=$('#nt-alumno-crear').checked?'Crear cuenta y acceso':'Dar acceso';};
+const verNombre=()=>{$('[data-nombre]').hidden=!!$('#nt-alumno-ficha').value;};
 // Un solo formulario de acceso, en un diálogo: lo abren «Nuevo acceso» y «Dar acceso» de cada ficha.
-function abrirAcceso(ficha=''){const d=$('.nt-acceso-dialogo'),sel=$('#nt-alumno-ficha');$('.nt-acceso-error').textContent='';if(ficha){sel.value=ficha;sel.dispatchEvent(new Event('change'));}if(!d.open)d.showModal();(ficha?$('#nt-alumno-correo'):sel).focus();}
+function abrirAcceso(ficha=''){const d=$('.nt-acceso-dialogo'),sel=$('#nt-alumno-ficha');$('.nt-acceso-error').textContent='';$('.nt-alumnos-form').reset();sel.value=ficha;sel.dispatchEvent(new Event('change'));if(!d.open)d.showModal();$(ficha?'#nt-alumno-correo':'#nt-alumno-nombre').focus();}
 const errorAcceso=t=>{$('.nt-acceso-error').textContent=t;};
 const avisarCambio=()=>document.dispatchEvent(new CustomEvent('nt-alumnos-cambio'));
 
@@ -63,6 +74,47 @@ function mostrarClave({nombre,email,clave,cuentaNueva}){
  caja.scrollIntoView({block:'nearest',behavior:'smooth'});caja.querySelector('[data-copiar-clave]').focus();
 }
 
+// Mensaje listo para enviar: se copia o se abre en WhatsApp con el texto puesto.
+function mostrarMensaje(a){
+ const caja=$('.nt-alumnos-clave'),texto=invitacion(a);caja.hidden=false;caja.dataset.mensaje=texto;
+ caja.innerHTML=`<div><h3>Envíale este mensaje a ${esc(nombreCorto(a.nombre))}</h3><p class="nt-mensaje-listo">${esc(texto)}</p></div>
+ <div class="nt-alumnos-clave-acciones"><a class="nt-boton-enlace primary" href="https://api.whatsapp.com/send?text=${encodeURIComponent(texto)}" target="_blank" rel="noopener">${icon('message-circle',{size:16})}Abrir WhatsApp</a><button type="button" class="quiet" data-copiar-clave>${icon('copy',{size:16})}Copiar mensaje</button><button type="button" class="quiet" data-ocultar-clave>Listo</button></div>`;
+ caja.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+
+// Código de la consulta y solicitudes de quienes crearon su cuenta solos.
+let codigo='',solicitudes=[],aceptando=null;
+const enlaceCodigo=()=>ENLACE+'&codigo='+codigo,mensajeCodigo=()=>`Hola. Crea tu cuenta en NuTraining para ver tu plan:\n\n1. Abre ${enlaceCodigo()}\n2. Crea tu cuenta con tu correo\n3. Envíame la solicitud y te acepto\n\nMi código es ${codigo}.`;
+function pintarCodigo(){
+ $('.nt-codigo').innerHTML=codigo?`<div class="nt-codigo-dato"><h2 id="nt-codigo-titulo">Tu código de alumnos</h2><p class="nt-codigo-valor" aria-label="${codigo.split('').join(' ')}"><span>${codigo.slice(0,3)}</span><span>${codigo.slice(3)}</span></p>
+  <div class="nt-codigo-acc"><button type="button" class="primary" data-codigo="mensaje">${icon('copy',{size:16})}Copiar mensaje</button><a class="nt-boton-enlace quiet" href="https://api.whatsapp.com/send?text=${encodeURIComponent(mensajeCodigo())}" target="_blank" rel="noopener">${icon('message-circle',{size:16})}WhatsApp</a><button type="button" class="nt-codigo-nuevo" data-codigo="cambiar"><span>Cambiar código</span></button></div></div>
+  <ol class="nt-tres"><li><b>Compartes tu código</b>Sirve para todos tus alumnos.</li><li><b>Crean su cuenta</b>Con su propio correo y contraseña.</li><li><b>Aceptas la solicitud</b>Aparece aquí y eliges su ficha.</li></ol>`:'';$('.nt-codigo').hidden=!codigo;
+ $('.nt-solicitudes').innerHTML=solicitudes.length?`<section class="nt-hub-panel nt-pide" aria-labelledby="nt-pide-titulo"><h2 id="nt-pide-titulo">${solicitudes.length===1?'1 persona pide unirse a tu consulta':solicitudes.length+' personas piden unirse a tu consulta'}</h2><ul>${solicitudes.map(x=>`<li>${x.foto?`<img class="nt-mensaje-avatar nt-avatar" src="${esc(x.foto)}" alt="">`:`<span class="nt-mensaje-avatar" aria-hidden="true">${esc(iniciales(x.nombre))}</span>`}<span><b>${esc(x.nombre)}</b><small>${esc(x.email)} · ${esc(fecha(x.fecha))}</small></span><span class="nt-pide-acc"><button type="button" class="primary" data-aceptar="${esc(x.id)}">Aceptar</button><button type="button" class="quiet" data-rechazar="${esc(x.id)}"><span>Rechazar</span></button></span></li>`).join('')}</ul></section>`:'';
+}
+async function cargarCodigo(){try{const d=await pedir('/api/asociar');codigo=d.codigo;solicitudes=d.solicitudes;}catch{codigo='';solicitudes=[];}pintarCodigo();}
+const sinTildes=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+function abrirAceptar(x){
+ aceptando=x;const con=new Set(alumnos.filter(a=>a.activo||a.email!==x.email).map(a=>a.patientId)),libres=fichas.filter(p=>!con.has(p.id)),igual=libres.find(p=>correos.get(p.id)?.toLowerCase()===x.email)||libres.find(p=>sinTildes(p.name)===sinTildes(x.nombre));
+ $('#nt-aceptar-titulo').textContent='Aceptar a '+x.nombre;$('.nt-aceptar .nt-acceso-error').textContent='';
+ $('#nt-aceptar-ficha').innerHTML=`<option value="">Crear ficha nueva: ${esc(x.nombre)}</option>`+libres.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');$('#nt-aceptar-ficha').value=igual?.id||'';
+ $('.nt-aceptar-nota').textContent=igual?'Encontramos una ficha que coincide. Revisa que sea la misma persona: verá todo lo publicado en ella.':'';
+ $('.nt-aceptar').showModal();
+}
+$('.nt-aceptar-form').addEventListener('submit',async e=>{
+ e.preventDefault();const x=aceptando,b=e.currentTarget.querySelector('[type=submit]'),err=$('.nt-aceptar .nt-acceso-error');if(!x)return;b.disabled=true;err.textContent='';
+ try{await pedir(`/api/asociar/${x.id}/aceptar`,{method:'POST',body:JSON.stringify({patientId:$('#nt-aceptar-ficha').value})});$('.nt-aceptar').close();filtro='todos';await cargar();avisarCambio();aviso(`${x.nombre} ya está en tu consulta. Publica su pauta o sus sesiones para que las vea.`);}
+ catch(x2){err.textContent=x2.message;}finally{b.disabled=false;}
+});
+hub.addEventListener('click',async e=>{
+ const t=e.target.closest('[data-codigo],[data-aceptar],[data-rechazar]');if(!t)return;
+ if(t.dataset.aceptar){const x=solicitudes.find(y=>y.id===t.dataset.aceptar);if(x)abrirAceptar(x);return;}
+ if(t.dataset.codigo==='mensaje'){try{await navigator.clipboard.writeText(mensajeCodigo());aviso('Mensaje copiado. Pégalo donde le escribes a tu alumno.');}catch{aviso('No se pudo copiar. Comparte este enlace: '+enlaceCodigo(),true);}return;}
+ const cambiar=t.dataset.codigo==='cambiar';
+ if(t.dataset.confirmar!=='1'){t.dataset.confirmar='1';t.querySelector('span').textContent=cambiar?'Confirmar: cambiar código':'Confirmar rechazo';if(cambiar)aviso('El código actual dejará de servir. Tus alumnos vinculados no cambian.');return;}
+ t.disabled=true;try{if(cambiar){codigo=(await pedir('/api/asociar/codigo',{method:'POST'})).codigo;pintarCodigo();aviso('Tu código nuevo ya está activo.');}
+  else{await pedir(`/api/asociar/${t.dataset.rechazar}/rechazar`,{method:'POST'});await cargarCodigo();avisarCambio();aviso('Solicitud rechazada. Esa persona no ve nada de tu consulta.');}}catch(x){aviso(x.message,true);t.disabled=false;}
+});
+
 // Qué ve hoy y qué falta, por área, con un botón para ir a resolverlo.
 function estadoAreas(a){
  const ve=a.ve||{},falta=a.falta||{},areas=a.areas||{entrenamiento:true,nutricion:true},filas=[];
@@ -73,7 +125,7 @@ function estadoAreas(a){
  return `<ul class="nt-alumnos-areas">${filas.join('')}</ul>`;
 }
 const pendiente=a=>!!(a.falta?.borradores||a.falta?.pautaBorrador);
-const FILTROS=[['todos','Todos',()=>true],['activos','Cuenta activa',a=>a.activo],['por-activar','Por activar',a=>!a.activo],['por-publicar','Por publicar',pendiente],['mensajes','Con mensajes',a=>(porAlumno.get(a.patientId)?.noLeidos||0)>0]];
+const FILTROS=[['todos','Todos',()=>true],['activos','Vinculados',a=>a.activo],['por-activar','Invitados',a=>!a.activo],['por-publicar','Por publicar',pendiente],['mensajes','Con mensajes',a=>(porAlumno.get(a.patientId)?.noLeidos||0)>0]];
 
 // Los filtros llevan su cantidad: un toque filtra, sin una franja de cifras aparte.
 function pintarResumen(){
@@ -95,7 +147,7 @@ function tarjeta(a){
    <div class="nt-alumnos-quien"><strong>${esc(a.nombre)}${m?.total?` <button type="button" class="nt-hub-msj${m.noLeidos?' es-nuevo':''}" data-mensajes aria-label="Mensajes de ${esc(a.nombre)}: ${m.noLeidos} sin leer">${icon('message-circle',{size:16})}${m.noLeidos?m.noLeidos+' nuevo'+(m.noLeidos===1?'':'s'):m.total}</button>`:''}</strong>
     ${ed?`<form class="nt-hub-correo" data-correo-form="${esc(a.id)}" novalidate><label class="sr-only" for="nt-correo-${esc(a.id)}">Nuevo correo de ${esc(a.nombre)}</label><input id="nt-correo-${esc(a.id)}" type="email" value="${esc(a.email)}" autocomplete="off" required><button type="submit" class="primary">Guardar</button><button type="button" class="quiet" data-cancelar-correo>Cancelar</button></form>`
      :`<span class="nt-hub-email"><span>${esc(a.email)}</span><button type="button" class="nt-hub-editar" data-editar="${esc(a.id)}" aria-label="Cambiar el correo de ${esc(a.nombre)}">Cambiar</button></span>`}
-    ${a.activo?`<span class="nt-alumnos-estado es-activo">${icon('circle-check',{size:16})}Usa la app</span>`:`<span class="nt-alumnos-estado">${icon('clock',{size:16})}${a.invitado?`Invitación enviada el ${esc(fecha(a.invitado))}`:'Falta que entre por primera vez'}</span>`}
+    ${a.activo?`<span class="nt-alumnos-estado es-activo">${icon('circle-check',{size:16})}Vinculado</span>`:`<span class="nt-alumnos-estado">${icon('clock',{size:16})}${a.invitado?`Invitado el ${esc(fecha(a.invitado))}, aún no entra`:'Falta enviarle su invitación'}</span>`}
    </div>
   </div>
   <div class="nt-fila-areas">${estadoAreas(a)}
@@ -121,7 +173,7 @@ function pintarLista(){
  const lista=alumnos.filter(f).filter(a=>!q||a.nombre.toLowerCase().includes(q)||a.email.toLowerCase().includes(q))
   .sort((x,y)=>((porAlumno.get(y.patientId)?.noLeidos||0)-(porAlumno.get(x.patientId)?.noLeidos||0))||(Number(pendiente(y))-Number(pendiente(x)))||x.nombre.localeCompare(y.nombre,'es'));
  visibles=lista;const ids=new Set(alumnos.map(a=>a.id));elegidos=new Set([...elegidos].filter(id=>ids.has(id)));
- caja.innerHTML=!alumnos.length?`<div class="nt-mensajes-vacio">${icon('users',{size:20})}<p><b>Aún no das acceso a ningún alumno.</b><br>Pulsa «Nuevo acceso» y elige la ficha y su correo.</p></div>`
+ caja.innerHTML=!alumnos.length?`<div class="nt-mensajes-vacio">${icon('users',{size:20})}<p><b>Aún no tienes alumnos en la app.</b><br>Comparte tu código o toca «Agregar alumno».</p></div>`
   :lista.length?`<div class="nt-lista-cab"><label class="nt-elegir-todo"><input type="checkbox" data-elegir-todo><span class="nt-elegir-todo-texto"></span></label><div class="nt-bloque" hidden></div></div>
    <ul class="nt-alumnos-tarjetas nt-filas">${lista.map(tarjeta).join('')}</ul>`
   :`<p class="nt-alumnos-vacio">Ningún alumno coincide con ${q?'tu búsqueda':'este filtro'}.</p>`;
@@ -132,7 +184,7 @@ const invitar=id=>pedir('/api/alumnos/'+id+'/invitar',{method:'POST'});
 async function accionBloque(accion,boton){
  const sel=elegidosVisibles();if(!sel.length)return;
  if(accion==='limpiar'){elegidos.clear();confirmarQuitar=false;pintarLista();return;}
- if(accion==='copiar'){const xs=sel.filter(a=>!a.activo),texto=xs.map(a=>`Para ${a.nombre} (${a.email}):\n\n${invitacion(a)}`).join('\n\n— — —\n\n');
+ if(accion==='copiar'){const xs=sel.filter(a=>!a.activo),texto=xs.map(a=>`Para ${a.nombre} (${a.email}):\n\n${invitacion(a)}`).join('\n\n\n');
   try{await navigator.clipboard.writeText(texto);aviso(xs.length===1?'Invitación copiada para '+xs[0].nombre+'.':xs.length+' invitaciones copiadas, una tras otra con el nombre de cada alumno.');}catch{aviso('No se pudo copiar. Envíales este enlace: '+ENLACE_CREAR+' y que creen su cuenta con su correo.',true);}return;}
  boton.disabled=true;
  try{
@@ -168,10 +220,10 @@ document.addEventListener('click',e=>{hub.querySelectorAll('details.nt-mas[open]
 
 function pintarSinAcceso(){
  const con=new Set(alumnos.map(a=>a.patientId)),sin=fichas.filter(p=>!con.has(p.id));
- $('.nt-hub-sin-lista').innerHTML=sin.length?`<ul>${sin.slice(0,8).map(p=>`<li><span class="nt-mensaje-avatar" aria-hidden="true">${esc(iniciales(p.name))}</span><span>${esc(p.name)}${correos.get(p.id)?`<small>${esc(correos.get(p.id))}</small>`:''}</span><button type="button" class="nt-alumnos-ir" data-dar="${esc(p.id)}">Dar acceso</button></li>`).join('')}</ul>${sin.length>8?`<p class="nt-alumnos-vacio">Y ${sin.length-8} más en «Nuevo acceso».</p>`:''}`
-  :'<p class="nt-alumnos-vacio">Todas tus fichas tienen acceso.</p>';
+ $('.nt-hub-sin-lista').innerHTML=sin.length?`<ul>${sin.slice(0,8).map(p=>`<li><span class="nt-mensaje-avatar" aria-hidden="true">${esc(iniciales(p.name))}</span><span>${esc(p.name)}${correos.get(p.id)?`<small>${esc(correos.get(p.id))}</small>`:''}</span><button type="button" class="nt-alumnos-ir" data-dar="${esc(p.id)}">Agregar</button></li>`).join('')}</ul>${sin.length>8?`<p class="nt-alumnos-vacio">Y ${sin.length-8} más al tocar «Agregar alumno».</p>`:''}`
+  :'<p class="nt-alumnos-vacio">Todas tus fichas ya tienen cuenta.</p>';
  const sel=$('#nt-alumno-ficha'),actual=sel.value;
- sel.innerHTML='<option value="">Elige una ficha</option>'+fichas.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}${con.has(p.id)?' (ya tiene acceso)':''}</option>`).join('');sel.value=actual;
+ sel.innerHTML='<option value="">Crear ficha nueva</option>'+fichas.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}${con.has(p.id)?' (ya tiene acceso)':''}</option>`).join('');sel.value=actual;
 }
 
 async function cargar(){
@@ -184,7 +236,7 @@ async function cargar(){
   cobros=new Map();for(const x of pg){if(x.pagado)continue;const e=pagosMod.estadoDe(x),c=cobros.get(x.patientId);if(!c||(e==='vencido'&&c.estado!=='vencido')||(e===c.estado&&x.vence<c.vence))cobros.set(x.patientId,{estado:e,vence:x.vence,monto:x.monto});}
   porAlumno=new Map();for(const m of msj.mensajes||[]){const x=porAlumno.get(m.patientId)||{total:0,noLeidos:0};x.total++;if(!m.leido)x.noLeidos++;porAlumno.set(m.patientId,x);}
  }catch(e){aviso(e.message,true);}
- pintarLista();pintarSinAcceso();
+ pintarLista();pintarSinAcceso();await cargarCodigo();
 }
 
 // La sección vive dentro de <main>: al abrirla se ocultan las demás vistas; al tocar otra sección se cierra.
@@ -201,7 +253,7 @@ function montar(){
  if(nav)new MutationObserver(()=>{if(hub.hidden)return;nav.querySelectorAll('button.active').forEach(b=>{if(b!==boton){b.classList.remove('active');b.dataset.ntAntes='1';}});}).observe(nav,{subtree:true,attributes:true,attributeFilter:['class']});
 }
 function cerrar(){if(hub.hidden)return;hub.hidden=true;delete document.documentElement.dataset.ntHub;boton?.classList.remove('active');boton?.removeAttribute('aria-current');document.querySelectorAll('.office-rail nav button[data-nt-antes]').forEach(b=>{b.classList.add('active');delete b.dataset.ntAntes;});}
-export async function darAccesoA(patientId){await abrirAlumnos();const sel=$('#nt-alumno-ficha');sel.value=patientId;sel.dispatchEvent(new Event('change'));$('#nt-vista-accesos .nt-hub-lado').scrollIntoView({behavior:'smooth',block:'start'});$('#nt-alumno-correo').focus();}
+export async function darAccesoA(patientId){await abrirAlumnos();abrirAcceso(patientId);}
 export async function abrirAlumnos(){
  montar();
  if(hub.hidden){
@@ -216,22 +268,22 @@ export async function abrirAlumnos(){
 // Las demás secciones (Inicio, Personas…) se reconstruyen solas: se marca la que estaba activa para devolverla.
 document.addEventListener('nt-abrir-alumnos',()=>abrirAlumnos());
 
-$('#nt-alumno-crear').addEventListener('change',botonCrear);
-$('#nt-alumno-ficha').addEventListener('change',e=>{const c=correos.get(e.target.value),campo=$('#nt-alumno-correo');if(c&&!campo.value.trim())campo.value=c;});
+$('#nt-alumno-ficha').addEventListener('change',e=>{verNombre();const c=correos.get(e.target.value),campo=$('#nt-alumno-correo');if(c&&!campo.value.trim())campo.value=c;});
 $('.nt-hub-buscar input').addEventListener('input',e=>{busqueda=e.target.value.trim();pintarLista();});
 $('.nt-alumnos-form').addEventListener('submit',async e=>{
  e.preventDefault();
- const patientId=$('#nt-alumno-ficha').value,email=$('#nt-alumno-correo').value.trim(),crearCuenta=$('#nt-alumno-crear').checked,b=e.currentTarget.querySelector('button[type=submit]');
- if(!patientId){errorAcceso('Elige la ficha del alumno.');$('#nt-alumno-ficha').focus();return;}
+ const patientId=$('#nt-alumno-ficha').value,nombre=$('#nt-alumno-nombre').value.trim(),email=$('#nt-alumno-correo').value.trim(),via=$('[name=nt-via]:checked').value,b=e.currentTarget.querySelector('button[type=submit]');
+ if(!patientId&&nombre.length<2){errorAcceso('Escribe su nombre y apellido.');$('#nt-alumno-nombre').focus();return;}
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){errorAcceso('Escribe un correo válido.');$('#nt-alumno-correo').focus();return;}
- b.disabled=true;errorAcceso(crearCuenta?'Creando la cuenta…':'');
- try{const d=await pedir('/api/alumnos',{method:'POST',body:JSON.stringify({patientId,email,crearCuenta})});
-  $('.nt-acceso-dialogo').close();errorAcceso('');$('#nt-alumno-correo').value='';$('#nt-alumno-ficha').value='';filtro='todos';await cargar();avisarCambio();
-  const a=alumnos.find(x=>x.id===d.alumno.id);
-  if(d.clave){aviso('');mostrarClave({nombre:a?.nombre||'',email:d.email,clave:d.clave,cuentaNueva:d.cuentaNueva});}
-  else if(d.cuentaExistente)aviso((a?.nombre||'Tu alumno')+' ya tenía cuenta en NuTraining: entra con su contraseña de siempre y ya ve tu plan.');
-  else if(a?.activo)aviso('Listo: ya puede ver su plan.');
-  else try{await invitar(d.alumno.id);await cargar();aviso(`Acceso creado. Le enviamos la invitación a ${d.alumno.email}.`);}catch(err){aviso('Acceso creado, pero el correo no salió. '+err.message,true);}
+ b.disabled=true;errorAcceso('');
+ try{const d=await pedir('/api/alumnos',{method:'POST',body:JSON.stringify({patientId,nombre,email,crearCuenta:via==='clave'})});
+  $('.nt-acceso-dialogo').close();filtro='todos';await cargar();avisarCambio();
+  const a=alumnos.find(x=>x.id===d.alumno.id),quien=a?.nombre||nombre||'Tu alumno';
+  if(d.clave){aviso('');mostrarClave({nombre:quien,email:d.email,clave:d.clave,cuentaNueva:d.cuentaNueva});}
+  else if(d.cuentaExistente)aviso(quien+' ya tenía cuenta en NuTraining: entra con su contraseña de siempre y ve tu plan.');
+  else if(a?.activo)aviso('Listo: '+quien+' ya puede ver su plan.');
+  else if(via==='mensaje'){aviso('');mostrarMensaje(a);}
+  else try{await invitar(d.alumno.id);await cargar();aviso(`Le enviamos la invitación a ${d.alumno.email}. Aquí verás cuando entre.`);}catch(err){aviso('El correo no salió, pero su acceso está listo: envíale tú el mensaje.',true);mostrarMensaje(a);}
  }catch(err){if(err.datos?.alumno)await cargar();errorAcceso(err.message);}finally{b.disabled=false;}
 });
 // Cambiar el correo: se reemplaza el acceso de esa ficha por el correo nuevo (el anterior deja de ver el plan).
@@ -259,7 +311,7 @@ hub.addEventListener('click',async e=>{
  if(t.dataset.filtro){filtro=t.dataset.filtro;pintarLista();return;}
  if(t.dataset.bloque){await accionBloque(t.dataset.bloque,t);return;}
  if(t.matches('[data-nuevo]')){abrirAcceso();return;}
- if(t.closest('[data-cerrar-acceso]')){$('.nt-acceso-dialogo').close();return;}
+ if(t.closest('[data-cerrar-acceso]')){t.closest('dialog').close();return;}
  if(t.matches('[data-dar]')){abrirAcceso(t.dataset.dar);return;}
  if(t.matches('[data-mensajes]')){document.getElementById('nt-mensajes-abrir')?.click();return;}
  if(t.matches('[data-editar]')){editando=t.dataset.editar;pintarLista();const i=hub.querySelector(`#nt-correo-${CSS.escape(editando)}`);i?.focus();i?.select();return;}

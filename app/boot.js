@@ -52,7 +52,10 @@ const pideAlumno=/(^|[?&])alumno(=|&|$)/.test(location.search.slice(1))||locatio
 let recordado='';try{recordado=localStorage.getItem('nt-acceso-perfil')||'';}catch{}
 {const p=new URLSearchParams(location.search).get('plan');if(/^(mensual|trimestral|anual)$/.test(p||''))try{localStorage.setItem('nt-plan',p);}catch{}}
 let modo=location.hash==='#crear'?'crear':pideAlumno||recordado?'entrar':'elegir';
-let publico=pideAlumno||(location.hash!=='#crear'&&recordado==='alumno')?'alumno':'profesional';
+// ?alumno&codigo=ABC234 viene del enlace que comparte el profesional: se recuerda hasta que el alumno pide unirse.
+let codigoPro='',conQuien='';
+{const c=(new URLSearchParams(location.search).get('codigo')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);if(c.length===6){try{localStorage.setItem('nt-codigo',c);}catch{}codigoPro=c;modo='crear';}else if(pideAlumno)try{codigoPro=localStorage.getItem('nt-codigo')||'';}catch{}}
+let publico=pideAlumno||codigoPro||(location.hash!=='#crear'&&recordado==='alumno')?'alumno':'profesional';
 // Enlace de un uso que llega por correo (#enlace=…). Se usa recién al tocar el botón: así no lo gastan los
 // antivirus que abren los enlaces de los correos, y nadie entra a una cuenta sin darse cuenta.
 let codigoEnlace='',avisoInicial='';
@@ -77,12 +80,12 @@ const recordarPuerta=()=>{try{localStorage.setItem('nt-perfil-activo',publico===
 function pintarAcceso(aviso='',error=false,reenviar=''){
  const alumno=publico==='alumno';
  // [texto del botón, título, bajada]
- const titulos={entrar:['Entrar',alumno?'Entrar a mi entrenamiento':'Entrar a tu consulta',alumno?'Usa el correo que le diste a tu profesional.':'Usa el correo y la contraseña de tu cuenta.'],crear:['Crear cuenta',alumno?'Crear mi cuenta':paso===2?'Cuéntanos de ti':'Crea tu cuenta',alumno?'Usa el mismo correo que le diste a tu profesional: así tu plan aparece solo.':paso===2?'Es opcional. Lo puedes completar o cambiar después.':'14 días con todo incluido, sin tarjeta.'],enlace:['Enviar enlace','Entrar con un enlace',alumno?'Te enviamos un correo con un botón para entrar, sin contraseña. Usa el correo que le diste a tu profesional.':'Te enviamos un correo con un enlace para entrar, sin contraseña.'],abrir:[alumno?'Entrar a mi plan':'Entrar a mi consulta',alumno?'Tu plan está listo':'Tu consulta está lista','Toca el botón para entrar. El enlace sirve una vez.'],olvido:['Enviar enlace','Recuperar contraseña',alumno?'Te enviamos un enlace a tu correo. Si no te llega, pídele a tu profesional una contraseña temporal: la cambias al entrar.':'Te enviamos un enlace a tu correo para crear una nueva.'],nueva:['Guardar contraseña','Nueva contraseña','Escribe tu nueva contraseña, de al menos 8 caracteres.'],temporal:['Guardar y entrar','Crea tu contraseña','Entraste con una contraseña temporal. Elige una propia que recuerdes, de al menos 8 caracteres.']};
+ const titulos={entrar:['Entrar',alumno?'Entrar a mi entrenamiento':'Entrar a tu consulta',alumno?'Usa el correo que le diste a tu profesional.':'Usa el correo y la contraseña de tu cuenta.'],crear:['Crear cuenta',alumno?'Crear mi cuenta':paso===2?'Cuéntanos de ti':'Crea tu cuenta',alumno?(conQuien?`Te vas a unir a ${escapar(conQuien)}.`:'Si tu profesional ya te invitó, usa el correo que le diste.'):paso===2?'Es opcional. Lo puedes completar o cambiar después.':'14 días con todo incluido, sin tarjeta.'],enlace:['Enviar enlace','Entrar con un enlace',alumno?'Te enviamos un correo con un botón para entrar, sin contraseña. Usa el correo que le diste a tu profesional.':'Te enviamos un correo con un enlace para entrar, sin contraseña.'],abrir:[alumno?'Entrar a mi plan':'Entrar a mi consulta',alumno?'Tu plan está listo':'Tu consulta está lista','Toca el botón para entrar. El enlace sirve una vez.'],olvido:['Enviar enlace','Recuperar contraseña',alumno?'Te enviamos un enlace a tu correo. Si no te llega, pídele a tu profesional una contraseña temporal: la cambias al entrar.':'Te enviamos un enlace a tu correo para crear una nueva.'],nueva:['Guardar contraseña','Nueva contraseña','Escribe tu nueva contraseña, de al menos 8 caracteres.'],temporal:['Guardar y entrar','Crea tu contraseña','Entraste con una contraseña temporal. Elige una propia que recuerdes, de al menos 8 caracteres.']};
  const elegir=modo==='elegir',conGoogle=googleActivo&&!alumno&&(modo==='entrar'||modo==='crear'&&paso===1);
  const [boton,titulo,sub]=titulos[modo]||[],crearPro=modo==='crear'&&!alumno,dos=crearPro&&paso===2;
  caja.dataset.publico=elegir?'':publico;caja.dataset.modo=modo;
- const lema=elegir?['Nutrición y entrenamiento, en un solo lugar.',[['users','Para alumnos y para profesionales'],['smartphone','Funciona en el celular y en el computador'],['lock','Cada persona ve solo lo suyo']]]:alumno?['Tu entrenamiento de cada semana, siempre al día.',[['calendar-days','Tus sesiones de la semana, día por día'],['play','El video de cada ejercicio'],['refresh-cw','Se actualiza sola cuando tu profesional cambia algo']]]
-  :['La consulta completa de cada paciente, en un solo lugar.',[['clipboard-list','Evaluación antropométrica y pauta de alimentación'],['dumbbell','Programas de entrenamiento y seguimiento'],['lock','Datos privados de cada profesional']]];
+ const lema=elegir?['Nutrición y entrenamiento para cada persona.',[['users','Para alumnos y para profesionales'],['smartphone','Funciona en el celular y en el computador'],['lock','Cada persona ve solo lo suyo']]]:alumno?['Tu entrenamiento de cada semana, siempre al día.',[['calendar-days','Tus sesiones de la semana, día por día'],['play','El video de cada ejercicio'],['refresh-cw','Se actualiza sola cuando tu profesional cambia algo']]]
+  :['La evaluación, la pauta y el entrenamiento de cada paciente.',[['clipboard-list','Evaluación antropométrica y pauta de alimentación'],['dumbbell','Programas de entrenamiento y seguimiento'],['lock','Datos privados de cada profesional']]];
  caja.innerHTML=`<div class="nt-acceso-marco">
   <aside class="nt-acceso-panel">
    <button type="button" class="nt-acceso-logo" data-elegir aria-label="NuTraining: elegir cómo entrar (alumno o profesional)"><span class="nt-acceso-sello">${SELLO}</span><span class="nt-acceso-nombre">NuTraining</span></button>
@@ -106,7 +109,9 @@ function pintarAcceso(aviso='',error=false,reenviar=''){
    </section>`:`<form class="nt-acceso-caja" novalidate>
     ${['entrar','crear','olvido','enlace'].includes(modo)?`<button type="button" class="nt-acceso-cambiar" data-elegir>${icon('chevron-left',{size:16})}${alumno?'Acceso alumnos':'Acceso profesional'} · cambiar</button>`:''}
     ${crearPro?`<ol class="nt-pasos"><li ${dos?'class="es-listo"':'aria-current="step"'}>Tu acceso</li><li ${dos?'aria-current="step"':''}>Sobre ti</li></ol>`:''}
+    ${modo==='crear'&&alumno?'<ol class="nt-pasos"><li aria-current="step">1. Tu cuenta</li><li>2. Tu profesional</li><li>3. Tu plan</li></ol>':''}
     <h1>${titulo}</h1><p class="nt-acceso-sub">${sub}</p>
+    ${modo==='crear'&&alumno?'<label for="nt-nombre">Nombre y apellido</label><input id="nt-nombre" autocomplete="name" maxlength="80" required>':''}
     ${dos?`<label for="nt-nombre">Tu nombre</label><input id="nt-nombre" autocomplete="name" maxlength="80" placeholder="Como quieres que te vean">
     <fieldset><legend>Tu profesión</legend><div class="nt-elige es-dos">${PROFESIONES.map(x=>`<label><input type="radio" name="nt-profesion" value="${x.id}">${x.nombre}</label>`).join('')}</div></fieldset>
     <fieldset><legend>Cómo atiendes</legend><div class="nt-elige"><label><input type="radio" name="nt-modo" value="agenda">${icon('calendar-days',{size:20})}Con agenda, reservan una hora</label><label><input type="radio" name="nt-modo" value="linea">${icon('smartphone',{size:20})}Solo planes en línea, sin agenda</label></div></fieldset>`:''}
@@ -119,8 +124,8 @@ function pintarAcceso(aviso='',error=false,reenviar=''){
     <p class="nt-acceso-aviso${error?' error':''}" role="status">${aviso}</p>
     ${reenviar?`<p class="nt-acceso-reenviar">¿No te llegó? Revisa spam o <button type="button" data-reenviar="${reenviar.replace(/[&<>"']/g,'')}">reenvía el correo</button>.</p>`:''}
     <div class="nt-acceso-links">${dos?'<button type="button" data-paso="1">Volver</button><button type="button" data-omitir>Omitir y crear cuenta</button>':modo==='entrar'?'<button type="button" data-modo="crear">Crear cuenta</button><button type="button" data-modo="olvido">¿Olvidaste tu contraseña?</button>':modo==='nueva'||modo==='abrir'?'':modo==='temporal'?'<button type="button" data-salir>Salir</button>':`<button type="button" data-modo="entrar">${modo==='enlace'?'Entrar con contraseña':'Ya tengo cuenta'}</button>`}</div>
-    ${modo==='entrar'&&!alumno?'<p class="nt-acceso-alumno">¿Eres alumno? Tu profesional te envía la invitación por correo. <button type="button" data-soy-alumno>Ir al acceso de alumnos</button></p>':''}
-    ${modo==='crear'?(alumno?'<p class="nt-acceso-legal">Tu profesional verá que activaste tu cuenta. Tú ves solo tu propio plan.</p>':'<p class="nt-acceso-legal">Al crear tu cuenta aceptas que NuTraining guarde los datos de tus pacientes para prestarte el servicio. Tú eres responsable de contar con su consentimiento.</p>'):''}
+    ${modo==='entrar'&&!alumno?'<p class="nt-acceso-alumno">¿Eres alumno? <button type="button" data-soy-alumno>Ir al acceso de alumnos</button></p>':''}
+    ${modo==='crear'?(alumno?'<p class="nt-acceso-legal">Es gratis. Tu profesional ve solo lo que registras en tu plan.</p>':'<p class="nt-acceso-legal">Al crear tu cuenta aceptas que NuTraining guarde los datos de tus pacientes para prestarte el servicio. Tú eres responsable de contar con su consentimiento.</p>'):''}
    </form>`}
   </div>
  </div>`;
@@ -160,6 +165,7 @@ caja.addEventListener('submit',async e=>{
  if((modo==='nueva'||modo==='temporal')&&clave!==caja.querySelector('#nt-clave2')?.value)return aviso('Las dos contraseñas no coinciden.');
  if(modo==='crear'&&publico==='profesional'&&!dos){cuenta={correo,clave};paso=2;transicion(()=>pintarAcceso());return;}
  const elegido=n=>caja.querySelector(`[name=${n}]:checked`)?.value||'',inicio=dos?{nombre:caja.querySelector('#nt-nombre').value.trim(),profesion:elegido('nt-profesion'),sin_agenda:elegido('nt-modo')==='linea'}:{};
+ const nombreAl=modo==='crear'&&publico==='alumno'?caja.querySelector('#nt-nombre').value.replace(/\s+/g,' ').trim():'';if(modo==='crear'&&publico==='alumno'&&nombreAl.length<2)return aviso('Escribe tu nombre y apellido.');
  boton.disabled=true;
  if(['entrar','crear','enlace','abrir'].includes(modo))recordarPuerta();
  try{
@@ -168,14 +174,13 @@ caja.addEventListener('submit',async e=>{
   if(modo==='entrar'){let {error}=await sb.auth.signInWithPassword({email:correo,password:clave});
    if(error&&/email not confirmed/i.test(String(error.message||''))){const act=await activar(correo);
     if(act.ok)({error}=await sb.auth.signInWithPassword({email:correo,password:clave}));
-    else if(publico==='alumno'&&act.error==='no-invitado'){pintarAcceso('Tu cuenta todavía no está conectada a un profesional. Pídele que te dé acceso en NuTraining con este correo y vuelve a entrar.',true);caja.querySelector('#nt-correo').value=correo;return;}}
+    }
    if(error)throw error;}
   if(modo==='crear'&&publico==='alumno'){const r=await activar(correo,clave);
    if(r.accion==='creada'){const {error}=await sb.auth.signInWithPassword({email:correo,password:clave});if(error)throw error;return;}
-   // Sin invitación no se crea una cuenta que quede esperando un correo de confirmación: primero lo invita su profesional.
-   if(r.error==='no-invitado'){pintarAcceso('Ese correo todavía no tiene acceso. Pídele a tu profesional que te dé acceso en NuTraining con este mismo correo, o revisa si le diste otro.',true);caja.querySelector('#nt-correo').value=correo;return;}
+   // Sin invitación: confirma su correo y después pide unirse con el código de su profesional (alumno.js).
    if(r.error==='ya-existe'){modo='entrar';pintarAcceso('Ese correo ya tiene cuenta. Entra con tu contraseña o toca «Recibir un enlace por correo».',false,correo);return;}}
-  if(modo==='crear'){const {data,error}=await sb.auth.signUp({email:correo,password:clave,options:{emailRedirectTo:volverA(),data:publico==='alumno'?{rol:'alumno'}:inicio}});if(error)throw error;cuenta={correo:'',clave:''};paso=1;if(!data.session){modo='entrar';pintarAcceso('Te enviamos un correo a '+correo+'. Ábrelo y toca «Confirmar»: entrarás directo.',false,correo);return;}}
+  if(modo==='crear'){const {data,error}=await sb.auth.signUp({email:correo,password:clave,options:{emailRedirectTo:volverA(),data:publico==='alumno'?{rol:'alumno',nombre:nombreAl,...(codigoPro?{codigo:codigoPro}:{})}:inicio}});if(error)throw error;cuenta={correo:'',clave:''};paso=1;if(!data.session){modo='entrar';pintarAcceso('Te enviamos un correo a '+correo+'. Ábrelo y toca «Confirmar»: '+(publico==='alumno'?'entras y te unes a tu profesional.':'entrarás directo.'),false,correo);return;}}
   if(modo==='olvido'){const {error}=await sb.auth.resetPasswordForEmail(correo,{redirectTo:location.origin+location.pathname});if(error)throw error;modo='entrar';pintarAcceso('Si ese correo tiene cuenta, te llegará un enlace para crear una nueva contraseña.',false);return;}
   if(modo==='nueva'||modo==='temporal'){const {error}=await sb.auth.updateUser({password:clave,data:{clave_temporal:false}});if(error)throw error;modo='entrar';const {data:{session}}=await sb.auth.getSession();if(session)abrirApp(session);}
  }catch(err){if(/email not confirmed/i.test(String(err?.message||''))){pintarAcceso(traducir(err),true,correo);return;}aviso(traducir(err));}
@@ -191,6 +196,8 @@ async function activar(email,clave){
  try{const r=await fetchOriginal(CONFIG.api+'/api/publico/alumno-activar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(clave?{email,clave}:{email})});
   const d=await r.json().catch(()=>({}));return {...d,ok:r.ok};}catch{return {ok:false};}
 }
+const escapar=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+if(codigoPro)fetchOriginal(CONFIG.api+'/api/publico/codigo/'+codigoPro).then(r=>r.ok?r.json():null).then(d=>{if(!d){if(modo==='crear'&&!caja.hidden)caja.querySelector('.nt-acceso-aviso').textContent='Ese código no existe. Crea tu cuenta igual y pídele el código correcto a tu profesional.';return;}conQuien=d.profesional;const p=caja.querySelector('.nt-acceso-sub');if(p&&modo==='crear'&&publico==='alumno')p.textContent=`Te vas a unir a ${conQuien}.`;}).catch(()=>{});
 function traducir(err){
  const m=String(err?.message||'');
  if(/invalid login credentials/i.test(m))return 'Correo o contraseña incorrectos.';
@@ -244,7 +251,7 @@ async function abrirApp(session){
  root.classList.add('nt-booting');
  document.body.classList.remove('nt-sin-sesion');caja.hidden=true;
  if(publico!=='alumno')precargarPro();
- window.ntCuenta={email:session.user.email};
+ window.ntCuenta={email:session.user.email,datos:session.user.user_metadata||{}};
  // ¿Profesional o alumno? Lo decide la API (el alumno nunca carga el espacio profesional).
  let rol='profesional';
  try{const r=await fetch('/api/cuenta');if(r.ok){const c=await r.json();rol=c.rol||'profesional';

@@ -328,7 +328,7 @@ body::before{content:"";position:fixed;inset:-10vmax;z-index:-1;pointer-events:n
 :root[data-theme=dark]{--chapa-azul:#35597f;--chapa-oliva:#65764f;--chapa-tierra:#a55f45}
 /* ---------- Precios ---------- */
 .precios{padding:112px 0 0}.precios-cabeza{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:20px 64px;align-items:end}.precios-cabeza p{max-width:46ch;font-size:19px;color:var(--suave)}
-.precios-hoja{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);margin-top:44px;border-radius:32px;background:linear-gradient(155deg,rgb(255 255 255 / .16),rgb(255 255 255 / 0) 34%),radial-gradient(70% 90% at 100% 0,rgb(64 118 176 / .42),transparent 70%),radial-gradient(60% 90% at 0 100%,rgb(52 98 148 / .34),transparent 70%),#172a3d;color:#f3efe6;box-shadow:inset 0 1px 0 rgb(255 255 255 / .34),inset 0 0 0 1px rgb(255 255 255 / .08),0 40px 72px -44px rgb(23 42 61 / .9)}
+.precios-hoja{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);margin-top:44px;border-radius:32px;background:linear-gradient(155deg,rgb(255 255 255 / .16),rgb(255 255 255 / 0) 34%),radial-gradient(70% 90% at 100% 0,rgb(64 118 176 / .42),transparent 70%),radial-gradient(56% 80% at 0 100%,rgb(116 146 70 / .34),transparent 70%),radial-gradient(40% 60% at 100% 100%,rgb(200 112 78 / .24),transparent 70%),#172a3d;color:#f3efe6;box-shadow:inset 0 1px 0 rgb(255 255 255 / .34),inset 0 0 0 1px rgb(255 255 255 / .08),0 40px 72px -44px rgb(23 42 61 / .9)}
 .precios-hoja :focus-visible{outline-color:#f3efe6}.precios-lado{min-width:0;padding:44px}
 .precios-elige{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;min-width:0;margin:0;padding:5px;border:0;border-radius:22px;background:rgb(8 18 28 / .38);box-shadow:inset 0 1px 3px rgb(0 0 0 / .3),inset 0 0 0 1px rgb(255 255 255 / .1)}
 .precios-elige legend,.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -348,7 +348,7 @@ body::before{content:"";position:fixed;inset:-10vmax;z-index:-1;pointer-events:n
 .precios-todo{margin-top:96px}.precios-todo>h3,.precios-dudas h3{font-size:30px}.precios-todo>h3{font-size:clamp(28px,3.2vw,42px);letter-spacing:-.03em;line-height:1.08;margin-bottom:28px}
 /* Qué trae el plan: una pieza de vidrio por área. Cerrada: ícono, título y una línea. Abierta: ocupa la fila y muestra el detalle. */
 .plan-rejilla{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-flow:dense;gap:18px}
-.plan-pieza{--pieza:var(--a-entreno);position:relative;grid-column:span 4;min-width:0;overflow:hidden;border:1px solid rgb(var(--pieza) / var(--v-linea));border-radius:28px;background:radial-gradient(680px circle at var(--lx,50%) var(--ly,0),rgb(255 255 255 / calc(var(--luz)*var(--v-brillo)*.6)),transparent 72%),var(--v-iris),radial-gradient(90% 90% at 100% 100%,rgb(var(--pieza) / var(--v-carga)),transparent 72%),var(--v-fill-denso);box-shadow:inset 0 1px 0 rgb(255 255 255 / var(--v-alto)),inset 0 0 0 1px rgb(255 255 255 / calc(var(--v-alto)*.35)),var(--v-sombra);transition:--luz .9s ease-out}
+.plan-pieza{--pieza:var(--a-entreno);position:relative;grid-column:span 4;min-width:0;overflow:hidden;border-radius:28px;}
 .plan-pieza.es-ancha{grid-column:span 6}.plan-pieza[open]{grid-column:1/-1}
 .plan-pieza summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 16px;align-items:center;min-height:100%;box-sizing:border-box;padding:26px 26px 0;cursor:pointer;list-style:none}.plan-pieza summary::-webkit-details-marker{display:none}
 .plan-pieza:not(.con-foto) summary,.plan-pieza[open] summary{padding-bottom:26px;min-height:0}.plan-pieza.con-foto:not([open]) summary{grid-template-rows:auto auto 1fr}
@@ -379,24 +379,33 @@ body::before{content:"";position:fixed;inset:-10vmax;z-index:-1;pointer-events:n
 }
 
 /* ---------- Vidrio marino ----------
-   El marino es el color de la página: fondo, luces, bloques oscuros y botones. Oliva y terracota solo en íconos.
-   Relleno translúcido sobre luces suaves, igual que en la app (vidrio.css). La luz del puntero la mueve luz.js. */
+   Las mismas reglas que la app (vidrio.css): el marino manda, oliva y terracota acompañan en luces secundarias, esquinas
+   e íconos. En claro, el canto, el reflejo y la luz del puntero llevan azul para que el vidrio se note. */
 @property --luz{syntax:'<number>';inherits:false;initial-value:0}
-:root{--a-neutro:62 88 116;--a-entreno:38 86 138;--a-nutricion:98 122 62;--a-dato:178 92 62;--vi-marino:var(--a-neutro);--vi-cielo:128 164 200;--v-alto:.95;--v-brillo:.5;--v-carga:.12;--v-linea:.24;--acento:#1d3a57;
- --l-1:52 104 160;--f-1:.24;--f-2:.17;--f-3:.12;
- --fondo:#f2f5f8;--superficie:#fbfcfe;--elevado:#dfe7ef;--linea:#d2dae2;--suave:#46525e;--v-fill:rgb(255 255 255 / .42);--v-fill-denso:rgb(255 255 255 / .54);--v-borde:rgb(var(--a-neutro) / .24);
- --v-iris:linear-gradient(112deg,rgb(255 255 255 / 0) 32%,rgb(255 255 255 / .5) 50%,rgb(255 255 255 / 0) 68%);
- --v-sombra:0 1px 2px rgb(30 38 44 / .04),0 24px 48px -30px rgb(23 42 61 / .32)}
-:root[data-theme=dark]{--l-1:48 104 164;--f-1:.3;--f-2:.2;--a-neutro:138 164 190;--a-entreno:104 156 212;--a-nutricion:158 184 112;--a-dato:220 138 104;--vi-cielo:170 198 226;--v-alto:.15;--v-brillo:.045;--v-carga:.14;--v-linea:.26;--acento:#a9c8e6;
+@property --barrido{syntax:'<percentage>';inherits:false;initial-value:0%}
+:root{--a-neutro:46 80 120;--a-entreno:32 84 144;--a-nutricion:98 126 54;--a-dato:184 92 60;--pieza:var(--a-entreno);--vi-marino:var(--a-neutro);--vi-cielo:96 150 206;--v-alto:1;--v-brillo:.9;--v-carga:.24;--v-linea:.3;--v-luz:.26;--v-lustre:.6;--acento:#1d3a57;
+ --l-1:42 108 182;--f-1:.46;--f-2:.38;--f-3:.32;--f-4:.2;
+ --fondo:#e8eef5;--superficie:#f8fbfe;--elevado:#d5e1ed;--linea:#c9d4df;--suave:#3f4b57;--v-fill:rgb(255 255 255 / .42);--v-fill-denso:rgb(255 255 255 / .52);--v-borde:rgb(var(--a-neutro) / .3);
+ --v-sombra:0 1px 2px rgb(18 44 74 / .07),0 24px 48px -28px rgb(18 54 96 / .46);--v-sombra-flota:0 2px 6px rgb(18 44 74 / .09),0 34px 60px -30px rgb(18 54 96 / .62)}
+:root[data-theme=dark]{--l-1:40 104 176;--f-1:.42;--f-2:.2;--f-3:.15;--f-4:.16;--a-neutro:138 164 190;--a-entreno:104 156 212;--a-nutricion:158 184 112;--a-dato:220 138 104;--vi-cielo:150 194 240;--v-alto:.2;--v-brillo:.12;--v-carga:.22;--v-linea:.26;--v-luz:.17;--v-lustre:.07;--acento:#a9c8e6;
  --fondo:#0e1722;--superficie:#17242f;--elevado:#24364a;--linea:#2d3d4d;--suave:#b8c5d1;--v-fill:rgb(38 55 74 / .42);--v-fill-denso:rgb(38 55 74 / .5);
- --v-iris:linear-gradient(112deg,rgb(255 255 255 / 0) 32%,rgb(255 255 255 / .045) 50%,rgb(255 255 255 / 0) 68%);
- --v-sombra:0 1px 2px rgb(0 0 0 / .24),0 26px 50px -28px rgb(0 0 0 / .65)}
+ --v-sombra:0 1px 2px rgb(0 0 0 / .24),0 26px 50px -28px rgb(0 0 0 / .65);--v-sombra-flota:0 2px 6px rgb(0 0 0 / .3),0 34px 60px -28px rgb(0 0 0 / .8)}
+body{--v-iris:linear-gradient(112deg,rgb(var(--vi-cielo) / 0) 45%,rgb(var(--vi-cielo) / calc(var(--v-luz)*.8)) 48.4%,rgb(255 255 255 / var(--v-brillo)) 50%,rgb(var(--vi-cielo) / calc(var(--v-luz)*.8)) 51.6%,rgb(var(--vi-cielo) / 0) 55%)}
 body::before,:root[data-theme=dark] body::before{will-change:transform;background:
-  radial-gradient(48vmax 40vmax at 96% 4%,rgb(var(--l-1) / var(--f-1)),transparent 72%),
-  radial-gradient(50vmax 42vmax at 8% 98%,rgb(var(--l-1) / var(--f-2)),transparent 72%),
-  radial-gradient(40vmax 26vmax at 40% -6%,rgb(var(--vi-cielo) / var(--f-3)),transparent 72%),var(--fondo)}
-@media(prefers-reduced-motion:no-preference){body::before{animation:v-luz 40s ease-in-out infinite alternate}@keyframes v-luz{from{transform:translate3d(-2.5vmax,-1.5vmax,0)}to{transform:translate3d(2.5vmax,2.5vmax,0) scale(1.02)}}}
+  radial-gradient(52vmax 44vmax at 97% 3%,rgb(var(--l-1) / var(--f-1)),transparent 72%),
+  radial-gradient(44vmax 38vmax at 4% 100%,rgb(116 148 58 / var(--f-2)),transparent 72%),
+  radial-gradient(36vmax 28vmax at 94% 101%,rgb(206 112 74 / var(--f-3)),transparent 72%),
+  radial-gradient(46vmax 30vmax at 34% -4%,rgb(var(--vi-cielo) / var(--f-4)),transparent 72%),var(--fondo)}
+@media(prefers-reduced-motion:no-preference){body::before{animation:v-luz 30s ease-in-out infinite alternate}@keyframes v-luz{from{transform:translate3d(-2.5vmax,-1.5vmax,0)}to{transform:translate3d(2.5vmax,2.5vmax,0) scale(1.02)}}}
+.plan-pieza:has(.chapa.es-oliva){--pieza:var(--a-nutricion)}.plan-pieza:has(.chapa.es-tierra){--pieza:var(--a-dato)}
+/* La pieza de vidrio: vitrina, funciones del plan y tarjetas del directorio */
+:is(.vitrina-pieza,.plan-pieza,.pr-tarjeta){--v-canto:inset 1px 1px 0 rgb(255 255 255 / var(--v-alto)),inset -1px -1px 0 rgb(var(--pieza) / .22);border:1px solid rgb(var(--a-entreno) / calc(var(--v-linea) + var(--luz)*.25));
+ background:radial-gradient(520px circle at var(--lx,50%) var(--ly,0),rgb(var(--vi-cielo) / calc(var(--luz)*var(--v-luz))),transparent 72%) padding-box,var(--v-iris) padding-box,radial-gradient(84% 90% at 100% 100%,rgb(var(--pieza) / var(--v-carga)),transparent 72%) padding-box,linear-gradient(168deg,rgb(255 255 255 / var(--v-lustre)),rgb(255 255 255 / 0) 46%) padding-box,var(--v-fill-denso) padding-box;
+ background-size:auto,400% 100%,auto,auto,auto;background-position:0 0,var(--barrido) 0,0 0,0 0,0 0;
+ box-shadow:var(--v-canto),var(--v-sombra);transition:--luz .55s ease-out,--barrido 1.3s var(--salida),box-shadow .45s ease-out,transform .5s var(--salida)}
+@media(prefers-reduced-motion:no-preference){.con-luz{--barrido:100%}.mov .visto:is(.vitrina-pieza,.plan-pieza){animation:v-cruza 1.6s .25s cubic-bezier(.4,0,.2,1)}@keyframes v-cruza{from{--barrido:0%}to{--barrido:100%}}
+ @media(hover:hover){:is(.vitrina-pieza,.plan-pieza:not([open]),.pr-tarjeta):hover{transform:translateY(-3px);box-shadow:var(--v-canto),var(--v-sombra-flota)}:is(.vitrina-pieza,.plan-pieza):hover .chapa{transform:scale(1.05)}.chapa{transition:transform .5s var(--salida)}}}
 .con-luz{--luz:1}
-.boton-suave,.tema,.selector{border:1px solid rgb(var(--a-neutro) / var(--v-linea));background:linear-gradient(180deg,rgb(255 255 255 / var(--v-brillo)),rgb(255 255 255 / 0) 60%),var(--v-fill-denso);box-shadow:inset 0 1px 0 rgb(255 255 255 / var(--v-alto)),0 4px 12px -8px rgb(23 42 61 / .32)}
-@media(hover:hover) and (prefers-reduced-motion:no-preference){.boton{transition:transform .3s var(--salida),background-color .3s ease-out,filter .3s ease-out}.boton:hover{filter:brightness(1.06)}}
-@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){body::before,:root[data-theme=dark] body::before{background:var(--fondo);animation:none}:root,:root[data-theme=dark]{--v-iris:linear-gradient(transparent,transparent);--v-fill:var(--superficie);--v-fill-denso:var(--superficie);--v-brillo:0;--v-carga:0;--v-linea:1}}
+.boton-suave,.tema,.selector{border:1px solid rgb(var(--a-neutro) / var(--v-linea));background:linear-gradient(180deg,rgb(255 255 255 / var(--v-brillo)),rgb(255 255 255 / 0) 60%),var(--v-fill-denso);box-shadow:inset 0 1px 0 rgb(255 255 255 / var(--v-alto)),0 6px 16px -10px rgb(23 42 61 / .32)}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.boton{transition:transform .3s var(--salida),background-color .3s ease-out,filter .3s ease-out}.boton:hover{filter:brightness(1.08);transform:translateY(-1px)}.boton:active{transform:scale(.98)}}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){body::before,:root[data-theme=dark] body::before{background:var(--fondo);animation:none}:root,:root[data-theme=dark]{--v-iris:linear-gradient(transparent,transparent);--v-fill:var(--superficie);--v-fill-denso:var(--superficie);--v-brillo:0;--v-carga:0;--v-luz:0;--v-lustre:0;--v-linea:1}body{--v-iris:linear-gradient(transparent,transparent)}}

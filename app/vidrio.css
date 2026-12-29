@@ -1,19 +1,21 @@
-/* Vidrio marino: última capa de la app. El marino de NuTraining es el color de la marca: fondo, luces, menú y botones.
-   Oliva y terracota solo aparecen como acento, en íconos, etiquetas, botones de nutrición y avisos; nunca en fondos ni luces.
-   El relleno es translúcido: deja ver las luces del fondo. La luz del puntero la mueve luz.js. */
+/* Vidrio marino: última capa de la app. El marino manda en la marca, los botones, el menú, el canto y la luz principal.
+   Oliva (nutrición) y terracota (lo importante, los datos) entran en las luces secundarias del fondo, en la esquina de cada
+   pieza y en sus íconos. El vidrio funciona igual en claro y en oscuro: en claro el blanco no se ve sobre blanco, así que
+   el canto, el reflejo y la luz del puntero llevan azul. La luz la mueve luz.js y la entrada, movimiento.js. */
 @property --luz{syntax:'<number>';inherits:false;initial-value:0}
+@property --barrido{syntax:'<percentage>';inherits:false;initial-value:0%}
 html.nt-glass,html.nt-glass body{
- --a-neutro:62 88 116;--a-entreno:38 86 138;--a-nutricion:98 122 62;--a-dato:178 92 62;--pieza:var(--a-entreno);
- --vi-marino:var(--a-neutro);--vi-cielo:128 164 200;--vi-alto:.95;--vi-brillo:.5;--vi-carga:.09;--vi-linea:.24;
- --nt-bg:#f2f5f8;--nt-line:#d2dae2;--nt-raised:rgb(218 227 236 / .62);--nt-muted:#46525e;--lg-hueso:242 245 248;--lg-papel:252 252 251;
- --lg-carta:rgb(255 255 255 / .5);--lg-carta-densa:rgb(255 255 255 / .72);
- --lg-vidrio:rgb(250 251 250 / .5);--lg-vidrio-denso:rgb(250 251 250 / .8);
- --lg-canto:linear-gradient(rgb(var(--a-neutro) / .24),rgb(var(--a-neutro) / .24));
- --lg-sombra:0 1px 2px rgb(23 42 61 / .05),0 12px 28px -18px rgb(23 42 61 / .26);
- --lg-sombra-flota:0 2px 5px rgb(23 42 61 / .07),0 24px 44px -22px rgb(23 42 61 / .4)}
+ --a-neutro:46 80 120;--a-entreno:32 84 144;--a-nutricion:98 126 54;--a-dato:184 92 60;--pieza:var(--a-entreno);
+ --vi-marino:var(--a-neutro);--vi-cielo:96 150 206;--vi-alto:1;--vi-brillo:.9;--vi-carga:.2;--vi-linea:.3;--vi-luz:.24;--vi-lustre:.62;
+ --lg-canto:linear-gradient(rgb(var(--a-neutro) / .28),rgb(var(--a-neutro) / .28));--input-bg:rgb(255 255 255 / .66);
+ --nt-bg:#e8eef5;--nt-line:#c9d4df;--nt-raised:rgb(208 221 234 / .6);--nt-muted:#3f4b57;--lg-hueso:232 238 245;--lg-papel:250 252 254;
+ --lg-carta:rgb(255 255 255 / .5);--lg-carta-densa:rgb(255 255 255 / .74);
+ --lg-vidrio:rgb(246 250 254 / .54);--lg-vidrio-denso:rgb(248 251 254 / .84);
+ --lg-sombra:0 1px 2px rgb(18 44 74 / .07),0 16px 34px -20px rgb(18 54 96 / .4);
+ --lg-sombra-flota:0 2px 6px rgb(18 44 74 / .09),0 28px 52px -24px rgb(18 54 96 / .55)}
 html.nt-glass[data-theme=dark],html.nt-glass[data-theme=dark] body{
  --a-neutro:138 164 190;--a-entreno:104 156 212;--a-nutricion:158 184 112;--a-dato:220 138 104;
- --vi-cielo:170 198 226;--vi-alto:.16;--vi-brillo:.045;--vi-carga:.13;--vi-linea:.26;
+ --vi-cielo:150 194 240;--vi-alto:.2;--vi-brillo:.12;--vi-carga:.2;--vi-linea:.26;--vi-luz:.17;--vi-lustre:.07;--input-bg:rgb(255 255 255 / .06);
  --nt-bg:#0e1722;--nt-line:#2d3d4d;--nt-raised:rgb(50 68 88 / .56);--nt-muted:#b8c5d1;--lg-hueso:14 23 34;--lg-papel:24 36 50;
  --lg-carta:rgb(38 55 74 / .46);--lg-carta-densa:rgb(30 44 60 / .78);
  --lg-vidrio:rgb(18 29 42 / .56);--lg-vidrio-denso:rgb(20 32 46 / .86);
@@ -27,38 +29,44 @@ html.nt-glass[data-theme=dark]:not([data-nt-hub]) body[data-brand-area=training]
 html.nt-glass:not([data-nt-hub]) body[data-brand-area=nutrition]{--area:#4d5a3c;--area-soft:#e6eadd;--area-text:#434f33;--area-action:#4d5a3c;--nt-blue:#4d5a3c;--nt-action:#4d5a3c;--lg-area:77 90 60}
 html.nt-glass[data-theme=dark]:not([data-nt-hub]) body[data-brand-area=nutrition]{--area-soft:#343d2f;--area-text:#cbd6bb;--area-action:#cbd6bb;--nt-blue:#cbd6bb;--nt-action:#cbd6bb;--action-ink:#232b1c;--lg-area:170 190 150}
 html.nt-glass{accent-color:#172a3d;caret-color:#172a3d}html.nt-glass[data-theme=dark]{accent-color:#a9c8e6;caret-color:#a9c8e6}
-html.nt-glass #nt-alumno{--al-fondo:#f2f5f8;--al-elev:rgb(218 227 236 / .6);--al-linea:#d2dae2;--al-suave:#46525e;--al-acento:#1d3a57}
+html.nt-glass #nt-alumno{--al-fondo:#e8eef5;--al-elev:rgb(208 221 234 / .56);--al-linea:#c9d4df;--al-suave:#3f4b57;--al-acento:#1d3a57}
 html.nt-glass[data-theme=dark] #nt-alumno{--al-fondo:#0e1722;--al-sup:rgb(38 55 74 / .46);--al-elev:rgb(50 68 88 / .54);--al-linea:#2d3d4d;--al-suave:#b8c5d1;--al-acento:#a9c8e6;--al-azul:#a9c8e6}
 
-/* Fondo: luces marinas suaves en las esquinas. Es lo que se ve a través del vidrio. */
-html.nt-glass body{--f-1:.24;--f-2:.17;--f-3:.12}html.nt-glass[data-theme=dark] body{--f-1:.3;--f-2:.2;--f-3:.12}
+/* Tema de cada pieza: nutrición en oliva, lo importante y los datos en terracota, el resto en marino. */
+html.nt-glass body :is(.al-comida,.ni-tarjeta:has(#ni-vencen,#ni-objetivos)),html.nt-glass:not([data-nt-hub]) body[data-brand-area=nutrition] main{--pieza:var(--a-nutricion)}
+html.nt-glass body :is(.cs-metricas,.nt-attention-panel,.al-ctl-hoy,.al-resumen-card,.nt-hub-dato.es-alerta,.ni-tarjeta:has(#ni-control,#ni-meses),.nt-pide,.gs-panel:has(.gs-pendiente)){--pieza:var(--a-dato)}
+/* Fondo: marino arriba y dominante; oliva y terracota abajo, más bajos. Es lo que se ve a través del vidrio. */
+html.nt-glass body{--l-1:42 108 182;--f-1:.46;--f-2:.38;--f-3:.32;--f-4:.2}html.nt-glass[data-theme=dark] body{--l-1:40 104 176;--f-1:.42;--f-2:.2;--f-3:.15;--f-4:.16}
 html.nt-glass body::before,html.nt-glass body[data-brand-area=nutrition]::before,html.nt-glass[data-theme=dark] body::before,html.nt-glass[data-theme=dark] body[data-brand-area=nutrition]::before{background:
-  radial-gradient(48vmax 40vmax at 96% 4%,rgb(var(--l-1) / var(--f-1)),transparent 72%),
-  radial-gradient(50vmax 42vmax at 16% 98%,rgb(var(--l-1) / var(--f-2)),transparent 72%),
-  radial-gradient(40vmax 26vmax at 46% -6%,rgb(var(--vi-cielo) / var(--f-3)),transparent 72%),var(--nt-bg)!important}
-html.nt-glass body{--l-1:52 104 160}html.nt-glass[data-theme=dark] body{--l-1:48 104 164}
+  radial-gradient(52vmax 44vmax at 97% 3%,rgb(var(--l-1) / var(--f-1)),transparent 72%),
+  radial-gradient(44vmax 38vmax at 12% 100%,rgb(116 148 58 / var(--f-2)),transparent 72%),
+  radial-gradient(36vmax 28vmax at 94% 101%,rgb(206 112 74 / var(--f-3)),transparent 72%),
+  radial-gradient(46vmax 30vmax at 34% -4%,rgb(var(--vi-cielo) / var(--f-4)),transparent 72%),var(--nt-bg)!important}
 
 /* Piezas de vidrio: luz del puntero, reflejo que cruza, tinte de color y canto. */
 html.nt-glass body :is(.nt-inicio-tarjeta,.nt-panel,.nt-attention-panel,.nt-program-card,.nt-exercise-card,.nt-hub-panel,.nt-hub-dato,.patient-database,.plan-metadata,.nt-stat-strip,.patient-stats,.cs-metricas,.gs-panel,.cf-panel,.nt-inicio-hoy>*,.nt-novedad,.ni-tarjeta,.pp,.nt-rapido-recientes,.nt-rapido-proximas,.nt-rapido-todo,.nt-calendar-scroll,.nt-table-wrap,.nt-personas,.pc-dato,.nt-alumnos-tarjetas,.nt-primeros),
 html.nt-glass body main>.card,html.nt-glass body main section>.card,
 html.nt-glass body #nt-acceso :is(.nt-acceso-caja,.nt-elegir),
 html.nt-glass body #nt-alumno :is(.al-sesion,.al-vacio,.al-comida,.al-ctl-hoy,.al-resumen-card,.al-hoy-tarjetas){
- --lg-reflejo:linear-gradient(112deg,rgb(255 255 255 / 0) 32%,rgb(255 255 255 / var(--vi-brillo)) 50%,rgb(255 255 255 / 0) 68%);
- --vi-tinte:radial-gradient(80% 110% at 100% 0,rgb(var(--pieza) / var(--vi-carga)),transparent 72%);
- border:1px solid rgb(var(--pieza) / var(--vi-linea))!important;
- background:radial-gradient(760px circle at var(--lx,50%) var(--ly,0),rgb(255 255 255 / calc(var(--luz)*var(--vi-brillo)*.6)),transparent 72%),var(--lg-reflejo),var(--vi-tinte),var(--lg-carta)!important;
- background-size:auto!important;background-position:0 0!important;
- box-shadow:inset 0 1px 0 rgb(255 255 255 / var(--vi-alto)),inset 0 0 0 1px rgb(255 255 255 / calc(var(--vi-alto)*.35)),var(--lg-sombra)!important;
- transition:--luz .9s ease-out}
+ --lg-reflejo:linear-gradient(112deg,rgb(var(--vi-cielo) / 0) 45%,rgb(var(--vi-cielo) / calc(var(--vi-luz)*.8)) 48.4%,rgb(255 255 255 / var(--vi-brillo)) 50%,rgb(var(--vi-cielo) / calc(var(--vi-luz)*.8)) 51.6%,rgb(var(--vi-cielo) / 0) 55%);
+ --vi-tinte:radial-gradient(76% 100% at 100% 100%,rgb(var(--pieza) / var(--vi-carga)),transparent 72%),linear-gradient(168deg,rgb(255 255 255 / var(--vi-lustre)),rgb(255 255 255 / 0) 46%);
+ border:1px solid rgb(var(--a-entreno) / calc(var(--vi-linea) + var(--luz)*.25))!important;
+ background:radial-gradient(460px circle at var(--lx,50%) var(--ly,0),rgb(var(--vi-cielo) / calc(var(--luz)*var(--vi-luz))),transparent 72%) padding-box,
+  var(--lg-reflejo) padding-box,var(--vi-tinte) padding-box,var(--lg-carta) padding-box!important;
+ background-size:auto,400% 100%,auto,auto,auto!important;background-position:0 0,var(--barrido) 0,0 0,0 0,0 0!important;
+ box-shadow:var(--vi-canto),var(--lg-sombra)!important;
+ transition:--luz .55s ease-out,--barrido 1.3s var(--nt-suave),box-shadow .45s ease-out,transform .5s var(--nt-suave)}
 html.nt-glass body :is(.nt-table-wrap,.nt-personas,.nt-alumnos-tarjetas){border-radius:var(--lg-radio)!important}
-html.nt-glass body .con-luz{--luz:1}
+/* Canto del vidrio: brillo arriba a la izquierda, color de la pieza abajo a la derecha */
+html.nt-glass body *{--vi-canto:inset 1px 1px 0 rgb(255 255 255 / var(--vi-alto)),inset -1px -1px 0 rgb(var(--pieza) / .2)}
+html.nt-glass body .con-luz{--luz:1;--barrido:100%}
 /* En superficies grandes el reflejo va más suave: adentro hay listas para leer */
-html.nt-glass body :is(.nt-table-wrap,.nt-personas,.pp,.nt-hub-panel,.nt-calendar-scroll,.patient-database,.nt-acceso-caja,.nt-alumnos-tarjetas,.nt-novedad,.cf-panel,.gs-panel){--lg-reflejo:linear-gradient(112deg,rgb(255 255 255 / 0) 36%,rgb(255 255 255 / calc(var(--vi-brillo)*.5)) 50%,rgb(255 255 255 / 0) 64%)}
+html.nt-glass body :is(.nt-table-wrap,.nt-personas,.pp,.nt-hub-panel,.nt-calendar-scroll,.patient-database,.nt-acceso-caja,.nt-alumnos-tarjetas,.nt-novedad,.cf-panel,.gs-panel){--lg-reflejo:linear-gradient(112deg,rgb(var(--vi-cielo) / 0) 45.5%,rgb(var(--vi-cielo) / calc(var(--vi-luz)*.45)) 48.6%,rgb(255 255 255 / calc(var(--vi-brillo)*.5)) 50%,rgb(var(--vi-cielo) / calc(var(--vi-luz)*.45)) 51.4%,rgb(var(--vi-cielo) / 0) 54.5%)}
 /* Lo de adentro de una pieza es plano: un solo vidrio por superficie */
 html.nt-glass body :is(.nt-panel,.card,.nt-hub-panel,.patient-database,dialog) .nt-table-wrap{background:none!important;box-shadow:none!important;border:0!important}
 /* Ventanas y barra lateral */
 html.nt-glass body dialog:not(.rc){background:linear-gradient(180deg,rgb(255 255 255 / calc(var(--vi-alto)*.4)),rgb(255 255 255 / 0) 120px),var(--lg-vidrio-denso)!important;border:1px solid rgb(var(--a-neutro) / var(--vi-linea))!important}
-@media(min-width:801px){html.nt-glass .office-rail{background:radial-gradient(120% 30% at 100% 0,rgb(74 126 180 / .26),transparent 70%),radial-gradient(130% 34% at 0 100%,rgb(58 104 152 / .3),transparent 70%),linear-gradient(170deg,rgb(255 255 255 / .1),rgb(255 255 255 / 0) 28%),rgb(20 37 55 / .93)!important;box-shadow:inset 0 1px 0 rgb(255 255 255 / .26),inset 0 0 0 1px rgb(255 255 255 / .09),0 24px 50px -26px rgb(20 26 30 / .6)!important}}
+@media(min-width:801px){html.nt-glass .office-rail{background:radial-gradient(120% 30% at 100% 0,rgb(74 134 200 / .38),transparent 70%),radial-gradient(130% 30% at 0 100%,rgb(116 146 70 / .3),transparent 70%),linear-gradient(170deg,rgb(255 255 255 / .1),rgb(255 255 255 / 0) 28%),rgb(20 37 55 / .93)!important;box-shadow:inset 0 1px 0 rgb(255 255 255 / .26),inset 0 0 0 1px rgb(255 255 255 / .09),0 24px 50px -26px rgb(20 26 30 / .6)!important}}
 html.nt-glass .office-rail .nt-nav-caption{color:#c3c8bd!important}html.nt-glass .office-rail .rail-end .nt-button.text,html.nt-glass #nt-acceso .nt-acceso-panel :is(.nt-acceso-caption,a){color:#e6e8e0!important;opacity:1}
 html.nt-glass body .cs-tab-n.es-alerta{background:#8c3425;color:#fff}html.nt-glass[data-theme=dark] body .cs-tab-n.es-alerta{background:#f0b5a2;color:#252724}
 /* App del alumno: lo de hoy en una sola pieza de vidrio */
@@ -67,12 +75,12 @@ html.nt-glass body #nt-alumno .al-hoy-tarjeta{padding-inline:4px;border-bottom-c
 html.nt-glass body #nt-alumno .al-hoy-tarjeta:last-child{border-bottom:0}
 html.nt-glass body #nt-alumno .al-hoy-tarjeta:hover{background:none}
 /* Acceso y registro */
-html.nt-glass #nt-acceso .nt-acceso-panel{background:radial-gradient(90% 44% at 100% 0,rgb(74 126 180 / .4),transparent 70%),radial-gradient(100% 44% at 0 100%,rgb(58 104 152 / .42),transparent 70%),linear-gradient(160deg,rgb(255 255 255 / .12),rgb(255 255 255 / 0) 34%),rgb(20 37 55 / .95)!important}
-@media(prefers-reduced-motion:no-preference){html.nt-glass body::before{animation-duration:40s}}
-@media(prefers-reduced-motion:reduce){html.nt-glass body .con-luz{--luz:0}}
+html.nt-glass #nt-acceso .nt-acceso-panel{background:radial-gradient(90% 44% at 100% 0,rgb(74 126 180 / .4),transparent 70%),radial-gradient(90% 38% at 0 100%,rgb(116 146 70 / .4),transparent 70%),radial-gradient(70% 28% at 100% 100%,rgb(200 112 78 / .28),transparent 70%),linear-gradient(160deg,rgb(255 255 255 / .12),rgb(255 255 255 / 0) 34%),rgb(20 37 55 / .95)!important}
+@media(prefers-reduced-motion:no-preference){html.nt-glass body::before{animation-duration:30s}}
+@media(prefers-reduced-motion:reduce){html.nt-glass body .con-luz{--luz:0;--barrido:0%}}
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
- html.nt-glass,html.nt-glass body{--lg-carta:#fbf8f1;--lg-carta-densa:#fbf8f1;--lg-reflejo:linear-gradient(transparent,transparent);--vi-tinte:linear-gradient(transparent,transparent),linear-gradient(transparent,transparent);--lg-canto:linear-gradient(#4b5049,#4b5049);--vi-brillo:0;--vi-carga:0;--vi-linea:1;--a-neutro:75 80 73}
- html.nt-glass[data-theme=dark],html.nt-glass[data-theme=dark] body{--lg-carta:#262c30;--lg-carta-densa:#262c30;--lg-canto:linear-gradient(#c3c8c3,#c3c8c3);--vi-brillo:0;--vi-carga:0;--vi-linea:1;--a-neutro:195 200 195}
+ html.nt-glass,html.nt-glass body{--lg-carta:#fbf8f1;--lg-carta-densa:#fbf8f1;--lg-reflejo:linear-gradient(transparent,transparent);--vi-tinte:linear-gradient(transparent,transparent),linear-gradient(transparent,transparent);--lg-canto:linear-gradient(#4b5049,#4b5049);--vi-brillo:0;--vi-carga:0;--vi-luz:0;--vi-lustre:0;--vi-linea:1;--a-neutro:75 80 73}
+ html.nt-glass[data-theme=dark],html.nt-glass[data-theme=dark] body{--lg-carta:#262c30;--lg-carta-densa:#262c30;--lg-canto:linear-gradient(#c3c8c3,#c3c8c3);--vi-brillo:0;--vi-carga:0;--vi-luz:0;--vi-lustre:0;--vi-linea:1;--a-neutro:195 200 195}
  html.nt-glass body::before{background:var(--nt-bg)!important;animation:none!important}}
 @media print{html.nt-glass body *{box-shadow:none!important}}
 
@@ -97,23 +105,54 @@ html.nt-glass body #nt-alumno .al-pestanas .al-pestana[aria-selected=true]{color
 html.nt-glass body #nt-alumno .al-pestanas:has(#al-tab-inicio[aria-selected=true]) .al-pestanas-fondo{background:var(--ch-luz),#172a3d!important}html.nt-glass[data-theme=dark] body #nt-alumno .al-pestanas:has(#al-tab-inicio[aria-selected=true]) .al-pestanas-fondo{background:var(--ch-luz),#35597f!important}
 html.nt-glass body #nt-alumno .al-pestanas:not(:has(:is(#al-tab-inicio,#al-tab-nutricion,#al-tab-controles,#al-tab-mensajes)[aria-selected=true])) .al-pestanas-fondo{background:var(--ch-luz),var(--ch-azul)!important}
 
-/* ---------- Movimiento sobrio ----------
-   Todo responde con salida suave, sin rebote ni desplazamientos. */
-html{--nt-suave:cubic-bezier(.25,.6,.3,1);--nt-resorte:var(--nt-suave);--nt-resorte-suave:var(--nt-suave);--nt-salida:cubic-bezier(.25,.7,.3,1)}
+/* ---------- Movimiento fluido ----------
+   Cada pieza responde al cursor: se levanta un poco, la luz la sigue y un reflejo la cruza. Salida suave, sin rebote. */
+html{--nt-suave:cubic-bezier(.22,.7,.2,1);--nt-resorte:var(--nt-suave);--nt-resorte-suave:var(--nt-suave);--nt-salida:cubic-bezier(.25,.7,.3,1)}
 @media(prefers-reduced-motion:no-preference){
- html body :is(button,.nt-button,summary,[role=button],.nt-session-open,a){transition-duration:.36s;transition-timing-function:var(--nt-suave)}
- html body :is(button,.nt-button,summary,[role=button],.nt-session-open):active:not(:disabled){transform:scale(.99)!important;transition-duration:.12s}
- html body .office-rail nav button svg{transition:transform .3s var(--nt-suave)!important}
- html body .office-rail nav button.active svg,html body :is(.nt-alumnos-pendientes,.gs-pestana-n,.nt-chat-cuenta):not([hidden]){animation:nt-aparece .35s ease-out}
- @keyframes nt-aparece{from{opacity:0}}
+ html body :is(button,.nt-button,summary,[role=button],.nt-session-open,a){transition-duration:.32s;transition-timing-function:var(--nt-suave)}
+ html body :is(button,.nt-button,summary,[role=button],.nt-session-open):active:not(:disabled){transform:scale(.98)!important;transition-duration:.12s}
+ html body :is(.office-rail nav button svg,.nt-elegir-flecha,.nt-rapido-squircle,.al-pestana svg,.al-hoy-tarjeta svg,.nt-hub-dato svg){transition:transform .45s var(--nt-suave),filter .45s var(--nt-suave)!important}
+ html body .office-rail nav button.active svg,html body :is(.nt-alumnos-pendientes,.gs-pestana-n,.nt-chat-cuenta):not([hidden]){animation:nt-aparece .4s var(--nt-suave)}
+ @keyframes nt-aparece{from{opacity:0;transform:scale(.8)}}
 }
-/* Al pasar por encima nada se mueve: solo cambia un poco la luz. */
-@media(hover:hover){html body :is(.nt-button,.nt-elegir,.nt-session,.nt-inicio-tarjeta,.nt-program-card,.nt-exercise-card,.nt-hub-dato,.pc-dato,.cs-potencial,.office-rail nav button,.nt-rapido-app,.nt-rapido-squircle):hover,html body :is(button,summary,.office-wordmark,.brandmark,.al-hoy-tarjeta):hover :is(svg,.nt-icon,.nt-mark,.nt-avatar,.nt-cuenta-inicial,.nt-rapido-squircle,.nt-ex-ref-img,.nt-elegir-flecha){transform:none!important}
- html body .nt-rapido-app:hover .nt-rapido-squircle{filter:brightness(1.07)}}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ html.nt-glass body :is(.nt-elegir,.nt-inicio-tarjeta,.nt-program-card,.nt-exercise-card,.nt-hub-dato,.pc-dato,.cs-potencial,.ni-tarjeta,.nt-rapido-proximas,.nt-rapido-recientes,.al-comida,.al-resumen-card):hover{transform:translateY(-2px)!important;box-shadow:var(--vi-canto),var(--lg-sombra-flota)!important}
+ html body .office-rail nav button:hover svg,html body .al-pestana:hover svg{transform:scale(1.07)!important}html body .office-rail nav button:hover{transform:none!important}
+ html body .nt-rapido-app:hover .nt-rapido-squircle{transform:translateY(-2px)!important;filter:brightness(1.07)}
+ html body .nt-elegir:hover .nt-elegir-flecha,html body #nt-alumno .al-hoy-tarjeta:hover>svg:last-child{transform:translateX(3px)!important}
+}
 html[data-theme=dark] body .nt-rapido-squircle{color:#fbf8f1;background:var(--ch-luz),var(--c,var(--ch-azul));box-shadow:inset 0 1px 0 rgb(255 255 255 / .28),0 12px 22px -14px rgb(0 0 0 / .8)}
 html[data-theme=dark] .nt-rapido-app.es-nutricion{--c:var(--ch-oliva)}html[data-theme=dark] .nt-rapido-app:is(.es-consulta,.es-cuenta){--c:var(--ch-tierra)}
 html body .nt-rapido-app:active .nt-rapido-squircle{transform:scale(.99)}
 @media(max-width:800px){html.nt-glass .office-rail{background:linear-gradient(180deg,rgb(255 255 255 / .07),rgb(255 255 255 / 0)),#172a3d!important}html.nt-glass[data-theme=dark] .office-rail{background:#101c29!important}}
 
 /* Menú lateral en oscuro: el mismo marino, más profundo que las piezas. */
-@media(min-width:801px){html.nt-glass[data-theme=dark] .office-rail{background:radial-gradient(120% 30% at 100% 0,rgb(74 126 180 / .2),transparent 70%),radial-gradient(130% 34% at 0 100%,rgb(48 104 164 / .24),transparent 70%),rgb(16 29 44 / .94)!important}}
+@media(min-width:801px){html.nt-glass[data-theme=dark] .office-rail{background:radial-gradient(120% 30% at 100% 0,rgb(74 126 180 / .2),transparent 70%),radial-gradient(130% 28% at 0 100%,rgb(116 146 70 / .2),transparent 70%),rgb(16 29 44 / .94)!important}}
+
+
+/* ---------- Asociar alumnos ---------- */
+.nt-codigo{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:24px 44px;align-items:center;margin-bottom:18px}.nt-codigo[hidden]{display:none}
+.nt-hub .nt-codigo{margin-top:24px;padding:24px}.nt-solicitudes:not(:empty)+.nt-codigo{margin-top:0}.nt-solicitudes:not(:empty){margin-top:24px}.nt-hub .nt-codigo h2{margin:0 0 8px}.nt-codigo-valor{display:flex;gap:14px;margin:0 0 16px;font-size:40px;font-weight:600;line-height:1;letter-spacing:.07em;font-variant-numeric:tabular-nums;color:var(--nt-ink)}
+.nt-codigo-acc,.nt-pide-acc{display:flex;flex-wrap:wrap;gap:8px}.nt-codigo-acc>*,.nt-pide-acc button{display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.nt-boton-enlace{box-sizing:border-box;padding:0 16px;border:1px solid rgb(var(--a-neutro) / var(--vi-linea));border-radius:999px;color:var(--nt-ink);font-size:14px;font-weight:500;text-decoration:none}.nt-alumnos-clave-acciones .nt-boton-enlace{display:inline-flex;align-items:center;gap:6px;min-height:44px}.nt-boton-enlace.primary{border-color:transparent;background:var(--area-action,#172a3d);color:var(--action-ink,#fff)}.nt-boton-enlace:hover{filter:brightness(1.06)}
+.nt-codigo-acc .nt-codigo-nuevo{padding:0 8px;border:0;background:none!important;box-shadow:none!important;color:var(--nt-muted);font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.nt-tres{display:grid;gap:14px;margin:0;padding:0;list-style:none;counter-reset:p}.nt-tres li{counter-increment:p;position:relative;padding-left:44px;font-size:14px;line-height:1.4;color:var(--nt-muted)}.nt-tres b{display:block;font-size:15px;font-weight:600;color:var(--nt-ink)}
+.nt-tres li::before,.nt-paso legend span{content:counter(p);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgb(var(--a-entreno) / .16);color:var(--nt-ink);font-size:14px;font-weight:600}.nt-tres li::before{position:absolute;left:0;top:4px}.nt-tres li:nth-child(2)::before{background:rgb(var(--a-dato) / .2)}.nt-tres li:nth-child(3)::before{background:rgb(var(--a-nutricion) / .24)}
+.nt-solicitudes:empty{display:none}.nt-pide{margin-bottom:18px}.nt-pide ul{display:grid;gap:12px;margin:0;padding:0;list-style:none}.nt-pide li{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.nt-pide li>span:nth-child(2){flex:1;min-width:min(200px,60%);display:grid}.nt-pide b{font-weight:600}.nt-pide small{font-size:13px;color:var(--nt-muted);overflow-wrap:anywhere}
+dialog.nt-acceso-dialogo .nt-alumnos-form{grid-template-columns:minmax(0,1fr)}
+dialog.nt-acceso-dialogo{width:min(520px,calc(100vw - 32px));margin-top:7vh;max-height:86dvh;overflow:auto}
+.nt-paso{display:grid;gap:12px;margin:0;padding:0;border:0;min-width:0}.nt-paso legend{display:flex;align-items:center;gap:10px;margin:6px 0 12px;padding:0;font-size:16px;font-weight:600;color:var(--nt-ink)}.nt-paso [data-nombre][hidden]{display:none}
+.nt-vias{display:grid;gap:8px}.nt-vias label{position:relative;display:flex;align-items:center;gap:14px;min-height:56px;padding:8px 16px;border:1px solid rgb(var(--a-neutro) / var(--vi-linea));border-radius:18px;cursor:pointer;transition:background-color .3s,border-color .3s}.nt-vias label:hover{background:rgb(var(--a-entreno) / .07)}.nt-vias label:has(:checked){border-color:var(--nt-ink);background:rgb(var(--a-entreno) / .14)}.nt-vias label:has(:focus-visible){outline:2px solid var(--nt-ink);outline-offset:2px}
+.nt-vias input{position:absolute;opacity:0;width:1px;height:1px;min-height:0!important}.nt-vias svg{flex:none}.nt-vias b{display:block;font-size:15px;font-weight:600;color:var(--nt-ink)}.nt-vias small{font-size:13px;color:var(--nt-muted)}
+.nt-aceptar-form{display:grid;gap:14px}.nt-aceptar-form .nt-acceso-intro,.nt-aceptar-nota{margin:0}.nt-aceptar-nota{font-size:14px;color:var(--nt-muted)}.nt-aceptar-nota:empty{display:none}.nt-aceptar-form .primary{justify-self:start;display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.nt-alumnos-clave .nt-mensaje-listo{max-width:62ch;white-space:pre-line;font-size:14px;overflow-wrap:anywhere}
+#nt-alumno .al-unir{gap:14px;width:100%;max-width:520px;margin-inline:auto;padding:28px;box-sizing:border-box}
+.al-pasos{display:flex;gap:8px;width:100%;margin:0 0 8px;padding:0;list-style:none}.al-pasos li{flex:1 1 auto;white-space:nowrap;padding-top:10px;border-top:3px solid rgb(var(--a-neutro) / .28);font-size:14px;color:var(--al-suave)}.al-pasos .es-listo{border-color:rgb(var(--a-nutricion))}.al-pasos [aria-current]{border-color:rgb(var(--a-entreno));color:var(--al-tinta);font-weight:600}
+.al-union{display:grid;gap:8px;width:100%}.al-union label{margin-top:6px;font-size:15px;font-weight:600}#nt-alumno .al-union input{box-sizing:border-box;width:100%;min-height:52px;padding:0 16px;border:1px solid rgb(var(--a-neutro) / .6);border-radius:16px;background:var(--lg-carta-densa);color:var(--al-tinta);font:inherit;font-size:17px}#nt-alumno .al-union .al-codigo{font-size:26px;font-weight:600;letter-spacing:.16em;text-transform:uppercase}#nt-alumno .al-codigo::placeholder{color:var(--al-suave);opacity:.55}
+.al-union .al-boton{margin-top:8px}.al-vacio .al-union-error{margin:0;font-size:15px;color:var(--nt-danger,#8a3320)!important}.al-union-error:empty{display:none}.al-union-otra{font-size:14px;line-height:1.5;overflow-wrap:anywhere}.al-union-otra a{color:var(--al-tinta)}
+@media(max-width:760px){.nt-codigo{grid-template-columns:minmax(0,1fr)}.nt-codigo-valor{font-size:34px}.nt-pide-acc{width:100%}.nt-pide-acc button{flex:1;justify-content:center}.nt-aceptar-form .primary,.nt-acceso-dialogo .nt-alumnos-form button[type=submit]{justify-self:stretch;justify-content:center}}
+/* Campos y filtros en el mismo marino frío que el resto */
+html.nt-glass:not([data-theme=dark]) body :is(.nt-hub-filtros [aria-pressed=true],.nt-pick[aria-pressed=true]){border-color:#172a3d!important;background:#172a3d!important;color:#fff!important}
+/* El sello se dibuja con trazo de pantalla: a tamaño chico no se corta */
+:is(.nt-acceso-sello,.al-sello,.al-marca) ellipse{vector-effect:non-scaling-stroke;stroke-width:1.4px}
+html.nt-glass:not([data-theme=dark]) #nt-acceso .nt-elegir{--lg-carta:rgb(255 255 255 / .74)}

@@ -39,7 +39,7 @@ const FUNCIONES=[
   ['Progreso','Peso, medidas y días seguidos con registros.'],
   ['Mensajes contigo','Te escriben ahí mismo, también sobre una sesión puntual.'],
   ['Sin costo para ellos','Entran desde el celular, sin instalar ni pagar nada.']]},
- {titulo:'Consulta y cobros',linea:'Agenda, reservas y pagos pendientes en un solo lugar.',icono:'calendar-days',puntos:[
+ {titulo:'Consulta y cobros',linea:'Quién viene hoy, quién reservó y quién te debe.',icono:'calendar-days',puntos:[
   ['Agenda','Citas, bloqueos y horario de atención en un calendario.'],
   ['Página de reserva','Tus pacientes eligen servicio y hora desde tu enlace.'],
   ['Planes y cobros','Anota qué plan tiene cada persona, qué pagó y qué debe.'],

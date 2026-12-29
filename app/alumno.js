@@ -262,11 +262,31 @@ function diaElegido(dias,ses){
  return ses.find(x=>dias.includes(x.date))?.date||dias[0];
 }
 function elegirDia(dia){estado.dia=dia;estado.comentando=null;estado.animarDia=true;pintar();}
+// Sin profesional todavía: se une con su código, espera la respuesta o corrige el código.
+const union={codigo:'',nombre:'',error:'',enviando:false,listo:false};
+async function pedirUnion(metodo,datos){
+ union.enviando=true;union.error='';pintar();
+ try{const r=await fetch('/api/alumno/solicitud',{method:metodo,headers:{'Content-Type':'application/json'},body:datos?JSON.stringify(datos):undefined}),d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'No se pudo enviar. Intenta de nuevo.');estado.datos.solicitud=d.solicitud;if(d.solicitud)try{localStorage.removeItem('nt-codigo');}catch{}}
+ catch(e){union.error=e.message;}union.enviando=false;pintar();
+}
+function conectar(s){
+ if(!union.listo){union.listo=true;const m=window.ntCuenta?.datos||{};try{union.codigo=localStorage.getItem('nt-codigo')||'';}catch{}union.codigo=union.codigo||String(m.codigo||'');union.nombre=window.ntCuenta?.perfil?.nombre||String(m.nombre||'');}
+ const espera=s?.estado==='pendiente',correo=window.ntCuenta?.email||'';
+ const pasos=h('ol',{class:'al-pasos'},h('li',{class:'es-listo'},'1. Tu cuenta'),h('li',espera?{class:'es-listo'}:{'aria-current':'step'},'2. Tu profesional'),h('li',espera?{'aria-current':'step'}:{},'3. Tu plan'));
+ if(espera)return h('div',{class:'al-vacio al-unir'},pasos,h('h2',{},`Esperando a ${s.profesional}`),h('p',{},'Ya recibió tu solicitud. Cuando la acepte, tu plan aparece aquí solo.'),
+  h('p',{class:'al-union-error',role:'alert'},union.error),h('button',{class:'al-boton al-boton-suave',type:'button',disabled:union.enviando,onclick:()=>pedirUnion('DELETE')},'Cancelar y usar otro código'));
+ const cod=h('input',{id:'al-codigo',class:'al-codigo',value:union.codigo,maxlength:'9',autocomplete:'off',autocapitalize:'characters',spellcheck:'false',placeholder:'ABC234',required:true,oninput:e=>{union.codigo=e.target.value;}}),nom=h('input',{id:'al-union-nombre',value:union.nombre,maxlength:'80',autocomplete:'name',required:true,oninput:e=>{union.nombre=e.target.value;}});
+ return h('div',{class:'al-vacio al-unir'},pasos,h('h2',{},'Únete a tu profesional'),
+  h('p',{},s?.estado==='rechazada'?`${s.profesional} no aceptó tu solicitud. Conversa con tu profesional o usa otro código.`:'Escribe el código que te dio. Son 6 letras y números.'),
+  h('form',{class:'al-union',novalidate:true,onsubmit:e=>{e.preventDefault();const c=cod.value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==6||nom.value.trim().length<2){union.error=c.length!==6?'El código tiene 6 letras y números.':'Escribe tu nombre y apellido.';pintar();return;}pedirUnion('POST',{codigo:c,nombre:nom.value});}},
+   h('label',{for:'al-codigo'},'Código'),cod,h('label',{for:'al-union-nombre'},'Tu nombre y apellido'),nom,h('p',{class:'al-union-error',role:'alert'},union.error),h('button',{class:'al-boton',type:'submit',disabled:union.enviando},union.enviando?'Enviando…':'Enviar solicitud')),
+  h('p',{class:'al-union-otra'},'¿No tienes código? Pídele que te invite con este correo: ',h('b',{},correo),'. ',h('a',{href:'../profesionales/'},'Aún no tengo profesional')));
+}
 function cuerpo(){
  const d=estado.datos;
  if(estado.error&&!d)return h('div',{class:'al-vacio'},h('h2',{},'No pudimos cargar tu entrenamiento'),h('p',{},estado.error),h('button',{class:'al-boton',type:'button',onclick:()=>cargar()},'Intentar de nuevo'));
  if(!estado.cargado)return h('p',{class:'al-cargando',role:'status'},'Cargando tu semana…');
- if(!d.vinculado)return h('div',{class:'al-vacio'},h('h2',{},'Tu cuenta aún no está conectada'),h('p',{},'Pídele a tu profesional que te dé acceso en NuTraining con este correo:'),h('p',{class:'al-correo'},window.ntCuenta?.email||''),h('p',{},'Cuando lo haga, tu plan aparecerá aquí solo, sin que tengas que hacer nada.'));
+ if(!d.vinculado)return conectar(d.solicitud);
  const dias=Array.from({length:7},(_,i)=>mover(estado.semana,i)),t=hoy();
  const deLaSemana=d.sesiones.filter(s=>s.date>=dias[0]&&s.date<=dias[6]),dia=diaElegido(dias,deLaSemana),delDia=deLaSemana.filter(s=>s.date===dia);
  const hechas=deLaSemana.filter(s=>hecha(s.id)).length,prox=d.sesiones.find(s=>s.date>dia);

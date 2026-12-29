@@ -46,9 +46,10 @@ menu.addEventListener('click',e=>{if(e.target.closest('.nt-cuenta-lista button')
 const insignia=(sel,n,texto)=>{const c=bar.querySelector(sel+' .nt-alumnos-pendientes');c.hidden=!n;c.textContent=n>99?'99+':n;const b=bar.querySelector(sel);b.title=n?texto:'';};
 
 let resumen=null,alumnosDatos=[];
-async function cargarAlumnos(){try{const r=await fetch('/api/alumnos');if(!r.ok)return;const {alumnos}=await r.json();alumnosDatos=alumnos;
+let piden=0;
+async function cargarAlumnos(){try{const [r,s]=await Promise.all([fetch('/api/alumnos'),fetch('/api/asociar').then(x=>x.ok?x.json():null).catch(()=>null)]);if(!r.ok)return;piden=s?.solicitudes.length||0;const {alumnos}=await r.json();alumnosDatos=alumnos;
  resumen={total:alumnos.length,activos:alumnos.filter(a=>a.activo).length};
- const n=resumen.total-resumen.activos;insignia('#nt-alumnos-abrir',n,n+(n===1?' alumno sin activar su cuenta':' alumnos sin activar su cuenta'));
+ const n=resumen.total-resumen.activos;insignia('#nt-alumnos-abrir',piden||n,piden?piden+(piden===1?' solicitud de alumno':' solicitudes de alumnos'):n+(n===1?' invitado que aún no entra':' invitados que aún no entran'));
  pintarInicio(true);}catch{}}
 let mensajesMod=null;
 async function cargarMensajesMod(){mensajesMod=await import('./mensajes-ui.js');mensajesMod.alCambiarMensajes(()=>{const {noLeidos}=mensajesMod.resumenMensajes();insignia('#nt-mensajes-abrir',noLeidos,noLeidos+(noLeidos===1?' mensaje sin leer':' mensajes sin leer'));pintarInicio(true);});await mensajesMod.cargarMensajes();}
@@ -65,7 +66,8 @@ function pintarInicio(forzar=false){
  slot.innerHTML=chip(msj.noLeidos,msj.noLeidos===1?'mensaje sin leer':'mensajes sin leer','data-ir="btn:nt-mensajes-abrir"','alerta')
   +chip(porPublicar.length,uno?`por publicar · ${esc(uno.a.nombre.split(' ')[0])}`:'por publicar',publicarAttr,'alerta')
   +chip(vencidos,vencidos===1?'cobro vencido':'cobros vencidos','data-ir="hub:consulta"','alerta')
-  +chip(pend,pend===1?'alumno sin activar':'alumnos sin activar','data-ir="btn:nt-alumnos-abrir"');
+  +chip(piden,piden===1?'solicitud de alumno':'solicitudes de alumnos','data-ir="btn:nt-alumnos-abrir"','alerta')
+  +chip(pend,pend===1?'invitado sin entrar':'invitados sin entrar','data-ir="btn:nt-alumnos-abrir"');
  const r=slot.closest('.nt-rapido-urgentes'),hay=!!r.querySelector('.nt-rapido-urgente');r.querySelector('.nt-rapido-al-dia').hidden=hay;r.classList.toggle('es-vacio',!hay);
 }
 async function publicarEntreno(boton){
