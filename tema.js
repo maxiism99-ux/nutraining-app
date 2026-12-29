@@ -8,4 +8,6 @@
  var t;try{t=localStorage.getItem('nutraining-theme');}catch(e){}
  if(t!=='dark'&&t!=='light')t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
  document.documentElement.dataset.theme=t;
+ // La portada muestra un recorrido a la vez: profesional o alumno (/#alumno).
+ document.documentElement.dataset.soy=/^#al(umno|-)/.test(h)?'alumno':'profesional';
 })();
