@@ -1,6 +1,7 @@
 // Inicio: resumen de la consulta. Citas de hoy con su pago, planes por vencer, pacientes sin control,
 // evaluaciones por mes, objetivos y cumpleaños con saludo.
 import {icon} from './icons.js';
+import {sinAgenda} from './modo-agenda.js';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const PAGOS={pagado:'Pagada',abonado:'Abono pagado',pendiente:'Pago pendiente',esperando:'Esperando pago'},TOPE=4;
 const leer=async r=>{const x=await fetch(r);if(!x.ok)throw new Error('No se pudo cargar.');return x.json();};
@@ -24,8 +25,8 @@ function pintar(){
  if(!datos){s.innerHTML=error?`<p class="ni-error" role="status">No se pudo cargar el resumen de tu consulta. <button type="button" class="nt-button text" data-ni="reintentar">Reintentar</button></p>`:'';return;}
  if(!datos.pacientes&&!citas?.length){s.innerHTML='';return;}
  const d=datos;
- const html=`<div class="ni-rejilla">
- ${tarjeta('citas','Citas de hoy',citas===null?nada('No se pudo cargar tu agenda.'):citas.length?`<ul>${citas.slice(0,TOPE).map(c=>`<li><button type="button" class="ni-fila ni-cita" data-ir="hub:agenda"><time>${esc(c.hora)}</time><span><b>${esc(c.nombre)}</b><small>${esc(c.servicio)} · ${c.modalidad==='online'?'en línea':'presencial'}</small></span><em class="ni-pago es-${esc(c.pago||'sin')}">${PAGOS[c.pago]||''}</em></button></li>`).join('')}</ul>`:nada('No tienes citas hoy.'),citas?.length>TOPE?mas(citas.length,'data-ir="hub:agenda"'):'<button type="button" class="nt-button text" data-ir="hub:agenda">Agenda</button>')}
+ const html=`<div class="ni-rejilla${sinAgenda()?' es-dos':''}">
+ ${sinAgenda()?'':tarjeta('citas','Citas de hoy',citas===null?nada('No se pudo cargar tu agenda.'):citas.length?`<ul>${citas.slice(0,TOPE).map(c=>`<li><button type="button" class="ni-fila ni-cita" data-ir="hub:agenda"><time>${esc(c.hora)}</time><span><b>${esc(c.nombre)}</b><small>${esc(c.servicio)} · ${c.modalidad==='online'?'en línea':'presencial'}</small></span><em class="ni-pago es-${esc(c.pago||'sin')}">${PAGOS[c.pago]||''}</em></button></li>`).join('')}</ul>`:nada('No tienes citas hoy.'),citas?.length>TOPE?mas(citas.length,'data-ir="hub:agenda"'):'<button type="button" class="nt-button text" data-ir="hub:agenda">Agenda</button>')}
  ${tarjeta('vencen','Pautas por vencer',d.vencen.length?`<ul>${d.vencen.slice(0,TOPE).map(p=>persona(p,`${cuando(p.en)} · control del ${corta(p.fecha)}`)).join('')}</ul>`:nada('Ninguna pauta vence en los próximos 7 días.'),mas(d.vencen.length,'data-ir="page:people"'))}
  ${tarjeta('control','Sin control en 45 días',d.sinControl.length?`<ul>${d.sinControl.slice(0,TOPE).map(p=>persona(p,p.ultimo?`Último control hace ${p.dias} días`:`Sin controles desde que llegó, hace ${p.dias} días`)).join('')}</ul>`:nada('Todos tus pacientes activos tienen un control reciente.'),mas(d.sinControl.length,'data-ni="control"'))}
  </div>`,cifras=`<div class="ni-rejilla">
@@ -36,7 +37,7 @@ function pintar(){
 }
 async function cargar(){
  if(pidiendo)return;pidiendo=true;pidio=Date.now();
- try{const hoy=new Date().toLocaleDateString('sv'),[d,a]=await Promise.all([leer('/api/inicio'),leer(`/api/agenda?desde=${hoy}&dias=1`).catch(()=>null)]);datos=d;citas=a?a.citas:null;error=false;}catch{error=true;}finally{pidiendo=false;}pintar();
+ try{const hoy=new Date().toLocaleDateString('sv'),[d,a]=await Promise.all([leer('/api/inicio'),sinAgenda()?null:leer(`/api/agenda?desde=${hoy}&dias=1`).catch(()=>null)]);datos=d;citas=a?a.citas:null;error=false;}catch{error=true;}finally{pidiendo=false;}pintar();
 }
 // El saludo se propone y lo envías tú: por la app si ya la usa, o por WhatsApp si tienes su teléfono.
 async function saludar(id,b){
@@ -51,4 +52,4 @@ document.addEventListener('click',async e=>{
 });
 const mirar=()=>{const s=document.querySelector('[data-rapido-resumen]');if(s&&!s.dataset.visto){s.dataset.visto='1';pintar();if(Date.now()-pidio>5000)cargar();}};
 new MutationObserver(mirar).observe(document.querySelector('main'),{childList:true,subtree:true});mirar();
-document.addEventListener('patients-updated',()=>{pidio=0;});
+document.addEventListener('nt-modo-agenda',cargar);document.addEventListener('patients-updated',()=>{pidio=0;});

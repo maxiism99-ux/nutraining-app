@@ -1,6 +1,6 @@
 // Plan de NuTraining: las tarjetas de precio de Configuración y la pantalla «Elige tu plan» al terminar la prueba.
 import {icon} from './icons.js';
-import {PLANES_NT,INCLUYE,pesosNT as pesos,planNT} from './planes-nt.js';
+import {PLANES_NT,INCLUYE,DESTACADO,pesosNT as pesos,planNT} from './planes-nt.js';
 const WHATSAPP='56981435633',dia=iso=>new Date(iso).toLocaleDateString('es-CL',{day:'numeric',month:'long',year:'numeric',timeZone:'America/Santiago'});
 export const recordado=()=>{try{const v=localStorage.getItem('nt-plan')||'';return planNT(v)?v:'';}catch{return '';}};
 export const recordar=v=>{if(planNT(v))try{localStorage.setItem('nt-plan',v);}catch{}};
@@ -14,10 +14,10 @@ export function textoEstado(s){
  return s.dias>0?['Plan cancelado',`Puedes usar NuTraining hasta el ${dia(s.hasta)}.`]:['Tu plan terminó','Elige un plan para volver. Tus datos están guardados.'];
 }
 export function tarjetasPlanes(s){
- const elegido=s.plan||recordado()||'trimestral',cerrado=s.estado==='cortesia'||s.cancelable;
- return `<ul class="pl-planes">${PLANES_NT.map(p=>`<li class="${p.id==='trimestral'?'es-destacado':''}${p.id===elegido?' es-elegido':''}"><h3>${p.nombre}${p.destacado?`<span>${p.destacado}</span>`:''}</h3><p class="pl-precio"><b>${pesos(p.porMes)}</b> al mes</p><p>${p.meses===1?p.cobro:`${pesos(p.total)} ${p.cada}`}</p><p class="pl-ahorro">${p.ahorro?`Ahorras ${p.ahorro}%`:'Cambias cuando quieras'}</p>${p.extra?`<p class="pl-extra">${icon('video',{size:16})}${p.extra}</p>`:''}${cerrado?'':`<button type="button" class="nt-button ${p.id==='trimestral'?'accent':'subtle'}" data-pl-elegir="${p.id}">Elegir ${p.nombre.toLowerCase()}</button>`}</li>`).join('')}</ul><p class="pl-aviso" role="status"></p>`;
+ const elegido=s.plan||recordado()||DESTACADO,cerrado=s.estado==='cortesia'||s.cancelable;
+ return `<ul class="pl-planes">${PLANES_NT.map(p=>`<li class="${p.id===DESTACADO?'es-destacado':''}${p.id===elegido?' es-elegido':''}"><h3>${p.nombre}${p.destacado?`<span>${p.destacado}</span>`:''}</h3><p class="pl-precio"><b>${pesos(p.porMes)}</b> al mes</p><p>${p.meses===1?p.cobro:`${pesos(p.total)} ${p.cada}`}</p><p class="pl-ahorro">${p.ahorro?`Ahorras ${pesos(p.ahorroPesos)}, un ${p.ahorro}%`:'Cambias cuando quieras'}</p>${p.extra?`<p class="pl-extra">${icon('video',{size:16})}${p.extra}</p>`:''}${cerrado?'':`<button type="button" class="nt-button ${p.id===DESTACADO?'accent':'subtle'}" data-pl-elegir="${p.id}">Elegir ${p.nombre.toLowerCase()}</button>`}</li>`).join('')}</ul><p class="pl-aviso" role="status"></p>`;
 }
-export const incluidos=()=>`<ul class="pl-incluye">${INCLUYE.map(g=>`<li>${icon(g.icono,{size:18})}<span><b>${g.titulo}</b>${g.puntos.join('. ')}.</span></li>`).join('')}</ul>`;
+export const incluidos=()=>`<ul class="pl-incluye">${INCLUYE.map(g=>`<li>${icon(g.icono,{size:18})}<span><b>${g.titulo}</b>${g.puntos.map(p=>p.nombre).join('. ')}.</span></li>`).join('')}</ul>`;
 // Con cobro en línea abre Mercado Pago; sin él, guarda la elección y ofrece terminar por WhatsApp.
 export async function elegirPlan(id,aviso,boton){
  boton.disabled=true;aviso.textContent='Un momento…';aviso.classList.remove('es-error');

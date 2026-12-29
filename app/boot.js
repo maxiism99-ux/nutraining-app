@@ -4,6 +4,7 @@ import {CONFIG} from './config.js';
 // Versión empaquetada: un solo archivo en vez de ~10 en cadena (la página de acceso aparece antes).
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.49.4/es2022/supabase-js.bundle.mjs';
 import {icon} from './icons.js';
+import {PROFESIONES} from './directorio-datos.js';
 import {puedeInstalar,instalar,alCambiar as alCambiarInstalar} from './instalar.js';
 
 const root=document.documentElement;
@@ -60,6 +61,8 @@ let codigoEnlace='',avisoInicial='';
  else if(h.get('error')||h.get('error_code')){modo='enlace';avisoInicial='Ese enlace venció o ya se usó. Pide otro.';}
  if(codigoEnlace||avisoInicial)history.replaceState(null,'',location.pathname+location.search);}
 if(modo==='crear'||location.hash==='#alumno')history.replaceState(null,'',location.pathname+location.search);
+// Crear cuenta profesional va en dos pasos: tu acceso, y sobre ti (todo opcional). La clave queda solo en memoria.
+let paso=1,cuenta={correo:'',clave:''};
 const SIN_CLAVE=['olvido','enlace','abrir'];
 // Google aparece solo cuando está activado en Supabase (Authentication → Providers).
 const GOOGLE='<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -74,9 +77,9 @@ const recordarPuerta=()=>{try{localStorage.setItem('nt-perfil-activo',publico===
 function pintarAcceso(aviso='',error=false,reenviar=''){
  const alumno=publico==='alumno';
  // [texto del botón, título, bajada]
- const titulos={entrar:['Entrar',alumno?'Entrar a mi entrenamiento':'Entrar a tu consulta',alumno?'Usa el correo que le diste a tu profesional.':'Usa el correo y la contraseña de tu cuenta.'],crear:['Crear cuenta',alumno?'Crear mi cuenta':'Crear cuenta',alumno?'Usa el mismo correo que le diste a tu profesional: así tu plan aparece solo.':'Prueba 14 días con todo incluido, sin tarjeta. Los datos de tus pacientes quedan solo para ti.'],enlace:['Enviar enlace','Entrar con un enlace',alumno?'Te enviamos un correo con un botón para entrar, sin contraseña. Usa el correo que le diste a tu profesional.':'Te enviamos un correo con un enlace para entrar, sin contraseña.'],abrir:[alumno?'Entrar a mi plan':'Entrar a mi consulta',alumno?'Tu plan está listo':'Tu consulta está lista','Toca el botón para entrar. El enlace sirve una vez.'],olvido:['Enviar enlace','Recuperar contraseña',alumno?'Te enviamos un enlace a tu correo. Si no te llega, pídele a tu profesional una contraseña temporal: la cambias al entrar.':'Te enviamos un enlace a tu correo para crear una nueva.'],nueva:['Guardar contraseña','Nueva contraseña','Escribe tu nueva contraseña, de al menos 8 caracteres.'],temporal:['Guardar y entrar','Crea tu contraseña','Entraste con una contraseña temporal. Elige una propia que recuerdes, de al menos 8 caracteres.']};
- const elegir=modo==='elegir',conGoogle=googleActivo&&!alumno&&(modo==='entrar'||modo==='crear');
- const [boton,titulo,sub]=titulos[modo]||[];
+ const titulos={entrar:['Entrar',alumno?'Entrar a mi entrenamiento':'Entrar a tu consulta',alumno?'Usa el correo que le diste a tu profesional.':'Usa el correo y la contraseña de tu cuenta.'],crear:['Crear cuenta',alumno?'Crear mi cuenta':paso===2?'Cuéntanos de ti':'Crea tu cuenta',alumno?'Usa el mismo correo que le diste a tu profesional: así tu plan aparece solo.':paso===2?'Es opcional. Lo puedes completar o cambiar después.':'14 días con todo incluido, sin tarjeta.'],enlace:['Enviar enlace','Entrar con un enlace',alumno?'Te enviamos un correo con un botón para entrar, sin contraseña. Usa el correo que le diste a tu profesional.':'Te enviamos un correo con un enlace para entrar, sin contraseña.'],abrir:[alumno?'Entrar a mi plan':'Entrar a mi consulta',alumno?'Tu plan está listo':'Tu consulta está lista','Toca el botón para entrar. El enlace sirve una vez.'],olvido:['Enviar enlace','Recuperar contraseña',alumno?'Te enviamos un enlace a tu correo. Si no te llega, pídele a tu profesional una contraseña temporal: la cambias al entrar.':'Te enviamos un enlace a tu correo para crear una nueva.'],nueva:['Guardar contraseña','Nueva contraseña','Escribe tu nueva contraseña, de al menos 8 caracteres.'],temporal:['Guardar y entrar','Crea tu contraseña','Entraste con una contraseña temporal. Elige una propia que recuerdes, de al menos 8 caracteres.']};
+ const elegir=modo==='elegir',conGoogle=googleActivo&&!alumno&&(modo==='entrar'||modo==='crear'&&paso===1);
+ const [boton,titulo,sub]=titulos[modo]||[],crearPro=modo==='crear'&&!alumno,dos=crearPro&&paso===2;
  caja.dataset.publico=elegir?'':publico;caja.dataset.modo=modo;
  const lema=elegir?['Nutrición y entrenamiento, en un solo lugar.',[['users','Para alumnos y para profesionales'],['smartphone','Funciona en el celular y en el computador'],['lock','Cada persona ve solo lo suyo']]]:alumno?['Tu entrenamiento de cada semana, siempre al día.',[['calendar-days','Tus sesiones de la semana, día por día'],['play','El video de cada ejercicio'],['refresh-cw','Se actualiza sola cuando tu profesional cambia algo']]]
   :['La consulta completa de cada paciente, en un solo lugar.',[['clipboard-list','Evaluación antropométrica y pauta de alimentación'],['dumbbell','Programas de entrenamiento y seguimiento'],['lock','Datos privados de cada profesional']]];
@@ -102,16 +105,20 @@ function pintarAcceso(aviso='',error=false,reenviar=''){
     <button type="button" class="nt-acceso-instalar" data-instalar hidden>${icon('download',{size:18})}<span><b>Instala NuTraining en tu celular</b><small>Queda el ícono en tu pantalla de inicio, como una app.</small></span></button>
    </section>`:`<form class="nt-acceso-caja" novalidate>
     ${['entrar','crear','olvido','enlace'].includes(modo)?`<button type="button" class="nt-acceso-cambiar" data-elegir>${icon('chevron-left',{size:16})}${alumno?'Acceso alumnos':'Acceso profesional'} · cambiar</button>`:''}
+    ${crearPro?`<ol class="nt-pasos"><li ${dos?'class="es-listo"':'aria-current="step"'}>Tu acceso</li><li ${dos?'aria-current="step"':''}>Sobre ti</li></ol>`:''}
     <h1>${titulo}</h1><p class="nt-acceso-sub">${sub}</p>
+    ${dos?`<label for="nt-nombre">Tu nombre</label><input id="nt-nombre" autocomplete="name" maxlength="80" placeholder="Como quieres que te vean">
+    <fieldset><legend>Tu profesión</legend><div class="nt-elige es-dos">${PROFESIONES.map(x=>`<label><input type="radio" name="nt-profesion" value="${x.id}">${x.nombre}</label>`).join('')}</div></fieldset>
+    <fieldset><legend>Cómo atiendes</legend><div class="nt-elige"><label><input type="radio" name="nt-modo" value="agenda">${icon('calendar-days',{size:20})}Con agenda, reservan una hora</label><label><input type="radio" name="nt-modo" value="linea">${icon('smartphone',{size:20})}Solo planes en línea, sin agenda</label></div></fieldset>`:''}
     ${conGoogle?`<button type="button" class="nt-acceso-otro" data-google>${GOOGLE}Continuar con Google</button><p class="nt-acceso-o">o con tu correo</p>`:''}
-    ${modo!=='nueva'&&modo!=='temporal'&&modo!=='abrir'?'<label for="nt-correo">Correo</label><input id="nt-correo" type="email" autocomplete="email" placeholder="nombre@correo.cl" required>':''}
-    ${!SIN_CLAVE.includes(modo)?`<label for="nt-clave">Contraseña</label><input id="nt-clave" type="password" minlength="8" autocomplete="${modo==='entrar'?'current-password':'new-password'}" required>`:''}
+    ${!dos&&modo!=='nueva'&&modo!=='temporal'&&modo!=='abrir'?'<label for="nt-correo">Correo</label><input id="nt-correo" type="email" autocomplete="email" placeholder="nombre@correo.cl" required>':''}
+    ${!dos&&!SIN_CLAVE.includes(modo)?`<label for="nt-clave">Contraseña</label><span class="nt-clave-caja"><input id="nt-clave" type="password" minlength="8" autocomplete="${modo==='entrar'?'current-password':'new-password'}" ${modo==='crear'?'aria-describedby="nt-clave-ayuda"':''} required><button type="button" class="nt-clave-ver" aria-pressed="false" aria-label="Mostrar la contraseña">Ver</button></span>${modo==='crear'?'<p class="nt-clave-ayuda" id="nt-clave-ayuda">Al menos 8 caracteres.</p>':''}`:''}
     ${modo==='nueva'||modo==='temporal'?'<label for="nt-clave2">Repite la contraseña</label><input id="nt-clave2" type="password" minlength="8" autocomplete="new-password" required>':''}
-    <button class="primary" type="submit">${boton}${icon('arrow-right',{size:16})}</button>
+    <button class="primary" type="submit">${crearPro&&!dos?'Continuar':boton}${icon('arrow-right',{size:16})}</button>
     ${modo==='entrar'?`<button type="button" class="nt-acceso-otro" data-modo="enlace">${icon('mail',{size:16})}Recibir un enlace por correo</button>`:''}
     <p class="nt-acceso-aviso${error?' error':''}" role="status">${aviso}</p>
     ${reenviar?`<p class="nt-acceso-reenviar">¿No te llegó? Revisa spam o <button type="button" data-reenviar="${reenviar.replace(/[&<>"']/g,'')}">reenvía el correo</button>.</p>`:''}
-    <div class="nt-acceso-links">${modo==='entrar'?'<button type="button" data-modo="crear">Crear cuenta</button><button type="button" data-modo="olvido">¿Olvidaste tu contraseña?</button>':modo==='nueva'||modo==='abrir'?'':modo==='temporal'?'<button type="button" data-salir>Salir</button>':`<button type="button" data-modo="entrar">${modo==='enlace'?'Entrar con contraseña':'Ya tengo cuenta'}</button>`}</div>
+    <div class="nt-acceso-links">${dos?'<button type="button" data-paso="1">Volver</button><button type="button" data-omitir>Omitir y crear cuenta</button>':modo==='entrar'?'<button type="button" data-modo="crear">Crear cuenta</button><button type="button" data-modo="olvido">¿Olvidaste tu contraseña?</button>':modo==='nueva'||modo==='abrir'?'':modo==='temporal'?'<button type="button" data-salir>Salir</button>':`<button type="button" data-modo="entrar">${modo==='enlace'?'Entrar con contraseña':'Ya tengo cuenta'}</button>`}</div>
     ${modo==='entrar'&&!alumno?'<p class="nt-acceso-alumno">¿Eres alumno? Tu profesional te envía la invitación por correo. <button type="button" data-soy-alumno>Ir al acceso de alumnos</button></p>':''}
     ${modo==='crear'?(alumno?'<p class="nt-acceso-legal">Tu profesional verá que activaste tu cuenta. Tú ves solo tu propio plan.</p>':'<p class="nt-acceso-legal">Al crear tu cuenta aceptas que NuTraining guarde los datos de tus pacientes para prestarte el servicio. Tú eres responsable de contar con su consentimiento.</p>'):''}
    </form>`}
@@ -121,7 +128,7 @@ function pintarAcceso(aviso='',error=false,reenviar=''){
  let previo=reenviar;if(!previo)try{previo=sessionStorage.getItem('nt-correo-alumno')||'';sessionStorage.removeItem('nt-correo-alumno');}catch{}
  const ins=caja.querySelector('[data-instalar]');if(ins)ins.hidden=!puedeInstalar();
  const campo=caja.querySelector('#nt-correo');
- if(previo&&campo&&!campo.value){campo.value=previo;caja.querySelector('#nt-clave')?.focus();}else (caja.querySelector('input')||caja.querySelector('.nt-elegir'))?.focus({preventScroll:true});
+ if(previo&&campo&&!campo.value){campo.value=previo;caja.querySelector('#nt-clave')?.focus();}else if(dos)caja.querySelector('#nt-nombre').focus({preventScroll:true});else (caja.querySelector('input')||caja.querySelector('.nt-elegir'))?.focus({preventScroll:true});
 }
 // Cambio de pantalla con transición suave (si el navegador la tiene y la persona no pidió menos movimiento).
 const quieta=matchMedia('(prefers-reduced-motion: reduce)');
@@ -133,20 +140,26 @@ caja.addEventListener('click',async e=>{
  const r=e.target.closest('[data-reenviar]');
  if(r){r.disabled=true;const {error}=await sb.auth.resend({type:'signup',email:r.dataset.reenviar,options:{emailRedirectTo:volverA()}});
   const p=caja.querySelector('.nt-acceso-aviso');p.textContent=error?traducir(error):'Listo: te reenviamos el correo a '+r.dataset.reenviar+'.';p.classList.toggle('error',!!error);r.disabled=false;return;}
+ const ver=e.target.closest('.nt-clave-ver');if(ver){const i=caja.querySelector('#nt-clave'),v=i.type==='password';i.type=v?'text':'password';ver.textContent=v?'Ocultar':'Ver';ver.setAttribute('aria-pressed',v);ver.setAttribute('aria-label',v?'Ocultar la contraseña':'Mostrar la contraseña');return;}
+ if(e.target.closest('[data-paso]')){paso=1;transicion(()=>{pintarAcceso();caja.querySelector('#nt-correo').value=cuenta.correo;});return;}
+ if(e.target.closest('[data-omitir]')){caja.querySelector('form').reset();caja.querySelector('form').requestSubmit();return;}
  if(e.target.closest('[data-salir]')){await sb.auth.signOut();return;}
  if(e.target.closest('button[data-elegir]')){if(modo==='nueva'||modo==='temporal')return;modo='elegir';transicion(()=>pintarAcceso());return;}
  if(e.target.closest('[data-soy-alumno]')){publico='alumno';modo='entrar';transicion(()=>pintarAcceso());return;}
  const g=e.target.closest('[data-google]');
  if(g){g.disabled=true;recordarPuerta();const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:volverA()}});if(error){g.disabled=false;const p=caja.querySelector('.nt-acceso-aviso');p.textContent=traducir(error);p.classList.add('error');}return;}
  const p=e.target.closest('button.nt-elegir[data-publico]');if(p){publico=p.dataset.publico;modo='entrar';try{localStorage.setItem('nt-acceso-perfil',publico);}catch{}transicion(()=>pintarAcceso());return;}
- const b=e.target.closest('button[data-modo]');if(!b)return;const escrito=caja.querySelector('#nt-correo')?.value.trim()||'';modo=b.dataset.modo;transicion(()=>{pintarAcceso();const c=caja.querySelector('#nt-correo');if(c&&escrito)c.value=escrito;});});
+ const b=e.target.closest('button[data-modo]');if(!b)return;const escrito=caja.querySelector('#nt-correo')?.value.trim()||'';modo=b.dataset.modo;paso=1;cuenta={correo:'',clave:''};transicion(()=>{pintarAcceso();const c=caja.querySelector('#nt-correo');if(c&&escrito)c.value=escrito;});});
 caja.addEventListener('submit',async e=>{
  e.preventDefault();
- const correo=caja.querySelector('#nt-correo')?.value.trim(),clave=caja.querySelector('#nt-clave')?.value||'',boton=caja.querySelector('button.primary');
+ const dos=modo==='crear'&&publico==='profesional'&&paso===2;
+ const correo=dos?cuenta.correo:caja.querySelector('#nt-correo')?.value.trim(),clave=dos?cuenta.clave:caja.querySelector('#nt-clave')?.value||'',boton=caja.querySelector('button.primary');
  const aviso=(t,err=true)=>{const p=caja.querySelector('.nt-acceso-aviso');p.textContent=t;p.classList.toggle('error',err);};
  if(modo!=='nueva'&&modo!=='temporal'&&modo!=='abrir'&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(correo||''))return aviso('Escribe un correo válido.');
  if(!SIN_CLAVE.includes(modo)&&clave.length<8)return aviso('La contraseña debe tener al menos 8 caracteres.');
  if((modo==='nueva'||modo==='temporal')&&clave!==caja.querySelector('#nt-clave2')?.value)return aviso('Las dos contraseñas no coinciden.');
+ if(modo==='crear'&&publico==='profesional'&&!dos){cuenta={correo,clave};paso=2;transicion(()=>pintarAcceso());return;}
+ const elegido=n=>caja.querySelector(`[name=${n}]:checked`)?.value||'',inicio=dos?{nombre:caja.querySelector('#nt-nombre').value.trim(),profesion:elegido('nt-profesion'),sin_agenda:elegido('nt-modo')==='linea'}:{};
  boton.disabled=true;
  if(['entrar','crear','enlace','abrir'].includes(modo))recordarPuerta();
  try{
@@ -162,7 +175,7 @@ caja.addEventListener('submit',async e=>{
    // Sin invitación no se crea una cuenta que quede esperando un correo de confirmación: primero lo invita su profesional.
    if(r.error==='no-invitado'){pintarAcceso('Ese correo todavía no tiene acceso. Pídele a tu profesional que te dé acceso en NuTraining con este mismo correo, o revisa si le diste otro.',true);caja.querySelector('#nt-correo').value=correo;return;}
    if(r.error==='ya-existe'){modo='entrar';pintarAcceso('Ese correo ya tiene cuenta. Entra con tu contraseña o toca «Recibir un enlace por correo».',false,correo);return;}}
-  if(modo==='crear'){const {data,error}=await sb.auth.signUp({email:correo,password:clave,options:{emailRedirectTo:volverA(),data:publico==='alumno'?{rol:'alumno'}:{}}});if(error)throw error;if(!data.session){modo='entrar';pintarAcceso('Te enviamos un correo a '+correo+'. Ábrelo y toca «Confirmar»: entrarás directo.',false,correo);return;}}
+  if(modo==='crear'){const {data,error}=await sb.auth.signUp({email:correo,password:clave,options:{emailRedirectTo:volverA(),data:publico==='alumno'?{rol:'alumno'}:inicio}});if(error)throw error;cuenta={correo:'',clave:''};paso=1;if(!data.session){modo='entrar';pintarAcceso('Te enviamos un correo a '+correo+'. Ábrelo y toca «Confirmar»: entrarás directo.',false,correo);return;}}
   if(modo==='olvido'){const {error}=await sb.auth.resetPasswordForEmail(correo,{redirectTo:location.origin+location.pathname});if(error)throw error;modo='entrar';pintarAcceso('Si ese correo tiene cuenta, te llegará un enlace para crear una nueva contraseña.',false);return;}
   if(modo==='nueva'||modo==='temporal'){const {error}=await sb.auth.updateUser({password:clave,data:{clave_temporal:false}});if(error)throw error;modo='entrar';const {data:{session}}=await sb.auth.getSession();if(session)abrirApp(session);}
  }catch(err){if(/email not confirmed/i.test(String(err?.message||''))){pintarAcceso(traducir(err),true,correo);return;}aviso(traducir(err));}
@@ -237,7 +250,7 @@ async function abrirApp(session){
  try{const r=await fetch('/api/cuenta');if(r.ok){const c=await r.json();rol=c.rol||'profesional';
   // Cuenta creada por su entrenador con contraseña temporal: primero elige una propia.
   if(c.claveTemporal){abierta=false;modo='temporal';if(rol==='alumno')publico='alumno';mostrarAcceso();pintarAcceso();return;}
-  window.ntCuenta.tambienAlumno=!!c.tambienAlumno;window.ntCuenta.tambienProfesional=!!c.tambienProfesional;window.ntCuenta.admin=!!c.admin;window.ntCuenta.perfil=c.perfil||null;window.ntCuenta.suscripcion=c.suscripcion||null;
+  window.ntCuenta.tambienAlumno=!!c.tambienAlumno;window.ntCuenta.tambienProfesional=!!c.tambienProfesional;window.ntCuenta.admin=!!c.admin;window.ntCuenta.perfil=c.perfil||null;window.ntCuenta.organizacion=c.organizacion||null;window.ntCuenta.suscripcion=c.suscripcion||null;
   if(rol!=='alumno'&&c.suscripcion&&!c.suscripcion.acceso){await mostrarPlan(c.suscripcion);return;}}}catch(e){console.warn('Cuenta:',e);}
  reportarErrores(rol);
  try{localStorage.setItem('nt-acceso-perfil',rol==='alumno'?'alumno':'profesional');}catch{}

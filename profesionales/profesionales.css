@@ -25,3 +25,6 @@
 @media(max-width:860px){.pros main{padding:36px 0 64px}.pr-cabeza,.pr-perfil{grid-template-columns:minmax(0,1fr);gap:20px}.pr-filtros{grid-template-columns:repeat(2,minmax(0,1fr))}.pr-buscar{grid-column:1/-1}.pr-perfil{gap:28px}.pr-perfil aside{position:static}.pr-perfil .pr-foto{max-width:320px}}
 @media(max-width:560px){.pr-tarjeta{grid-template-columns:minmax(0,1fr)}.pr-tarjeta .pr-foto{min-height:220px}.pr-filtros{padding:14px}.pr-profs button{padding:0 14px}.pr-invita{padding:28px 22px}.pr-invita .boton{width:100%}}
 @media(prefers-reduced-motion:reduce){.pr-tarjeta:hover{transform:none}}
+.pr-falta{display:inline-block;padding:6px 14px;border:1.5px dashed color-mix(in srgb,var(--suave) 60%,transparent);border-radius:12px;color:var(--suave);font-size:16px;font-weight:400;letter-spacing:0;line-height:1.4}h1 .pr-falta{font-size:.6em}.pr-perfil section>.pr-falta{margin-top:14px}.pr-acciones .pr-falta{text-align:center}
+.pr-servicios .pr-precio{text-align:right}.pr-servicios .pr-precio small{display:block;margin:0;font-weight:400}
+.es-vista :is(.barra,.pie,.saltar){display:none}.es-vista main{padding:32px 0 48px;min-height:0}.es-vista .pr-perfil aside{top:24px}

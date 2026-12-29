@@ -26,16 +26,17 @@
 
  // Movimiento: cada parte entra una vez, al aparecer. Sin JavaScript o con «reducir movimiento», todo está a la vista.
  var puedeVer='IntersectionObserver' in window;
- [].forEach.call(document.querySelectorAll('.mapa li'),function(e){e.style.setProperty('--i',[].indexOf.call(e.parentNode.children,e));});
- // Números que suben hasta su valor. Se reserva el ancho final para que nada se corra.
- function contar(b){var fin=Number(b.dataset.cuenta),dec=fin%1?1:0,ini=0,desde=fin>100?fin*.6:0;b.style.minWidth=b.offsetWidth+'px';
-  var poner=function(n){b.textContent=n.toLocaleString('es-CL',{minimumFractionDigits:dec,maximumFractionDigits:dec,useGrouping:'always'});};
-  requestAnimationFrame(function paso(t){ini=ini||t;var k=Math.min(1,(t-ini)/1300);poner(desde+(fin-desde)*(1-Math.pow(1-k,4)));if(k<1)requestAnimationFrame(paso);else poner(fin);});}
  if(!quieto&&puedeVer){
   raiz.classList.add('mov');
-  var vistos=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;e.target.classList.add('visto');vistos.unobserve(e.target);[].forEach.call(e.target.querySelectorAll('[data-cuenta]'),contar);});},{rootMargin:'0px 0px -14% 0px',threshold:.2});
+  var vistos=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;e.target.classList.add('visto');vistos.unobserve(e.target);});},{rootMargin:'0px 0px -14% 0px',threshold:.2});
   [].forEach.call(document.querySelectorAll('[data-ve],.final'),function(el){vistos.observe(el);});
  }
+
+ // Precios: cuánto cuesta por paciente según la forma de pago, y en el celular los grupos parten cerrados.
+ var hoja=document.querySelector('.precios-hoja'),rango=document.getElementById('precios-pacientes');
+ if(hoja&&rango){var cadaUno=document.getElementById('precios-cada'),cuantos=document.getElementById('precios-n'),calcular=function(){var n=Number(rango.value),m=hoja.querySelector('[name=forma-pago]:checked');cuantos.textContent=n;cadaUno.textContent='$'+Math.round(Number(m.dataset.mes)/n).toLocaleString('es-CL',{useGrouping:'always'});rango.style.setProperty('--p',(n-1)/99*100+'%');cadaUno.closest('p').previousElementSibling.previousElementSibling.lastChild.textContent=n===1?' paciente':' pacientes';};
+  hoja.querySelector('.precios-calcula').hidden=false;hoja.addEventListener('input',calcular);hoja.addEventListener('change',calcular);calcular();}
+ if(window.matchMedia&&matchMedia('(max-width:640px)').matches)[].forEach.call(document.querySelectorAll('.precios-grupo'),function(d){d.open=false;});
 
  // Soy profesional / Soy alumno: dos recorridos completos. La dirección (#alumno) lo recuerda y se puede compartir.
  var soy=[].slice.call(document.querySelectorAll('.selector-op[data-soy]'));

@@ -108,7 +108,7 @@ function pintar(id,d,ctl){
  <p class="nt-vr-pie"><kbd>↑</kbd><kbd>↓</kbd> otro paciente · <kbd>Esc</kbd> cerrar</p>`;
 }
 
-const filas=()=>[...document.querySelectorAll('.nt-table .nt-person-link[data-nt="profile"]')];
+const filas=()=>[...document.querySelectorAll('.nt-personas .nt-person-link[data-nt="profile"]')];
 function marcar(){filas().forEach(b=>{const tr=b.closest('tr');tr?.classList.toggle('nt-vr-activa',b.dataset.id===actualId&&panel.open);b.setAttribute('aria-expanded',String(b.dataset.id===actualId&&panel.open));});}
 
 export async function abrirVistaRapida(id,nombre=''){
@@ -133,7 +133,7 @@ function mover(paso){const l=filas();if(!l.length)return;let i=l.findIndex(b=>b.
 // Tocar el nombre abre la vista rápida en vez de la edición; «Editar ficha» sigue disponible en el panel.
 document.addEventListener('click',e=>{
  if(pasar)return;
- const b=e.target.closest('.nt-table .nt-person-link[data-nt="profile"]');if(!b)return;
+ const b=e.target.closest('.nt-personas .nt-person-link[data-nt="profile"]');if(!b)return;
  e.preventDefault();e.stopImmediatePropagation();
  if(panel.open&&actualId===b.dataset.id){cerrar();return;}
  abrirVistaRapida(b.dataset.id,b.querySelector('strong')?.textContent||'');
@@ -177,7 +177,7 @@ panel.addEventListener('keydown',e=>{
 document.addEventListener('keydown',e=>{
  if(!panel.open||panel.contains(e.target)||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
  if(e.key==='Escape'&&!document.querySelector('dialog[open]:not(.nt-vr)')){cerrar();return;}
- if(!e.target.closest?.('.nt-table'))return;
+ if(!e.target.closest?.('.nt-personas'))return;
  if(e.key==='ArrowDown'){e.preventDefault();mover(1);}else if(e.key==='ArrowUp'){e.preventDefault();mover(-1);}
 });
 // Si la lista se vuelve a pintar (búsqueda, cambio de sección) o se cambian datos, el panel se ajusta.

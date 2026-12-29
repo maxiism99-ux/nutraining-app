@@ -43,6 +43,7 @@ function crear(){
  <div class="nt-perfil-campo"><label for="nt-perfil-nombre">Nombre visible</label><input id="nt-perfil-nombre" maxlength="80" autocomplete="name"></div>
  <div class="nt-perfil-campo" data-solo-pro><label for="nt-perfil-especialidad">Especialidad</label><input id="nt-perfil-especialidad" maxlength="80" placeholder="Ej.: Nutricionista deportiva"></div>
  <div class="nt-perfil-campo" data-solo-pro><label for="nt-perfil-bio">Presentación <small>(máximo 300 caracteres)</small></label><textarea id="nt-perfil-bio" maxlength="300" rows="3"></textarea></div>
+ <label class="nt-perfil-conexion" data-solo-alumno><input type="checkbox" id="nt-perfil-conexion"><span><b>Mostrar cuándo estoy en línea</b><small>Tu profesional ve si estás usando la app o cuándo entraste por última vez. Nadie más lo ve.</small></span></label>
  <p class="nt-perfil-error" role="alert"></p>
  <div class="nt-perfil-pie"><button type="button" class="nt-perfil-secundario" data-cerrar>Cancelar</button><button type="submit" class="nt-perfil-guardar">Guardar perfil</button></div>
 </form>`;
@@ -55,7 +56,7 @@ function crear(){
   try{estado.foto=await reducir(f);pintarFoto();}catch(err){error(err.message);pintarFoto();}});
  $('form').addEventListener('submit',async e=>{e.preventDefault();const b=$('.nt-perfil-guardar');b.disabled=true;error('');
   try{
-   const cuerpo={nombre:$('#nt-perfil-nombre').value,foto:estado.foto,especialidad:$('#nt-perfil-especialidad').value,bio:$('#nt-perfil-bio').value};
+   const cuerpo={nombre:$('#nt-perfil-nombre').value,foto:estado.foto,especialidad:$('#nt-perfil-especialidad').value,bio:$('#nt-perfil-bio').value,...(estado.rol==='alumno'?{mostrarConexion:$('#nt-perfil-conexion').checked}:{})};
    const r=await fetch('/api/perfil',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(cuerpo)}),d=await r.json().catch(()=>({}));
    if(!r.ok)throw new Error(d.error||'No se pudo guardar tu perfil.');
    if(window.ntCuenta)window.ntCuenta.perfil=d.perfil;
@@ -80,6 +81,7 @@ export async function abrirPerfil(){
  const p=d.perfil||{};estado={rol:d.rol,foto:p.foto||''};
  $('#nt-perfil-nombre').value=p.nombre||'';$('#nt-perfil-especialidad').value=p.especialidad||'';$('#nt-perfil-bio').value=p.bio||'';
  for(const c of dialogo.querySelectorAll('[data-solo-pro]'))c.hidden=d.rol==='alumno';
+ $('[data-solo-alumno]').hidden=d.rol!=='alumno';$('#nt-perfil-conexion').checked=p.mostrarConexion!==false;
  $('.nt-perfil-error').textContent='';pintarFoto();
  $('#nt-perfil-nombre').oninput=()=>{if(!estado.foto)pintarFoto();};
  dialogo.showModal();$('#nt-perfil-nombre').focus();

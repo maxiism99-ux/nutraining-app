@@ -1,4 +1,6 @@
 // Versión web: barra superior con la cuenta, respaldo, importación y cerrar sesión.
+import './pacientes-ui.js';
+import './modo-agenda.js';
 import {programPatient,saveProgram} from './program-ui.js';
 import {saveFile} from './file-download.js';
 import {icon} from './icons.js';

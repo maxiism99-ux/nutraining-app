@@ -2,6 +2,7 @@
 // Reúne las secciones del menú, cada paciente (su ficha rápida, su nutrición, su entrenamiento y una sesión
 // nueva para él), las acciones frecuentes y la búsqueda en la biblioteca de ejercicios. Escribe un poco,
 // aunque sea con errores o sin tildes, y Enter. Con el campo vacío muestra lo último que usaste.
+import {sinAgenda} from './modo-agenda.js';
 import {icon} from './icons.js';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
@@ -29,7 +30,7 @@ function opciones(q){
   {tipo:'Acción',texto:'Nueva pauta',icono:icon('utensils',{size:16}),hacer:()=>tocar('.office-rail [data-tab="planner"]')},
   {tipo:'Acción',texto:'Abrir mensajes',icono:icon('message-circle',{size:16}),hacer:()=>tocar('#nt-mensajes-abrir')},
   {tipo:'Acción',texto:'Dar acceso a un alumno',icono:icon('graduation-cap',{size:16}),hacer:()=>tocar('#nt-alumnos-abrir')},
-  {tipo:'Acción',texto:'Nueva cita',icono:icon('calendar-days',{size:16}),hacer:()=>document.dispatchEvent(new CustomEvent('nt-abrir-agenda',{detail:{nueva:true}}))},
+  ...sinAgenda()?[]:[{tipo:'Acción',texto:'Nueva cita',icono:icon('calendar-days',{size:16}),hacer:()=>document.dispatchEvent(new CustomEvent('nt-abrir-agenda',{detail:{nueva:true}}))}],
   {tipo:'Acción',texto:'Configuración',icono:icon('sliders-horizontal',{size:16}),hacer:()=>document.dispatchEvent(new CustomEvent('nt-abrir-config'))},
   {tipo:'Acción',texto:'Ayuda y novedades',icono:icon('info',{size:16}),hacer:()=>document.dispatchEvent(new CustomEvent('nt-abrir-config',{detail:{vista:'ayuda'}}))},
   {tipo:'Acción',texto:'Cobros y pagos',icono:icon('wallet',{size:16}),hacer:()=>tocar('.office-rail [data-nt-hub="consulta"]')},
