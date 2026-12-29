@@ -38,7 +38,7 @@
  html.nt-rail-mini .nt-nav-txt{width:0;opacity:0}
  /* Globo con el nombre de la sección al pasar el mouse o con el teclado */
  html.nt-rail-mini .office-rail nav{overflow:visible}
- html.nt-rail-mini .office-rail nav>button::after{content:attr(data-nt-tip);position:absolute;left:calc(100% + 12px);top:50%;z-index:60;padding:6px 10px;border-radius:4px;background:#252724;color:#f3efe6;font-size:12.5px;font-weight:500;white-space:nowrap;pointer-events:none;opacity:0;transform:translate(-4px,-50%);transition:opacity .15s,transform .15s}
+ html.nt-rail-mini .office-rail nav>button::after{content:attr(data-nt-tip);position:absolute;left:calc(100% + 12px);top:50%;z-index:60;padding:6px 10px;border-radius:var(--radio,4px);background:#252724;color:#f3efe6;font-size:12.5px;font-weight:500;white-space:nowrap;pointer-events:none;opacity:0;transform:translate(-4px,-50%);transition:opacity .15s,transform .15s}
  html.nt-rail-mini .office-rail nav>button:hover::after,html.nt-rail-mini .office-rail nav>button:focus-visible::after{opacity:1;transform:translate(0,-50%)}
  :root[data-theme=dark].nt-rail-mini .office-rail nav>button::after{background:#f3efe6;color:#252724}
 }

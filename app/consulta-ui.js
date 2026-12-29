@@ -143,7 +143,7 @@ function pintarResumen(c){
   <ul class="cs-medidores">${DIMENSIONES.map(([d,t,ic])=>{const base=c.activos.filter(p=>c.necesita(p,d)),ok=base.filter(c.cumple[d]).length,pct=base.length?ok/base.length:0,falta=base.length-ok;
    return `<li><button type="button" data-cs-filtro="${d}" ${base.length?'':'disabled'}><span class="cs-medidor-icono" aria-hidden="true">${icon(ic,{size:16})}</span><span class="cs-medidor-txt">${t}</span>
     <span class="cs-medidor-n"><b>${ok}</b> de ${base.length}</span><span class="cs-barra" aria-hidden="true"><i style="width:${(pct*100).toFixed(1)}%"></i></span>
-    <span class="cs-medidor-falta">${falta?`Faltan ${falta}`:base.length?'Completo':'—'}</span></button></li>`;}).join('')}</ul>
+    <span class="cs-medidor-falta${falta||!base.length?'':' es-completo'}">${falta?`Faltan ${falta}`:base.length?'Completo':'—'}</span></button></li>`;}).join('')}</ul>
  </section>`;
 }
 function tablaMeses(){

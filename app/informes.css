@@ -22,5 +22,5 @@
 /* Lectura de bioimpedancia y archivos adjuntos. */
 .ei{display:grid;gap:12px;margin:4px 0 18px}.ei:empty{display:none}.ei-acciones{display:flex;flex-wrap:wrap;gap:8px}.ei .nt-button,[data-cc-compartir] .nt-button,#anthropometry .actions .nt-button{min-height:44px;display:inline-flex;align-items:center;gap:7px}.ei .nt-button:focus-within{outline:2px solid var(--nt-ink);outline-offset:2px}.ei .es-inactivo{opacity:.55;pointer-events:none}
 .ei-dialogo{width:min(1080px,calc(100vw - 24px))}.ei-partes{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}.ei-partes form{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ei-ancho{grid-column:1/-1}.ei-partes form>label:first-child{grid-column:1/-1}
-.ei-vista{max-height:68dvh;overflow:auto;border:1px solid var(--nt-line);border-radius:4px}.ei-vista img{display:block;width:100%}.ei-vista.in-visor{width:auto}
+.ei-vista{max-height:68dvh;overflow:auto;border:1px solid var(--nt-line);border-radius:var(--radio,4px)}.ei-vista img{display:block;width:100%}.ei-vista.in-visor{width:auto}
 @media(max-width:760px){.ei-partes{grid-template-columns:minmax(0,1fr)}.ei-vista{max-height:34dvh}}

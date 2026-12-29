@@ -1,4 +1,5 @@
 // Informes en PDF con la marca del profesional: siempre fondo blanco, su logo, su color y su pie de página.
+import {cifra,FUENTE} from './alimentos-info.js';
 import {metrics,girthSites,inbodyFields,isakKeys,skinSites,siteMean,normalizeMeasurements,comparable,filasComparacion,imcAdulto,cinturaTalla,lecturaAdulto,contextura} from './anthropometry.js';
 export {filasComparacion};
 import {ACENTOS} from './progreso-alumno.js';
@@ -90,8 +91,9 @@ function pauta(h,d){
  moldes.forEach((m,i)=>{h.cabe(200);h.titulo(m.nombre+(m.dias.length&&m.dias.length<7?': '+m.dias.map(x=>DIAS[x].toLowerCase()).join(', '):''));if(!i&&h.img.ejemplo){const s=h.img.ejemplo.scaleToFit(ANCHO,150);h.cabe(s.height+80);h.page.drawImage(h.img.ejemplo,{x:M,y:h.y-s.height,...s});h.y-=s.height+14;}
   h.tabla(['Comida','Porciones','Ejemplo'],m.comidas.map(x=>[x.nombre+(x.horario?'\n'+x.horario:''),x.intercambios.map(g=>num(g.porciones,2)+' P '+g.nombre.toLowerCase()).join('\n')||'-',x.ejemplo||'-']),[1.4,1.6,2.6]);});
  if(p.suplementos?.length){h.titulo('Suplementos');h.tabla(['Suplemento','Dosis','Horario','Nota'],p.suplementos.map(s=>[[s.nombre,s.marca].filter(Boolean).join(' · '),s.dosis,s.horario,s.nota]),[1.5,1.4,1.2,2]);}
- h.nueva();h.texto('Alimentos y equivalencias',{t:18,negra:true,color:h.c.acento});h.texto('Cada fila es 1 porción (1 P). Para media porción usa la mitad.',{color:h.c.gris});
- for(const g of p.grupos){if(!g.alimentos.length)continue;h.titulo(g.nombre+(g.libre?' · a gusto':''),100);h.tabla(g.libre?['Alimento']:['Alimento','Medida casera','Gramos'],g.alimentos.map(a=>g.libre?[a.nombre]:[a.nombre,a.medida,a.gramos===null?'':num(a.gramos,0)+' g']),g.libre?[1]:[2.4,2.2,.8],{derecha:g.libre?[]:[2]});}
+ h.nueva();h.texto('Alimentos y equivalencias',{t:18,negra:true,color:h.c.acento});h.texto('Cada fila es 1 porción (1 P). Para media porción usa la mitad. Los aportes son los propios de cada alimento en esa cantidad; «-» indica que no tenemos el dato.',{color:h.c.gris});
+ for(const g of p.grupos){if(!g.alimentos.length)continue;h.titulo(g.nombre+(g.libre?' · a gusto':''),120);if(g.porque)h.texto(g.porque,{t:9.5,color:h.c.gris});h.tabla(g.libre?['Alimento']:['Alimento','Medida casera','g','kcal','Prot. g','Carb. g','Grasas g'],g.alimentos.map(a=>g.libre?[a.nombre]:[a.nombre,a.medida,a.gramos===null?'':num(a.gramos,0),...[0,1,2,5].map(i=>cifra(a.info?.v?.[i],i)||'-')]),g.libre?[1]:[2.3,2,.7,.7,.8,.8,.9],{derecha:g.libre?[]:[2,3,4,5,6]});}
+ h.texto('Fuente de los aportes: '+FUENTE+', o la ficha del producto. Son aproximados y cambian según marca y preparación.',{t:9,color:h.c.gris});
 }
 function examenes(h,d,{orden}={}){
  const o=d.ordenes.find(x=>x.id===orden)||d.ordenes[0];if(!o)throw new Error('Primero crea una orden de exámenes.');h.nueva();h.texto('Orden de exámenes',{t:20,negra:true,color:h.c.acento});h.datos([['Nombre',d.paciente.nombre],['Fecha',fechaLarga(o.fecha)],['Edad',d.paciente.edad?d.paciente.edad+' años':''],['Motivo',o.motivo.length<=45?o.motivo:'']]);if(o.motivo.length>45){h.texto('Motivo',{t:9,color:h.c.gris,abajo:2});h.texto(o.motivo);}

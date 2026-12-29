@@ -1,0 +1,33 @@
+/* Ficha de un alimento: misma pieza para el profesional y el alumno. */
+.fa-ficha{--fa-tinta:#252724;--fa-suave:#565b52;--fa-linea:rgba(37,39,36,.14);--fa-tinte:rgba(86,96,75,.1);--fa-verde:#48533d;--fa-fondo:rgba(251,248,241,.9);
+ box-sizing:border-box;width:min(520px,calc(100vw - 32px));max-height:min(760px,calc(100dvh - 48px));margin:auto;padding:24px;overflow:auto;overscroll-behavior:contain;border:1px solid rgba(255,255,255,.7);border-radius:26px;color:var(--fa-tinta);background:var(--fa-fondo);-webkit-backdrop-filter:blur(26px) saturate(1.5);backdrop-filter:blur(26px) saturate(1.5);box-shadow:0 24px 60px -18px rgba(37,39,36,.38),inset 0 1px 0 rgba(255,255,255,.8);font-size:16px;line-height:1.5}
+html[data-theme=dark] .fa-ficha{--fa-tinta:#f3efe6;--fa-suave:#bdc2b5;--fa-linea:rgba(243,239,230,.16);--fa-tinte:rgba(199,211,183,.12);--fa-verde:#c7d3b7;--fa-fondo:rgba(40,44,40,.9);border-color:rgba(243,239,230,.18);box-shadow:0 24px 60px -18px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.14)}
+.fa-ficha::backdrop{background:rgba(32,35,33,.42);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+:where(.fa-ficha) :is(h2,h3,p,dl,dd){margin:0}
+.fa-ficha .fa-cab{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.fa-cab h2{font-size:24px;font-weight:500;line-height:1.15;letter-spacing:-.02em;text-wrap:balance;color:inherit}
+.fa-ficha .fa-cab p{margin-top:6px;font-size:14px;color:var(--fa-suave)}
+.fa-ficha .fa-cerrar{display:grid;place-items:center;flex:none;width:44px;height:44px;margin:-8px -8px 0 0;padding:0;border:0;border-radius:50%;background:var(--fa-tinte);color:inherit;cursor:pointer}
+.fa-ficha :is(button,summary):focus-visible{outline:2px solid var(--fa-verde);outline-offset:2px}
+.fa-ficha .fa-cifras{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:22px;padding:16px 0;border-block:1px solid var(--fa-linea)}
+.fa-cifras>div{display:flex;flex-direction:column;gap:2px;padding:0 12px}.fa-cifras>div:first-child{padding-left:0}.fa-cifras>div+div{border-left:1px solid var(--fa-linea)}
+.fa-cifras dt{font-size:13px;color:var(--fa-suave)}
+.fa-cifras dd{font-size:26px;font-weight:500;line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.fa-cifras small{margin-left:3px;font-size:13px;font-weight:500;letter-spacing:0;color:var(--fa-suave)}
+.fa-cifras .fa-sin{font-size:14px;letter-spacing:0;color:var(--fa-suave)}
+.fa-porque{margin-top:22px}.fa-porque h3{font-size:17px;font-weight:600;color:var(--fa-verde)}
+.fa-ficha .fa-porque p{margin-top:8px;font-size:15px;color:var(--fa-suave)}.fa-ficha .fa-porque .fa-propio{font-size:16px;color:var(--fa-tinta)}.fa-porque strong{font-weight:600;color:var(--fa-tinta)}
+.fa-mas{margin-top:18px;border-top:1px solid var(--fa-linea);border-bottom:1px solid var(--fa-linea)}
+.fa-mas summary{display:flex;align-items:center;justify-content:space-between;min-height:48px;font-size:15px;font-weight:600;cursor:pointer;list-style:none;color:inherit}
+.fa-mas summary::-webkit-details-marker{display:none}.fa-mas[open] summary svg{transform:rotate(180deg)}
+.fa-ficha .fa-mas table{width:100%;margin:0 0 10px;border-collapse:collapse;background:none}
+.fa-ficha .fa-mas :is(th,td){padding:7px 0;border:0;border-top:1px solid var(--fa-linea);background:none;font-size:15px;text-align:left;font-weight:500;color:inherit;letter-spacing:0;text-transform:none}
+.fa-ficha .fa-mas td{text-align:right;font-variant-numeric:tabular-nums}.fa-ficha .fa-mas .es-parte th{padding-left:16px;font-weight:400;color:var(--fa-suave)}
+.fa-nota{margin-top:14px!important;font-size:13px;color:var(--fa-suave)}.fa-aviso{margin-top:18px!important;font-size:15px;color:var(--fa-suave)}
+.fa-abrir{display:inline-grid;place-items:center;flex:none;width:44px;height:44px;margin:-6px 0;padding:0;border:0;border-radius:50%;background:none;color:var(--brand-olive,#56604b);cursor:pointer}
+.fa-abrir:hover{background:var(--area-soft,#e5e8dd)}.fa-abrir:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
+html[data-theme=dark] .fa-abrir{color:#c7d3b7}
+.eq-porque{max-width:72ch;margin:2px 4px 12px!important;font-size:15px;line-height:1.5;color:var(--nt-muted,#565b52)}
+@media(max-width:560px){.fa-ficha{width:100vw;max-width:100vw;max-height:88dvh;margin:auto 0 0;padding:22px 20px calc(24px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0}.fa-ficha .fa-cifras{grid-template-columns:1fr 1fr;row-gap:16px}.fa-cifras>div:nth-child(odd){padding-left:0;border-left:0}}
+@media(prefers-reduced-motion:no-preference){.fa-ficha[open]{animation:fa-entra .32s cubic-bezier(.16,1,.3,1)}@keyframes fa-entra{from{opacity:0;transform:translateY(18px)}}}
+@media(prefers-reduced-transparency:reduce){.fa-ficha{--fa-fondo:#fbf8f1;backdrop-filter:none}html[data-theme=dark] .fa-ficha{--fa-fondo:#282c28}}

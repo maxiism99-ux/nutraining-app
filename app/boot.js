@@ -242,6 +242,7 @@ async function abrirApp(session){
  try{
   await import('./app.js');
   await import('./program-studio.js');
+  import('./navegacion.js').then(m=>m.iniciarNavegacion()).catch(e=>console.error(e));
   await import('./patient-picker.js');
   await import('./theme-toggle.js');
   await import('./brand-system.js');

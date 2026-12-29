@@ -5,7 +5,7 @@
    – El selector de pacientes ocupa una sola fila (se desliza), con «Nuevo» primero.
    – «Qué medir y para qué» se pliega: es una guía, no un dato de la toma. */
 html body #profile-overview{display:none}
-html body .consultation-steps{position:sticky;top:var(--nt-pasos-top,76px);z-index:20;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 22px;background:var(--nt-surface,#fbf8f1)}
+html body .consultation-steps{position:sticky;top:var(--nt-pasos-top,76px);z-index:20;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:0 0 22px;background:var(--nt-surface,#fbf8f1)}
 html body .consultation-steps button{font-size:14px!important;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:12px;row-gap:2px;align-items:center;min-height:64px;padding:10px 16px;text-align:left;font-size:14px;font-weight:600;line-height:1.25}
 html body .consultation-steps button>span{grid-row:1/3;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font-size:12.5px;font-variant-numeric:tabular-nums}
 html body .consultation-steps .step-dato{grid-column:2;font-size:13px!important;font-weight:500;color:var(--nt-muted,#63685f);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -25,7 +25,7 @@ html body .nt-quickpick .nt-quickpick-label{order:-3}
 html body .nt-quickpick .nt-quickpick-search{order:-2}
 html body .nt-quickpick .nt-pick-new{order:-1}
 
-html body .measurement-guide{margin:0 0 18px;padding:0;border:1px solid var(--nt-line,#d6d4c9);border-radius:4px;background:var(--nt-surface,#fbf8f1)}
+html body .measurement-guide{margin:0 0 18px;padding:0;border:1px solid var(--nt-line,#d6d4c9);border-radius:var(--radio,4px);background:var(--nt-surface,#fbf8f1)}
 html body .measurement-guide>summary{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;min-height:48px;padding:12px 16px;cursor:pointer;list-style:none}
 html body .measurement-guide>summary::-webkit-details-marker{display:none}
 html body .measurement-guide>summary::before{content:'';align-self:center;width:8px;height:8px;border-right:1.75px solid currentColor;border-bottom:1.75px solid currentColor;transform:rotate(-45deg);transition:transform .15s;color:var(--nt-muted,#63685f)}
@@ -56,7 +56,7 @@ html body .measurement-guide>p{margin-bottom:14px}
    La semana muestra «Lun 7» en cada columna; en el celular los días se apilan (sin desplazarse de lado). */
 html body .nt-vistas .nt-button{display:inline-flex;align-items:center;gap:6px}
 html body .nt-semana-franja{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:0 0 14px;padding:0;list-style:none}
-html body .nt-franja-dia{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;align-items:baseline;column-gap:8px;row-gap:4px;min-height:58px;padding:8px 10px;border:1px solid var(--nt-line,#d6d4c9);border-radius:4px;background:var(--nt-surface,#fbf8f1);color:var(--nt-ink,#252724);text-decoration:none;transition:background-color .15s,border-color .15s}
+html body .nt-franja-dia{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;align-items:baseline;column-gap:8px;row-gap:4px;min-height:58px;padding:8px 10px;border:1px solid var(--nt-line,#d6d4c9);border-radius:var(--radio,4px);background:var(--nt-surface,#fbf8f1);color:var(--nt-ink,#252724);text-decoration:none;transition:background-color .15s,border-color .15s}
 html body .nt-franja-dia:hover{background:var(--nt-raised,#f3efe6)}
 html body .nt-franja-dia:focus-visible{outline:2px solid var(--area-action,#172a3d);outline-offset:2px}
 html body .nt-franja-nombre{font-size:12.5px;color:var(--nt-muted,#63685f)}
@@ -76,14 +76,14 @@ html body .nt-day-name{font-size:13px;font-weight:600;color:var(--nt-muted,#6368
 html body .nt-calendar.week .nt-day.today .nt-day-name{color:var(--nt-ink,#252724)}
 html body .nt-day-label[id],html body .nt-agenda-dia{scroll-margin-top:150px}
 /* Lista por días */
-html body .nt-agenda{border:1px solid var(--nt-line,#d6d4c9);border-radius:4px;background:var(--nt-surface,#fbf8f1)}
+html body .nt-agenda{border:1px solid var(--nt-line,#d6d4c9);border-radius:var(--radio,4px);background:var(--nt-surface,#fbf8f1)}
 html body .nt-agenda-dia{display:grid;grid-template-columns:168px minmax(0,1fr);gap:18px;padding:16px 18px;border-top:1px solid var(--nt-line,#d6d4c9)}
 html body .nt-agenda-dia:first-child{border-top:0}
 html body .nt-agenda-dia.es-hoy{background:var(--area-soft,#e5e8dd)}
 html body .nt-agenda-fecha{display:flex;flex-direction:column;gap:2px;padding-top:6px}
 html body .nt-agenda-fecha b{font-size:15px;font-weight:600;color:var(--nt-ink,#252724)}
 html body .nt-agenda-fecha span{font-size:13px;color:var(--nt-muted,#63685f);font-variant-numeric:tabular-nums}
-html body .nt-agenda-fecha small{align-self:flex-start;margin-top:4px;padding:2px 8px;border-radius:4px;background:var(--nt-ink,#252724);color:var(--nt-surface,#fbf8f1);font-size:11.5px;font-weight:600}
+html body .nt-agenda-fecha small{align-self:flex-start;margin-top:4px;padding:2px 8px;border-radius:var(--radio,4px);background:var(--nt-ink,#252724);color:var(--nt-surface,#fbf8f1);font-size:11.5px;font-weight:600}
 html body .nt-agenda-sesiones{display:grid;gap:8px;min-width:0}
 html body .nt-agenda-libre{margin:0;padding:8px 0 0;font-size:13.5px;color:var(--nt-muted,#63685f)}
 html body .nt-agenda .nt-session{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center}
@@ -137,3 +137,13 @@ html body .nt-session.es-general h3{margin:0!important;font-size:13.5px!importan
 html body .nt-session.es-general .nt-session-type{font-size:12.5px;color:var(--nt-muted)}
 html body .nt-session.es-general :is(.nt-session-tools,.nt-session-grip){display:none!important}
 html body .nt-session.es-general.published .nt-badge{display:none!important}
+#meals .flow-footer{position:static;background:none!important;backdrop-filter:none;border:0;box-shadow:none!important}
+@media(max-width:760px){
+ #pauta-equivalences .equivalence-group table{width:100%;min-width:0;table-layout:fixed}
+ #pauta-equivalences .equivalence-group :is(th,td){padding-inline:4px;overflow-wrap:anywhere}
+ #pauta-equivalences .equivalence-group :is(th,td):first-child{width:46%}
+ #pauta-equivalences .equivalence-group :is(th,td):nth-child(2){width:13%}
+ #pauta-equivalences .equivalence-group :is(th,td):nth-child(4){width:14%;text-align:right}
+ #pauta-equivalences table .alimento-icono{display:none}
+ #pauta-equivalences .eq-alimento{gap:6px}#pauta-equivalences .eq-alimento>span:not(.alimento-icono){flex:1;min-width:0;overflow-wrap:break-word}
+}

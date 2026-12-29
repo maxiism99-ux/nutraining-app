@@ -4,7 +4,7 @@
 #meals :is(.pm,.pm-plegable,.pm-avisos,.pa,.ps,.pr-caja,.pi){margin-bottom:20px}
 .pm{display:grid;gap:18px}
 .pm-moldes{display:flex;flex-wrap:wrap;gap:8px}
-.pm-moldes button{display:grid;gap:2px;align-content:center;min-height:56px;padding:8px 16px;border:1px solid var(--nt-line);border-radius:4px;background:transparent;color:var(--nt-ink);text-align:left;font-size:15px;font-weight:500;cursor:pointer}
+.pm-moldes button{display:grid;gap:2px;align-content:center;min-height:56px;padding:8px 16px;border:1px solid var(--nt-line);border-radius:var(--radio,4px);background:transparent;color:var(--nt-ink);text-align:left;font-size:15px;font-weight:500;cursor:pointer}
 .pm-moldes button span{display:flex;align-items:center;gap:8px}.pm-moldes button i{width:10px;height:10px;border-radius:50%;background:var(--tipo);flex:none}
 .pm-moldes button small{font-size:13px;font-weight:400;color:var(--nt-muted)}
 .pm-moldes button[aria-selected=true]{background:var(--area-soft);border-color:var(--area-action)}
@@ -66,7 +66,7 @@ html body #meal-table .pauta-kcal{color:var(--nt-ink);font-weight:600;font-size:
 .pauta-ver-todos{min-height:28px!important}
 #table-status:not(:empty){font-weight:500}
 /* Sin comidas todavía: solo se ve el paso que falta. */
-#meals.es-vacia>:not(.section-top,#meal-empty,#pauta-ia,#table-status){display:none!important}
+#meals.es-vacia>:not(.consultation-steps,.flow-footer,.section-top,#meal-empty,#pauta-ia,#table-status){display:none!important}
 #meals.es-vacia .section-top .actions>:not(#pauta-plantillas){display:none}
 #meal-empty{padding:28px!important}#meal-empty h2{font-size:22px}#meal-empty button{min-height:48px}#meal-empty button[hidden]{display:none!important}
 #meal-empty.es-urgente{border:1.5px solid var(--warn-ink,#854a37)!important}
