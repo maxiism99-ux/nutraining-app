@@ -269,7 +269,7 @@
 .nt-chat-quien p.es-conectado{color:#2f6b3b!important;font-weight:600}:root[data-theme=dark] .nt-chat-quien p.es-conectado{color:#9adba6!important}
 .nt-chat-filtros{flex:none;display:flex;gap:6px;overflow-x:auto;padding:2px 16px 10px;scrollbar-width:none}.nt-chat-filtros::-webkit-scrollbar{display:none}
 dialog.nt-chat .nt-chat-filtros button{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;margin:0;padding:0 14px;border:1px solid var(--nt-line);border-radius:999px;background:transparent;color:var(--nt-ink);font:inherit;font-size:14px;font-weight:500;cursor:pointer}
-dialog.nt-chat .nt-chat-filtros button[aria-pressed=true]{border-color:transparent;background:#2b3236;color:#fbf8f1}:root[data-theme=dark] dialog.nt-chat .nt-chat-filtros button[aria-pressed=true]{background:#f3efe6;color:#202321}
+dialog.nt-chat .nt-chat-filtros button[aria-pressed=true]{border-color:transparent;background:#172a3d;color:#fbf8f1}:root[data-theme=dark] dialog.nt-chat .nt-chat-filtros button[aria-pressed=true]{background:#f3efe6;color:#202321}
 .nt-chat-filtros button span:empty{display:none}.nt-chat-filtros button span{font-variant-numeric:tabular-nums;font-weight:700}
 .nt-chat-persona.sin-cuenta .nt-chat-foto{opacity:.65}
 div.nt-chat-sin{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}.nt-chat-sin p{flex:1 1 220px;margin:0;font-size:15px}.nt-chat-sin .nt-button{display:inline-flex;align-items:center;gap:8px;min-height:44px}

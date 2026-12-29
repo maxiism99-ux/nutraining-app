@@ -13,14 +13,14 @@ export const pesosNT=n=>'$'+Math.round(n).toString().replace(/\B(?=(\d{3})+$)/g,
 export const ACTIVO={ia:false,google:false,mercadopago:false,recordatorios:false};
 // Cada función: [nombre, para qué sirve, qué clave necesita]. De aquí salen la página de precios y la suscripción de la app.
 const FUNCIONES=[
- {titulo:'Entrenamiento',icono:'dumbbell',puntos:[
+ {titulo:'Entrenamiento',linea:'Planificas la semana y ves la carga de cada persona.',icono:'dumbbell',puntos:[
   ['Programas','Crea un programa con su objetivo y asígnalo a una persona.'],
   ['Planificación semanal','Arma las sesiones en vista de semana, lista o mes.'],
   ['1.689 ejercicios en video','Búscalos en español y agrega los tuyos con su enlace.'],
   ['Plantillas','Guarda una sesión o una semana y úsala con otra persona.'],
   ['Marcas y benchmarks','Registra 1RM, tiempos y WODs de CrossFit para compararlos.'],
   ['Carga y bienestar','Compara la carga de la semana con la habitual y cómo se siente.']]},
- {titulo:'Nutrición',icono:'utensils',puntos:[
+ {titulo:'Nutrición',linea:'De la evaluación a la pauta, con los cálculos hechos.',icono:'utensils',puntos:[
   ['Anamnesis','Parte con una entrevista lista y suma tus propias preguntas.'],
   ['Evaluación corporal','Pliegues, perímetros y bioimpedancia, con sus cálculos hechos.'],
   ['Gasto por tipo de día','Estima cuánto gasta según las sesiones que planificaste.'],
@@ -32,14 +32,14 @@ const FUNCIONES=[
   ['Energía disponible','Te avisa cuando come poco para lo que entrena.'],
   ['Propuesta de pauta con IA','Un borrador de porciones y menú para que lo revises.','ia'],
   ['Lectura de bioimpedancia con IA','Lee la foto o el PDF del informe y completa los valores.','ia']]},
- {titulo:'App de tus alumnos',icono:'smartphone',puntos:[
+ {titulo:'App de tus alumnos',linea:'Ven qué entrenar y qué comer hoy, y te escriben ahí mismo.',icono:'smartphone',puntos:[
   ['Su día','La sesión, la pauta y la próxima cita en una pantalla.'],
   ['Sesiones con video','Ven series, carga y descanso, y anotan cómo les fue.'],
   ['Registro de porciones','Marcan lo que comen y ven cuánto les queda.'],
   ['Progreso','Peso, medidas y días seguidos con registros.'],
   ['Mensajes contigo','Te escriben ahí mismo, también sobre una sesión puntual.'],
   ['Sin costo para ellos','Entran desde el celular, sin instalar ni pagar nada.']]},
- {titulo:'Consulta y cobros',icono:'calendar-days',puntos:[
+ {titulo:'Consulta y cobros',linea:'Agenda, reservas y pagos pendientes en un solo lugar.',icono:'calendar-days',puntos:[
   ['Agenda','Citas, bloqueos y horario de atención en un calendario.'],
   ['Página de reserva','Tus pacientes eligen servicio y hora desde tu enlace.'],
   ['Planes y cobros','Anota qué plan tiene cada persona, qué pagó y qué debe.'],
@@ -48,16 +48,16 @@ const FUNCIONES=[
   ['Recordatorio de citas','Un correo a tu paciente 24 horas antes.','recordatorios'],
   ['Cobro con Mercado Pago','Tus pacientes pagan al reservar, directo a tu cuenta.','mercadopago'],
   ['Google Calendar','Tus citas copiadas y tus horas ocupadas respetadas.','google']]},
- {titulo:'Informes y marca',icono:'file-text',puntos:[
+ {titulo:'Informes y marca',linea:'6 informes en PDF con tu logo, tu color y tu firma.',icono:'file-text',puntos:[
   ['6 informes en PDF','Evaluación, informe clínico, comparación, pauta, exámenes y entrenamiento.'],
   ['Envío por correo','Mándalos desde la ficha. También quedan en la app del alumno.'],
   ['Tu logo, color y firma','En los informes y en la app que ven tus alumnos.'],
   ['Excel y respaldo','Exporta la pauta y descarga todos tus datos cuando quieras.']]},
- {titulo:'Directorio de profesionales',icono:'badge-check',puntos:[
+ {titulo:'Directorio de profesionales',linea:'Tu perfil, a la vista de quien busca con quién atenderse.',icono:'badge-check',puntos:[
   ['Perfil público','Tus servicios y precios, a la vista de quien busca con quién atenderse.'],
   ['Formación acreditada','Revisamos tu título o certificado y tu perfil lleva la insignia.'],
   ['Reseñas verificadas','Solo opina quien tuvo una cita contigo.']]},
- {titulo:'Soporte',icono:'life-buoy',puntos:[
+ {titulo:'Soporte',linea:'Nos escribes desde la app o por WhatsApp.',icono:'life-buoy',puntos:[
   ['Mensajes con NuTraining','Nos escribes desde la app y te respondemos ahí.'],
   ['WhatsApp','Si te acomoda más, nos escribes por ahí.'],
   ['Guías cortas','Cada parte de la app explicada en pocos pasos.']]}

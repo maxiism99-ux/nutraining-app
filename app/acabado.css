@@ -24,7 +24,7 @@ html body #nt-alumno .al-pestanas:has(#al-tab-nutricion[aria-selected=true]) .al
 html body #nt-alumno .al-pestanas:has(:is(#al-tab-controles,#al-tab-mensajes)[aria-selected=true]) .al-pestanas-fondo{background:var(--ch-luz),var(--ch-tierra)!important}
 html body #nt-alumno .al-pestanas:has(:is(#al-tab-nutricion,#al-tab-controles,#al-tab-mensajes)[aria-selected=true]) .al-pestana[aria-selected=true]{color:#fff!important}
 /* Administración: seis datos en filas parejas */
-@media(min-width:1000px){.nt-admin .ad-resumen{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(min-width:1000px){.nt-admin .gs-resumen{grid-template-columns:repeat(6,minmax(0,1fr))}}
 /* Recorrido de entrada: un foco sobre la zona y una tarjeta corta */
 html body dialog.rc{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;overflow:hidden}
 html body dialog.rc::backdrop{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
