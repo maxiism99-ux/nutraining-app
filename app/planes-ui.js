@@ -5,6 +5,8 @@ const WHATSAPP='56981435633',dia=iso=>new Date(iso).toLocaleDateString('es-CL',{
 export const recordado=()=>{try{const v=localStorage.getItem('nt-plan')||'';return planNT(v)?v:'';}catch{return '';}};
 export const recordar=v=>{if(planNT(v))try{localStorage.setItem('nt-plan',v);}catch{}};
 export function textoEstado(s){
+ if(s.eliminada)return ['Tu cuenta está cerrada','Tus datos se conservan por 30 días. Puedes descargar tu respaldo.'];
+ if(s.suspendida)return ['Tu cuenta está suspendida','Tus datos están guardados. Escríbenos y lo vemos contigo.'];
  const p=planNT(s.plan)?.nombre.toLowerCase();
  if(s.estado==='cortesia')return ['Tienes acceso completo','Tu acceso no vence. No necesitas elegir un plan.'];
  if(s.estado==='prueba')return s.dias>0?[s.dias===1?'Te queda 1 día de prueba':`Te quedan ${s.dias} días de prueba`,`Tienes todo incluido hasta el ${dia(s.hasta)}.`]:['Tu prueba terminó','Elige un plan para seguir. Tus datos están guardados.'];
@@ -27,13 +29,22 @@ export async function elegirPlan(id,aviso,boton){
 }
 // Pantalla completa cuando terminó la prueba o el plan.
 export function pantallaPlan(caja,s,{salir,respaldo}){
- const [t,sub]=textoEstado(s);
- caja.innerHTML=`<main class="pl-pantalla"><div class="pl-cab"><h1>${t}</h1><p>${sub} Tus alumnos siguen viendo su plan mientras tanto.</p></div>${tarjetasPlanes(s)}<p class="pl-nota">Precios en pesos chilenos, con IVA incluido. Pacientes y alumnos sin límite.</p>${incluidos()}<div class="pl-pie"><button type="button" class="nt-button subtle" data-pl-revisar>${icon('refresh-cw',{size:18})}Ya pagué, revisar</button><button type="button" class="nt-button subtle" data-pl-respaldo>${icon('download',{size:18})}Descargar mi respaldo</button><button type="button" class="nt-button text" data-pl-salir>Salir</button></div></main>`;
+ const [t,sub]=textoEstado(s),cerrada=s.suspendida||s.eliminada;
+ caja.innerHTML=`<main class="pl-pantalla"><div class="pl-cab"><h1>${t}</h1><p>${sub} Tus alumnos siguen viendo su plan mientras tanto.</p></div>${cerrada?'<p class="pl-aviso" role="status"></p>':`${tarjetasPlanes(s)}<p class="pl-nota">Precios en pesos chilenos, con IVA incluido. Pacientes y alumnos sin límite.</p>`}<section class="pl-soporte" aria-label="Soporte NuTraining" hidden></section>${cerrada?'':incluidos()}<div class="pl-pie"><button type="button" class="nt-button subtle" data-pl-revisar>${icon('refresh-cw',{size:18})}${cerrada?'Revisar mi acceso':'Ya pagué, revisar'}</button><button type="button" class="nt-button subtle" data-pl-respaldo>${icon('download',{size:18})}Descargar mi respaldo</button><button type="button" class="nt-button text" data-pl-salir>Salir</button></div></main>`;
  const aviso=caja.querySelector('.pl-aviso');
- caja.onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+ soporte(caja.querySelector('.pl-soporte'));
+ caja.onclick=async e=>{const b=e.target.closest('button');if(!b||b.type==='submit')return;
   if(b.dataset.plElegir)return elegirPlan(b.dataset.plElegir,aviso,b);if('plSalir' in b.dataset)return salir();
   b.disabled=true;aviso.classList.remove('es-error');
   try{if('plRespaldo' in b.dataset){aviso.textContent='Preparando tu respaldo…';await respaldo();aviso.textContent='Tu respaldo se descargó.';}
-   else{const r=await fetch('/api/suscripcion/verificar',{method:'POST'}),d=await r.json();if(d.suscripcion?.acceso){location.replace(location.pathname);return;}aviso.textContent='Aún no vemos el pago. Puede tardar unos minutos.';}}
+   else{const r=await fetch('/api/suscripcion/verificar',{method:'POST'}),d=await r.json();if(d.suscripcion?.acceso){location.replace(location.pathname);return;}aviso.textContent=cerrada?'Tu cuenta sigue cerrada.':'Aún no vemos el pago. Puede tardar unos minutos.';}}
   catch(x){aviso.textContent='No se pudo completar. Intenta de nuevo.';aviso.classList.add('es-error');}b.disabled=false;};
+}
+// Sin acceso también se puede conversar con NuTraining.
+async function soporte(s){
+ const esc=v=>String(v).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));let d;try{const r=await fetch('/api/soporte');if(!r.ok)return;d=await r.json();}catch{return;}if(!d.disponible)return;
+ const pintar=()=>{s.innerHTML=`<h2>Escríbele a NuTraining</h2>${d.mensajes.length?`<ul>${d.mensajes.slice(-5).map(m=>`<li class="${m.autor==='profesional'?'es-mia':''}">${esc(m.texto)}</li>`).join('')}</ul>`:''}<form novalidate><label class="sr-only" for="pl-texto">Tu mensaje</label><textarea id="pl-texto" maxlength="2000" placeholder="Cuéntanos qué necesitas"></textarea><button type="submit" class="nt-button subtle">${icon('send',{size:18})}Enviar mensaje</button><p role="status"></p></form>`;s.hidden=false;};
+ pintar();fetch('/api/soporte/leido',{method:'POST'}).catch(()=>{});
+ s.onsubmit=async e=>{e.preventDefault();const t=s.querySelector('textarea'),b=s.querySelector('button'),p=s.querySelector('[role=status]');if(!t.value.trim()){t.focus();return;}b.disabled=true;
+  try{const r=await fetch('/api/soporte',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({texto:t.value})}),x=await r.json();if(!r.ok)throw new Error(x.error);d.mensajes.push(x.mensaje);pintar();s.querySelector('[role=status]').textContent='Enviado. Te respondemos aquí y te avisamos por correo.';}catch(x){p.textContent=x.message||'No se pudo enviar. Intenta de nuevo.';b.disabled=false;}};
 }

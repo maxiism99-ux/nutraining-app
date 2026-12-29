@@ -251,15 +251,15 @@ html{scrollbar-color:var(--linea) var(--fondo)}
 body{background:transparent}
 html{background:var(--fondo)}
 body::before{content:"";position:fixed;inset:-10vmax;z-index:-1;pointer-events:none;background:
-  radial-gradient(38vmax 30vmax at 92% 2%,rgb(23 42 61 / .5),transparent 68%),
-  radial-gradient(34vmax 30vmax at 62% 40%,rgb(150 178 214 / .6),transparent 70%),
+  radial-gradient(40vmax 26vmax at 94% -4%,rgb(92 143 196 / .5),transparent 68%),
+  radial-gradient(38vmax 30vmax at 100% 30%,rgb(150 178 214 / .5),transparent 70%),
   radial-gradient(40vmax 34vmax at 4% 96%,rgb(86 96 75 / .55),transparent 68%),
   radial-gradient(30vmax 24vmax at 80% 92%,rgb(154 93 71 / .4),transparent 70%),
   radial-gradient(26vmax 22vmax at 26% 16%,rgb(170 190 150 / .6),transparent 70%),
   var(--fondo)}
 :root[data-theme=dark] body::before{background:
   radial-gradient(38vmax 30vmax at 92% 2%,rgb(90 130 175 / .36),transparent 68%),
-  radial-gradient(34vmax 30vmax at 60% 40%,rgb(60 80 110 / .3),transparent 70%),
+  radial-gradient(38vmax 30vmax at 100% 30%,rgb(60 90 130 / .3),transparent 70%),
   radial-gradient(40vmax 34vmax at 4% 96%,rgb(120 138 100 / .32),transparent 68%),
   radial-gradient(30vmax 24vmax at 78% 92%,rgb(170 100 75 / .24),transparent 70%),
   var(--fondo)}
@@ -348,3 +348,11 @@ body::before{content:"";position:fixed;inset:-10vmax;z-index:-1;pointer-events:n
 @media(max-width:980px){.precios{padding-top:72px}.precios-cabeza,.precios-caja,.precios-dudas{grid-template-columns:minmax(0,1fr)}.precios-hoja{min-height:0}.precios-sub,.precios-dudas{margin-top:52px}}
 @media(max-width:640px){.precios-elige{padding:18px 12px 8px}.precios-elige label{padding:12px;gap:10px}.precios-elige em{display:table;margin:4px 0 0}.precios-hoja{margin:8px;padding:28px 22px}.precios-hoja .boton{width:100%}.precios-incluye{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 20px}}
 @media(max-width:420px){.precios-incluye{grid-template-columns:minmax(0,1fr)}}
+/* Entrada de las páginas interiores: el título llega primero y las secciones aparecen al bajar */
+@media(prefers-reduced-motion:no-preference){
+ @keyframes nt-llega{from{opacity:0;transform:translateY(18px)}}
+ .legal-dentro>h1,.no-encontrada-dentro>*{animation:nt-llega .7s var(--salida) both}.legal-dentro>h1+*{animation:nt-llega .7s .08s var(--salida) both}
+ .no-encontrada-dentro>:nth-child(2){animation-delay:.08s}.no-encontrada-dentro>:nth-child(n+3){animation-delay:.16s}
+ .rec-lista [open]>:not(summary){animation:nt-llega .4s var(--salida) both}
+ @supports (animation-timeline:view()){:is(.nov,.legal-dentro>h2){animation:nt-llega linear both;animation-timeline:view();animation-range:entry 0% entry 90%}}
+}
