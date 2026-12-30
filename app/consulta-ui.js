@@ -23,11 +23,11 @@ const CONTROL_AL_DIA=45;
 
 const hub=document.createElement('section');hub.id='nt-consulta';hub.className='nt-hub nt-consulta';hub.hidden=true;hub.setAttribute('aria-labelledby','nt-consulta-titulo');
 hub.innerHTML=`<div class="nt-hub-cab"><div><h1 id="nt-consulta-titulo">Mi consulta</h1>
- <p class="nt-alumnos-sub">Tus planes, lo que ganas cada mes y lo que le falta a cada cliente.</p></div>
+ <p class="nt-alumnos-sub">Tus planes, lo que ganas cada mes y lo que le falta a cada alumno.</p></div>
  <div class="cs-cab-acciones"></div></div>
 <div class="nt-hub-pestanas" role="tablist" aria-label="Apartados de Mi consulta">
  <button type="button" role="tab" id="cs-tab-resumen" aria-controls="cs-resumen" aria-selected="true" data-cs-vista="resumen">${icon('chart-line',{size:16})}Resumen</button>
- <button type="button" role="tab" id="cs-tab-pacientes" aria-controls="cs-pacientes" aria-selected="false" tabindex="-1" data-cs-vista="pacientes">${icon('users',{size:16})}Clientes<span class="cs-tab-n" data-cs-n="pacientes"></span></button>
+ <button type="button" role="tab" id="cs-tab-pacientes" aria-controls="cs-pacientes" aria-selected="false" tabindex="-1" data-cs-vista="pacientes">${icon('users',{size:16})}Alumnos<span class="cs-tab-n" data-cs-n="pacientes"></span></button>
  <button type="button" role="tab" id="cs-tab-planes" aria-controls="cs-planes" aria-selected="false" tabindex="-1" data-cs-vista="planes">${icon('layers',{size:16})}Planes<span class="cs-tab-n" data-cs-n="planes"></span></button>
  <button type="button" role="tab" id="cs-tab-cobros" aria-controls="cs-cobros" aria-selected="false" tabindex="-1" data-cs-vista="cobros">${icon('wallet',{size:16})}Cobros<span class="cs-tab-n es-alerta" data-cs-n="cobros"></span></button>
 </div>
@@ -92,7 +92,7 @@ function serieMeses(c){
 }
 function grafico(c){
  const meses=serieMeses(c),W=Math.max(320,Math.min(1100,($('#cs-resumen')?.clientWidth||900))),H=W<560?220:260,izq=52,der=12,arriba=16,abajo=30;
- if(!c.mrr&&!meses.some(x=>x.cobrado+x.pendiente+x.proyectado))return `<div class="cs-grafico-vacio"><p>Aún no hay ingresos que mostrar.</p><p>Cuando asignes un plan a tus clientes, aquí verás lo cobrado, lo por cobrar y lo que viene cada mes.</p></div>`;
+ if(!c.mrr&&!meses.some(x=>x.cobrado+x.pendiente+x.proyectado))return `<div class="cs-grafico-vacio"><p>Aún no hay ingresos que mostrar.</p><p>Cuando asignes un plan a tus alumnos, aquí verás lo cobrado, lo por cobrar y lo que viene cada mes.</p></div>`;
  const max=Math.max(1,c.mrr,...meses.map(x=>x.cobrado+x.pendiente+x.proyectado));
  const paso=niceStep(max),tope=Math.ceil(max/paso)*paso,ancho=(W-izq-der)/meses.length,barra=Math.max(8,Math.min(34,ancho*.56));
  const y=v=>arriba+(H-arriba-abajo)*(1-v/tope);
@@ -123,7 +123,7 @@ function pintarResumen(c){
  const metrica=(t,v,sub,cls='')=>`<div class="cs-metrica ${cls}"><span>${t}</span><strong>${v}</strong><small>${sub}</small></div>`;
  $('#cs-resumen').innerHTML=`<section class="cs-hero" aria-label="Ingresos">
   <div class="cs-hero-principal"><span>Ingreso mensual de tus planes</span><strong>${$$(c.mrr)}</strong>
-   <small>${c.subsActivas.length?`${c.subsActivas.length} ${c.subsActivas.length===1?'cliente con plan activo':'clientes con plan activo'} · ${$$(c.promedio)} en promedio`:'Asigna un plan a tus clientes para ver cuánto ganas al mes.'}</small></div>
+   <small>${c.subsActivas.length?`${c.subsActivas.length} ${c.subsActivas.length===1?'alumno con plan activo':'alumnos con plan activo'} · ${$$(c.promedio)} en promedio`:'Asigna un plan a tus alumnos para ver cuánto ganas al mes.'}</small></div>
   <div class="cs-metricas">
    ${metrica(`Cobrado en ${esc(nombreMes(mes,true).split(' ')[0])}`,$$(cobradoMes),anterior?`En ${esc(nombreMes(mesDe(mes+'-01',-1),true).split(' ')[0])}: ${$$(anterior)}`:'sin cobros el mes anterior')}
    ${metrica('Por cobrar',$$(porCobrar),`${(n=>n===1?'1 cobro al día':n+' cobros al día')(pagos.filter(p=>!p.pagado&&p.vence>=hoy()).length)}`)}
@@ -137,8 +137,8 @@ function pintarResumen(c){
   <div class="cs-tabla-graf" hidden>${tablaMeses()}</div>
  </section>
  <section class="cs-panel" aria-labelledby="cs-completa-titulo">
-  <div class="cs-panel-cab"><div><h2 id="cs-completa-titulo">Completa tu consulta</h2><p>${c.activos.length?`De tus ${c.activos.length} clientes activos, cuántos tienen cada cosa al día.`:'Cuando tengas clientes activos, aquí verás qué le falta a cada uno.'}</p></div></div>
-  ${potencial>0?`<button type="button" class="cs-potencial" data-cs-filtro="plan">${icon('trending-up',{size:20})}<span><b>${c.sinPlan.length} ${c.sinPlan.length===1?'cliente activo no tiene':'clientes activos no tienen'} plan.</b> Con un plan de ${$$(c.promedio)} al mes sumarías <b>${$$(potencial)} al mes</b>.</span>${icon('arrow-right',{size:16})}</button>`
+  <div class="cs-panel-cab"><div><h2 id="cs-completa-titulo">Completa tu consulta</h2><p>${c.activos.length?`De tus ${c.activos.length} alumnos activos, cuántos tienen cada cosa al día.`:'Cuando tengas alumnos activos, aquí verás qué le falta a cada uno.'}</p></div></div>
+  ${potencial>0?`<button type="button" class="cs-potencial" data-cs-filtro="plan">${icon('trending-up',{size:20})}<span><b>${c.sinPlan.length} ${c.sinPlan.length===1?'alumno activo no tiene':'alumnos activos no tienen'} plan.</b> Con un plan de ${$$(c.promedio)} al mes sumarías <b>${$$(potencial)} al mes</b>.</span>${icon('arrow-right',{size:16})}</button>`
    :c.activos.length&&!datos.planes.length?`<button type="button" class="cs-potencial" data-cs-ir="planes" data-nuevo-plan>${icon('layers',{size:20})}<span><b>Crea tus planes</b> (mensual, trimestral, con o sin entrenamiento) y asígnalos: así ves cuánto ganas al mes y se generan los cobros solos.</span>${icon('arrow-right',{size:16})}</button>`:''}
   <ul class="cs-medidores">${DIMENSIONES.map(([d,t,ic])=>{const base=c.activos.filter(p=>c.necesita(p,d)),ok=base.filter(c.cumple[d]).length,pct=base.length?ok/base.length:0,falta=base.length-ok;
    return `<li><button type="button" data-cs-filtro="${d}" ${base.length?'':'disabled'}><span class="cs-medidor-icono" aria-hidden="true">${icon(ic,{size:16})}</span><span class="cs-medidor-txt">${t}</span>
@@ -175,10 +175,10 @@ function pintarPacientes(c){
  const fl=filtro==='todos'?p=>p.activo:filtro==='inactivos'?p=>!p.activo:filtro==='falta'?p=>faltantes(p,c).length>0:p=>p.activo&&c.necesita(p,filtro)&&!c.cumple[filtro](p);
  const lista=datos.cartera.filter(fl).sort((a,b)=>faltantes(b,c).length-faltantes(a,c).length||a.nombre.localeCompare(b.nombre,'es'));
  const cuenta=k=>k==='todos'?c.activos.length:k==='inactivos'?datos.cartera.length-c.activos.length:k==='falta'?c.activos.filter(p=>faltantes(p,c).length).length:c.activos.filter(p=>c.necesita(p,k)&&!c.cumple[k](p)).length;
- $('#cs-pacientes').innerHTML=`<div class="nt-hub-herramientas cs-herr"><div class="nt-hub-filtros" role="group" aria-label="Filtrar clientes">${FILTROS.map(([k,t])=>{const n=cuenta(k);return (k==='todos'||n||filtro===k)?`<button type="button" class="nt-hub-chip" data-cs-filtro="${k}" aria-pressed="${filtro===k}">${t} <span>${n}</span></button>`:'';}).join('')}</div></div>
- ${!datos.cartera.length?`<div class="nt-mensajes-vacio">${icon('users',{size:20})}<p><b>Aún no tienes clientes.</b><br>Créalos en Personas y aquí verás su plan, sus cobros y lo que les falta.</p></div>`
- :lista.length?`<div class="cs-tabla-scroll"><table class="cs-tabla cs-cartera"><caption class="sr-only">Clientes y lo que tiene cada uno</caption><thead><tr><th scope="col">Cliente</th><th scope="col">Plan</th><th scope="col">App</th><th scope="col">Último control</th><th scope="col">Pauta</th><th scope="col">Entreno</th></tr></thead><tbody>${lista.map(p=>filaPaciente(p,c)).join('')}</tbody></table></div>`
- :`<div class="nt-mensajes-vacio">${icon('circle-check',{size:20})}<p><b>Nada pendiente aquí.</b><br>Todos tus clientes activos tienen esto al día.</p></div>`}`;
+ $('#cs-pacientes').innerHTML=`<div class="nt-hub-herramientas cs-herr"><div class="nt-hub-filtros" role="group" aria-label="Filtrar alumnos">${FILTROS.map(([k,t])=>{const n=cuenta(k);return (k==='todos'||n||filtro===k)?`<button type="button" class="nt-hub-chip" data-cs-filtro="${k}" aria-pressed="${filtro===k}">${t} <span>${n}</span></button>`:'';}).join('')}</div></div>
+ ${!datos.cartera.length?`<div class="nt-mensajes-vacio">${icon('users',{size:20})}<p><b>Aún no tienes alumnos.</b><br>Créalos en Personas y aquí verás su plan, sus cobros y lo que les falta.</p></div>`
+ :lista.length?`<div class="cs-tabla-scroll"><table class="cs-tabla cs-cartera"><caption class="sr-only">Alumnos y lo que tiene cada uno</caption><thead><tr><th scope="col">Alumno</th><th scope="col">Plan</th><th scope="col">App</th><th scope="col">Último control</th><th scope="col">Pauta</th><th scope="col">Entreno</th></tr></thead><tbody>${lista.map(p=>filaPaciente(p,c)).join('')}</tbody></table></div>`
+ :`<div class="nt-mensajes-vacio">${icon('circle-check',{size:20})}<p><b>Nada pendiente aquí.</b><br>Todos tus alumnos activos tienen esto al día.</p></div>`}`;
 }
 
 // ---------- planes ----------
@@ -189,10 +189,10 @@ function pintarPlanes(c){
   return editandoPlan===p.id?`<li class="cs-plan es-editando">${formPlan(p)}</li>`:`<li class="cs-plan${p.archivado?' es-archivado':''}">
    <div class="cs-plan-nombre"><b>${esc(p.nombre)}</b><small>${esc(SERVICIOS[p.servicio])}${p.archivado?' · archivado':''}</small></div>
    <div class="cs-plan-precio"><b>${$$(p.precio)}</b><small>${PERIODOS[p.periodo][1]}${p.periodo!=='mensual'?` · ${$$(p.mensual)} al mes`:''}</small></div>
-   <div class="cs-plan-uso"><span><b>${n}</b> ${n===1?'paciente':'pacientes'}</span><span class="cs-barra" aria-hidden="true"><i style="width:${(pct*100).toFixed(1)}%"></i></span><small>${aporte?`${$$(aporte)} al mes · ${Math.round(pct*100)}%`:'sin clientes aún'}</small></div>
+   <div class="cs-plan-uso"><span><b>${n}</b> ${n===1?'paciente':'pacientes'}</span><span class="cs-barra" aria-hidden="true"><i style="width:${(pct*100).toFixed(1)}%"></i></span><small>${aporte?`${$$(aporte)} al mes · ${Math.round(pct*100)}%`:'sin alumnos aún'}</small></div>
    <div class="cs-plan-acc">${p.archivado?`<button type="button" class="cs-link" data-desarchivar="${esc(p.id)}">Reactivar</button>`:`<button type="button" class="cs-link" data-editar-plan="${esc(p.id)}">${icon('pencil',{size:14})}Editar</button><button type="button" class="cs-link" data-archivar="${esc(p.id)}">${n?'Archivar':'Borrar'}</button>`}</div></li>`;};
  $('#cs-planes').innerHTML=`<div class="nt-hub-cuerpo"><div class="nt-hub-principal">
-  ${activos.length?`<ul class="cs-planes">${activos.map(fila).join('')}</ul>`:`<div class="nt-mensajes-vacio">${icon('layers',{size:20})}<p><b>Aún no tienes planes.</b><br>Crea lo que ofreces (por ejemplo, un plan mensual de nutrición y entrenamiento) y asígnalo a cada cliente: así ves cuánto ganas al mes y los cobros se generan solos.</p></div>`}
+  ${activos.length?`<ul class="cs-planes">${activos.map(fila).join('')}</ul>`:`<div class="nt-mensajes-vacio">${icon('layers',{size:20})}<p><b>Aún no tienes planes.</b><br>Crea lo que ofreces (por ejemplo, un plan mensual de nutrición y entrenamiento) y asígnalo a cada alumno: así ves cuánto ganas al mes y los cobros se generan solos.</p></div>`}
   ${archivados.length?`<details class="cs-archivados"><summary>${archivados.length} ${archivados.length===1?'plan archivado':'planes archivados'}</summary><ul class="cs-planes">${archivados.map(fila).join('')}</ul></details>`:''}
  </div><aside class="nt-hub-lado"><section class="nt-hub-panel" aria-labelledby="cs-nuevo-plan-t"><h2 id="cs-nuevo-plan-t">Nuevo plan</h2>${formPlan()}</section></aside></div>`;
 }
@@ -238,7 +238,7 @@ let boton=null;
 function montar(){
  if(hub.isConnected)return;
  document.querySelector('main').append(hub);
- const nav=document.querySelector('.office-rail nav'),despues=nav?.querySelector('[data-nt-page="people"]');
+ const nav=document.querySelector('.office-rail nav'),despues=nav?.querySelector('[data-nt-hub="alumnos"]')||nav?.querySelector('[data-nt-page="people"]');
  boton=document.createElement('button');boton.type='button';boton.dataset.ntHub='consulta';boton.innerHTML=`${icon('wallet',{size:20})}Mi consulta`;
  if(despues)despues.after(boton);else nav?.append(boton);
  boton.addEventListener('click',()=>abrirConsulta());
@@ -285,7 +285,7 @@ hub.addEventListener('click',async e=>{
  if(t.dataset.editarPlan){editandoPlan=t.dataset.editarPlan;pintar();$(`#cs-pn-${CSS.escape(editandoPlan)}`)?.focus();return;}
  if(t.dataset.desarchivar)return accion(t,()=>pedir('/api/consulta/planes/'+t.dataset.desarchivar,{method:'PUT',body:JSON.stringify({archivado:false})}),'Plan reactivado.');
  if(t.dataset.archivar){
-  if(t.dataset.confirmar!=='1'){t.dataset.confirmar='1';t.textContent='Confirmar';aviso('Pulsa «Confirmar». Si el plan tiene clientes queda archivado (ellos lo mantienen); si no, se borra.');return;}
+  if(t.dataset.confirmar!=='1'){t.dataset.confirmar='1';t.textContent='Confirmar';aviso('Pulsa «Confirmar». Si el plan tiene alumnos queda archivado (ellos lo mantienen); si no, se borra.');return;}
   return accion(t,async()=>{const r=await pedir('/api/consulta/planes/'+t.dataset.archivar,{method:'DELETE'});aviso(r.archivado?'Plan archivado: ya no se ofrece, pero quienes lo tienen lo mantienen.':'Plan borrado.');});}
 });
 hub.addEventListener('input',e=>{if(e.target.name==='precio'){const d=e.target.value.replace(/\D/g,'');e.target.value=d?Number(d).toLocaleString('es-CL'):'';}});
@@ -299,7 +299,7 @@ hub.addEventListener('submit',async e=>{
  if(!v('nombre').trim()){aviso('Escribe el nombre del plan.',true);f.elements.nombre.focus();return;}
  if(!v('precio').trim()){aviso('Escribe el precio.',true);f.elements.precio.focus();return;}
  const cuerpo=JSON.stringify({nombre:v('nombre'),precio,periodo:v('periodo'),servicio:v('servicio')}),id=f.dataset.planForm;
- return accion(b,async()=>{if(id==='nuevo')await pedir('/api/consulta/planes',{method:'POST',body:cuerpo});else{await pedir('/api/consulta/planes/'+id,{method:'PUT',body:cuerpo});editandoPlan=null;}},id==='nuevo'?'Plan creado. Asígnalo a tus clientes en la lista.':'Plan actualizado.');
+ return accion(b,async()=>{if(id==='nuevo')await pedir('/api/consulta/planes',{method:'POST',body:cuerpo});else{await pedir('/api/consulta/planes/'+id,{method:'PUT',body:cuerpo});editandoPlan=null;}},id==='nuevo'?'Plan creado. Asígnalo a tus alumnos en la lista.':'Plan actualizado.');
 });
 // Tooltip del gráfico: sigue al puntero sobre cada mes.
 hub.addEventListener('pointermove',e=>{

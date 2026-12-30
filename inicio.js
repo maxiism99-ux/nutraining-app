@@ -7,9 +7,7 @@
  // Cada foto tiene su versión clara (src/srcset) y oscura (data-oscuro/data-oscuro-srcset).
  var fotos=[].slice.call(document.querySelectorAll('img[data-oscuro]'));
  fotos.forEach(function(i){i.dataset.claro=i.getAttribute('src');i.dataset.claroSrcset=i.getAttribute('srcset')||'';});
- var fuentes=[].slice.call(document.querySelectorAll('source[data-oscuro-srcset]'));
- fuentes.forEach(function(f){f.dataset.claroSrcset=f.getAttribute('srcset');});
- function pintarFotos(){var o=raiz.dataset.theme==='dark';fuentes.forEach(function(f){f.setAttribute('srcset',o?f.dataset.oscuroSrcset:f.dataset.claroSrcset);});fotos.forEach(function(i){
+ function pintarFotos(){var o=raiz.dataset.theme==='dark';fotos.forEach(function(i){
   var src=o?i.dataset.oscuro:i.dataset.claro,set=o?i.dataset.oscuroSrcset:i.dataset.claroSrcset;
   if(i.getAttribute('src')===src)return;if(set)i.setAttribute('srcset',set);else i.removeAttribute('srcset');i.setAttribute('src',src);});}
  pintarFotos();
@@ -31,6 +29,27 @@
   var vistos=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting&&e.boundingClientRect.top>0)return;e.target.classList.add('visto');vistos.unobserve(e.target);});},{rootMargin:'0px 0px -14% 0px',threshold:0});
   [].forEach.call(document.querySelectorAll('[data-ve],.final'),function(el){vistos.observe(el);});
  }
+
+ // Slides: avanzan solas mientras se ven; esperan con el cursor o el teclado encima y se detienen cuando la persona elige.
+ var CADA=6000;
+ [].forEach.call(document.querySelectorAll('[data-slides]'),function(s){
+  var pista=s.querySelector('.slides-pista'),hojas=[].slice.call(pista.children),puntos=[].slice.call(s.querySelectorAll('[data-ir-a]')),pausa=s.querySelector('[data-pausa]');
+  var n=0,reloj=0,seVe=false,encima=false;
+  s.classList.add('listo');s.querySelector('.slides-pie').hidden=false;s.style.setProperty('--cada',CADA+'ms');pista.tabIndex=0;pista.setAttribute('aria-label',s.getAttribute('aria-label'));
+  function marcar(i){n=i;hojas.forEach(function(h,k){h.classList.toggle('activa',k===i);});puntos.forEach(function(b,k){if(k===i)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');});}
+  function ir(i){i=(i+hojas.length)%hojas.length;var salto=Math.abs(i-n)>1;pista.scrollTo({left:i*pista.clientWidth,behavior:quieto||salto?'instant':'smooth'});marcar(i);andar();}
+  function andar(){clearTimeout(reloj);var va=s.classList.contains('sola')&&seVe&&!encima&&!document.hidden;s.classList.remove('corre');if(!va)return;void s.offsetWidth;s.classList.add('corre');reloj=setTimeout(function(){ir(n+1);},CADA);}
+  function sola(si){s.classList.toggle('sola',si);pausa.setAttribute('aria-label',si?'Pausar':'Reproducir');andar();}
+  marcar(0);sola(!quieto&&puedeVer);
+  var quietud=0;pista.addEventListener('scroll',function(){clearTimeout(quietud);quietud=setTimeout(function(){var i=Math.round(pista.scrollLeft/(pista.clientWidth||1));if(i!==n&&hojas[i]){marcar(i);andar();}},90);},{passive:true});
+  pista.addEventListener('pointerdown',function(e){if(e.pointerType!=='mouse')sola(false);});
+  pista.addEventListener('keydown',function(e){var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){e.preventDefault();sola(false);ir(n+d);}});
+  s.addEventListener('pointerenter',function(e){if(e.pointerType==='mouse'){encima=true;andar();}});s.addEventListener('pointerleave',function(){encima=false;andar();});
+  s.addEventListener('focusin',function(e){if(e.target.matches(':focus-visible')){encima=true;andar();}});s.addEventListener('focusout',function(){encima=false;andar();});
+  s.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b===pausa){var si=!s.classList.contains('sola');if(si)encima=false;sola(si);return;}sola(false);ir(b.dataset.paso?n+Number(b.dataset.paso):Number(b.dataset.irA));});
+  if(puedeVer)new IntersectionObserver(function(es){seVe=es[es.length-1].isIntersecting;if(seVe&&pista.scrollLeft!==n*pista.clientWidth)pista.scrollTo({left:n*pista.clientWidth,behavior:'instant'});andar();},{threshold:.5}).observe(s);
+  document.addEventListener('visibilitychange',andar);window.addEventListener('resize',function(){pista.scrollTo({left:n*pista.clientWidth,behavior:'instant'});});
+ });
 
  // Funciones: un enlace a un área (#nutricion) la deja elegida.
  function elegirArea(id){var r=document.querySelector('.areas [value="'+id+'"]');if(r)r.checked=true;}

@@ -54,7 +54,8 @@ let firmas=new Map(),firmaNutricion='',version=-1,cargando=null,otraVez=false;
 const num=(v,d=1)=>Number(v).toLocaleString('es-CL',{maximumFractionDigits:d});
 const fechaLarga=s=>s?fecha(s).toLocaleDateString('es-CL',{day:'numeric',month:'long',year:'numeric'}):'';
 const mio=crearAppAlumno({h,ico,num,estado:()=>estado,pintar:()=>pintar(),irA:v=>irA(v),avisar:t=>avisar(t),hecha,hoy,mover,lunes,fecha,fechaLarga,diaSemana});
-function irA(vista){if(estado.vista===vista)return;estado.vista=vista;estado.animar=true;if(vista==='nutricion')estado.nutricionNueva=false;try{history.replaceState(null,'',vista==='nutricion'?'#alimentacion':vista==='controles'?'#controles':vista==='mensajes'?'#mensajes':vista==='entreno'?'#entreno':location.pathname+location.search);}catch{}pintar();window.scrollTo({top:0});if(vista==='mensajes'){verMensajes();bajarChat();}}
+const barraAbajo=matchMedia('(max-width:760px)');
+function irA(vista){if(barraAbajo.matches&&(scrollY>0))scrollTo({top:0,behavior:estado.vista===vista&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant'});if(estado.vista===vista)return;estado.vista=vista;estado.animar=true;if(vista==='nutricion')estado.nutricionNueva=false;try{history.replaceState(null,'',vista==='nutricion'?'#alimentacion':vista==='controles'?'#controles':vista==='mensajes'?'#mensajes':vista==='entreno'?'#entreno':location.pathname+location.search);}catch{}pintar();window.scrollTo({top:0});if(vista==='mensajes'){verMensajes();bajarChat();}}
 
 // Un ejercicio con todo a la vista: series, repeticiones, carga, descanso, tempo y esfuerzo; las indicaciones
 // del profesional debajo y, al final, lo que se han dicho sobre este ejercicio (con el botón para escribir).
@@ -499,7 +500,7 @@ function conversacion(){
     m.enviando?null:h('button',{type:'button',class:'al-msj-mas','aria-label':'Responder o eliminar','aria-expanded':abierto?'true':'false',onclick:()=>{estado.acciones=abierto?null:m.id;estado.borrar=null;pintar();}},ico('ellipsis',16))),
    abierto?acciones(m,!suyo):null));
  }
- const area=h('textarea',{id:'al-msj-chat',class:'al-msj al-chat-texto',rows:'1',maxlength:'2000',placeholder:'Escribe a tu profesional…',
+ const area=h('textarea',{id:'al-msj-chat',class:'al-msj al-chat-texto',rows:'1',maxlength:'2000',placeholder:'Escribe un mensaje…',
   oninput:e=>{estado.chat=e.target.value;e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,140)+'px';},
   onkeydown:e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();enviarChat();}}});
  area.value=estado.chat;

@@ -50,7 +50,7 @@ async function hoja(d,titulo,PDFLib){
  h.negrita=negrita;h.normal=normal;return h;
 }
 const metrica=k=>metrics.find(m=>m[0]===k),valor=(r,k)=>Number.isFinite(r?.[k])?num(r[k],['whtr','whr'].includes(k)?2:1)+(metrica(k)[2]?' '+metrica(k)[2]:''):'';
-const ultimo=d=>{const c=d.controles.at(-1);if(!c)throw new Error('Este cliente aún no tiene controles guardados.');return c;};
+const ultimo=d=>{const c=d.controles.at(-1);if(!c)throw new Error('Este alumno aún no tiene controles guardados.');return c;};
 // Líneas de evolución: una por medida, con sus propios límites. Solo une controles medidos con el mismo método.
 function evolucion(h,controles){
  const series=['weight','fatPct','muscle','waist'].map(k=>[k,controles.filter(x=>Number.isFinite(x.result?.[k])&&comparable(controles.at(-1),x,k)).slice(-8)]).filter(s=>s[1].length>1);if(!series.length)return;
@@ -85,7 +85,7 @@ function comparativa(h,d,{desde,hasta}={}){
  if(fs.some(r=>r.dif===null))h.texto('«Otro método»: las dos mediciones usaron ecuaciones o protocolos distintos y no se pueden restar.',{t:9,color:h.c.gris});evolucion(h,l.filter(c=>c.date<=y.date));
 }
 function pauta(h,d){
- const p=d.pauta;if(!p)throw new Error('Este cliente aún no tiene una pauta vigente.');h.portada(p.titulo);h.nueva();h.texto('Tu semana',{t:18,negra:true,color:h.c.acento});const moldes=p.moldes?.length?p.moldes:[{nombre:'Todos los días',dias:[0,1,2,3,4,5,6],...p}];
+ const p=d.pauta;if(!p)throw new Error('Este alumno aún no tiene una pauta vigente.');h.portada(p.titulo);h.nueva();h.texto('Tu semana',{t:18,negra:true,color:h.c.acento});const moldes=p.moldes?.length?p.moldes:[{nombre:'Todos los días',dias:[0,1,2,3,4,5,6],...p}];
  h.tabla(['Día','Pauta','Energía','Carbohidratos','Proteínas','Grasas'],DIAS.map((dia,i)=>{const m=moldes.find(x=>x.dias.includes(i));if(!m)return [dia,'-','','','',''];const g=n=>m.macros.find(x=>x.nombre===n);return [dia,m.nombre,num(m.objetivo??m.energia,0)+' kcal',...['Carbohidratos','Proteínas','Grasas'].map(n=>g(n)?num(g(n).gramos,0)+' g':'')];}),[1.5,2.3,1.4,1.7,1.4,1.1]);
  h.texto('P = porción de intercambio. Elige alternativas del mismo grupo y respeta las porciones de cada comida. Las verduras de libre consumo son a gusto.',{color:h.c.gris});if(p.indicaciones){h.titulo('Indicaciones para ti');h.texto(p.indicaciones);}
  moldes.forEach((m,i)=>{h.cabe(200);h.titulo(m.nombre+(m.dias.length&&m.dias.length<7?': '+m.dias.map(x=>DIAS[x].toLowerCase()).join(', '):''));if(!i&&h.img.ejemplo){const s=h.img.ejemplo.scaleToFit(ANCHO,150);h.cabe(s.height+80);h.page.drawImage(h.img.ejemplo,{x:M,y:h.y-s.height,...s});h.y-=s.height+14;}

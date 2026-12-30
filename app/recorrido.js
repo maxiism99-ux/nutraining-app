@@ -4,12 +4,21 @@ import {icon} from './icons.js';
 const PASOS={
  profesional:[
   ['[data-nt-page=home]','layout-grid','Inicio','Aquí ves tu día: las citas, los mensajes, los pagos vencidos y las pautas por vencer.'],
-  ['[data-nt-page=people]','users','Clientes','Todas tus personas en un lugar. Entra a una para ver su ficha completa.'],
+  ['[data-nt-page=people]','users','Alumnos','Todas tus personas en un lugar. Entra a una para ver su ficha completa.'],
+  ['[data-nt-hub=alumnos]','key-round','Accesos','Invita a tus alumnos a la app y revisa quién ya entró.'],
   ['[data-tab=planner]','utensils','Evaluación y pauta','Registra las medidas, calcula y arma una pauta distinta para cada tipo de día.'],
-  ['[data-nt-page=calendar]','calendar-days','Planificación','Organiza la semana de entrenamiento. Cada cliente ve solo lo que publicas.'],
+  ['[data-nt-page=calendar]','calendar-days','Planificación','Organiza la semana de entrenamiento. Cada alumno ve solo lo que publicas.'],
   ['[data-nt-hub=agenda]','clock','Agenda','Tus horas, tus servicios y una página para que reserven solos.'],
   ['[data-nt-hub=consulta]','wallet','Mi consulta','Tus planes y cobros: quién está al día y quién tiene un pago pendiente.']
  ].map(([s,...r])=>['.office-rail nav '+s,...r]),
+ // En el celular las secciones están en la barra de abajo.
+ movil:[
+  ['0','house','Inicio','Aquí ves tu día: las citas, los mensajes, los pagos vencidos y las pautas por vencer.'],
+  ['1','users','Alumnos','Todas tus personas en un lugar. Entra a una para ver su ficha completa.'],
+  ['2','utensils','Pauta','Registra las medidas, calcula y arma una pauta distinta para cada tipo de día.'],
+  ['3','dumbbell','Entreno','Organiza la semana de entrenamiento. Cada alumno ve solo lo que publicas.'],
+  ['mas','ellipsis','Más','Tu agenda, tus cobros, los accesos a la app y las demás secciones.']
+ ].map(([s,...r])=>[`.nm-barra [data-nm="${s}"]`,...r]),
  alumno:[
   ['#al-tab-inicio','house','Tu día','La sesión, la pauta y la próxima cita, apenas entras.'],
   ['#al-tab-entreno','dumbbell','Tu entrenamiento','La semana completa, con videos. Al terminar, cuentas cómo te fue.'],
@@ -20,7 +29,7 @@ const PASOS={
 const espera=ms=>new Promise(r=>setTimeout(r,ms)),visible=s=>{const e=document.querySelector(s);return e&&e.getClientRects().length?e:null;};
 let abierto=false;
 export async function recorrido(rol,alEmpezar){
- if(abierto)return;abierto=true;
+ if(abierto)return;abierto=true;if(rol==='profesional'&&innerWidth<=760)rol='movil';
  // Espera a que la pantalla esté lista y a que no haya otra ventana abierta.
  for(let i=0;i<240&&(document.documentElement.classList.contains('nt-booting')||document.querySelector('dialog[open]')||!visible(PASOS[rol][0][0]));i++)await espera(500);
  // Algunas secciones del menú se agregan un poco después que el resto.

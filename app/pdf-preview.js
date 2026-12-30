@@ -7,7 +7,7 @@ export function mountPdfPreview(host,bytes){
  let disposed=false,observer=null;const tasks=new Set();
  const ready=(async()=>{
   const pdf=await loading.promise;if(disposed)return;
-  host.replaceChildren();host.className='nt-pdf-pages';host.setAttribute('tabindex','0');host.setAttribute('aria-label','Páginas del PDF del cliente');
+  host.replaceChildren();host.className='nt-pdf-pages';host.setAttribute('tabindex','0');host.setAttribute('aria-label','Páginas del PDF del alumno');
   const pages=[];
   async function show(item){
    if(disposed||item.busy||item.drawn)return;item.busy=true;const turn=++item.turn;

@@ -174,9 +174,9 @@ html.nt-glass:not([data-theme=dark]) #nt-acceso .nt-elegir{--lg-carta:rgb(255 25
 html.nt-glass{--ic-azul:#1d4b7c;--ic-oliva:#4b5e2a;--ic-tierra:#8a4128;--ic-cuerpo:linear-gradient(155deg,rgb(255 255 255 / .7),rgb(255 255 255 / .16) 60%,rgb(255 255 255 / .4));--ic-canto:inset 0 1px 0 #fff,inset 1px 0 0 rgb(255 255 255 / .6),inset 0 -1px 1px rgb(18 54 96 / .16),0 0 0 .5px rgb(18 54 96 / .24),0 6px 12px -6px rgb(18 54 96 / .34)}
 html.nt-glass[data-theme=dark]{--ic-azul:#a9cdf0;--ic-oliva:#c5d99c;--ic-tierra:#f0b39a;--ic-cuerpo:linear-gradient(155deg,rgb(255 255 255 / .2),rgb(255 255 255 / .03) 60%,rgb(255 255 255 / .1));--ic-canto:inset 0 1px 0 rgb(255 255 255 / .36),inset 1px 0 0 rgb(255 255 255 / .12),0 0 0 .5px rgb(255 255 255 / .14),0 8px 14px -8px rgb(0 0 0 / .7)}
 html.nt-glass body{--ic:var(--ic-azul)}
-html.nt-glass body :is(.nt-inicio-icono,.nt-hub-dato-icono,.nt-rapido-squircle,.gs-pend-icono,.nt-chat-sello,.rc-icono,.nt-elegir-icono,.pc-chapa),html.nt-glass body .cf-nav button svg,html.nt-glass body #nt-alumno .al-hoy-tarjeta>svg:first-child{color:var(--ic)!important;background:var(--ic-cuerpo)!important;border-color:transparent!important;box-shadow:var(--ic-canto)!important}
+html.nt-glass body :is(.nt-inicio-icono,.nt-hub-dato-icono,.nt-rapido-squircle,.gs-pend-icono,.nt-chat-sello,.rc-icono,.nt-elegir-icono,.pc-chapa),html.nt-glass body .cf-nav .cf-g-t svg:first-child,html.nt-glass body #nt-alumno .al-hoy-tarjeta>svg:first-child{color:var(--ic)!important;background:var(--ic-cuerpo)!important;border-color:transparent!important;box-shadow:var(--ic-canto)!important}
 html.nt-glass body .nt-rapido-squircle{-webkit-backdrop-filter:var(--vi-lente);backdrop-filter:var(--vi-lente)}
-html.nt-glass body :is(.nt-rapido-app.es-nutricion,.cf-nav>div:nth-child(3),.pc-dato:nth-child(3),.nt-hub-dato:nth-child(4n+3),.al-hoy-tarjeta.es-pauta,.gs-ingreso),html.nt-glass body[data-brand-area=nutrition] .nt-inicio-icono{--ic:var(--ic-oliva)}
+html.nt-glass body :is(.nt-rapido-app.es-nutricion,.cf-g.es-oliva,.pc-dato:nth-child(3),.nt-hub-dato:nth-child(4n+3),.al-hoy-tarjeta.es-pauta,.gs-ingreso),html.nt-glass body[data-brand-area=nutrition] .nt-inicio-icono{--ic:var(--ic-oliva)}
 html.nt-glass body :is(.nt-rapido-app:is(.es-consulta,.es-cuenta),.cf-nav>div:nth-child(2),.pc-dato:nth-child(2),.nt-hub-dato:is(.es-alerta,:nth-child(4n+2)),.gs-pendiente.es-mal,.al-hoy-tarjeta:not(.es-entreno,.es-pauta)){--ic:var(--ic-tierra)}
 html.nt-glass body .office-rail nav>button.active svg{color:#fff!important;border-radius:3px;background:rgb(255 255 255 / .16)!important;box-shadow:0 0 0 5px rgb(255 255 255 / .16),0 0 0 5.5px rgb(255 255 255 / .34),0 -1px 0 5px rgb(255 255 255 / .3)!important}
 html.nt-glass body #nt-alumno .al-pestanas:has(:is(#al-x,[role=tab])[aria-selected=true]) .al-pestanas-fondo{background:var(--ch-luz),#1d3a57!important}html.nt-glass[data-theme=dark] body #nt-alumno .al-pestanas:has(:is(#al-x,[role=tab])[aria-selected=true]) .al-pestanas-fondo{background:var(--ch-luz),#35597f!important}
@@ -255,3 +255,24 @@ html.nt-glass body :is(.nt-acceso-marco,.nt-elegir){animation-fill-mode:backward
 html.nt-glass body :is(.nt-mas-menu,.pc-menu,.nt-exportar-lista,.al-menu-lista):not(#x){background:#f6f9fd!important}html.nt-glass[data-theme=dark] body :is(.nt-mas-menu,.pc-menu,.nt-exportar-lista,.al-menu-lista):not(#x){background:#22344a!important}
 /* La tira de días va directo sobre el fondo: letra con más tinta para que las líneas no le resten contraste */
 html.nt-glass[data-theme=dark] body .al-tira button:not([aria-pressed=true],[aria-selected=true],[aria-current]) .al-tira-sem{color:#eef2f6}html.nt-glass:not([data-theme=dark]) body .al-tira button:not([aria-pressed=true],[aria-selected=true],[aria-current]) .al-tira-sem{color:#25303b}
+
+/* ---------- Cristal más marcado en claro ----------
+   El cuerpo deja ver más el fondo, lo de atrás se desenfoca y satura más, y el canto lleva un filo de luz entero con su sombra. */
+html.nt-glass:not([data-theme=dark]),html.nt-glass:not([data-theme=dark]) body{
+ --vi-lente:blur(20px) saturate(150%) brightness(1.02);--vi-cuerpo:linear-gradient(158deg,rgb(255 255 255 / .58),rgb(255 255 255 / .22) 44%,rgb(255 255 255 / .36));--vi-borde:.92;--vi-fondo:.44;--vi-brillo:.62;--vi-carga:.17;--vi-luz:.6;
+ --vi-filo:inset 0 2px 1px rgb(255 255 255),inset 2px 0 1.5px rgb(255 255 255 / .75),inset -1px 0 1px rgb(255 255 255 / .5),inset 0 0 26px rgb(255 255 255 / .46);
+ --lg-sombra:0 0 0 .5px rgb(18 54 96 / .26),0 1px 2px rgb(18 44 74 / .1),0 10px 20px -10px rgb(18 54 96 / .24),0 32px 50px -28px rgb(18 54 96 / .55)}
+/* ---------- Íconos finos ----------
+   Trazo delgado y del mismo peso en toda la app; las chapas son gotas más chicas del mismo cristal, con tinte suave. */
+html.nt-glass body svg.nt-icon{stroke-width:1.5}html.nt-glass body svg.nt-icon:is([width="22"],[width="24"],[width="26"],[width="28"]){stroke-width:1.35}
+html.nt-glass:not([data-theme=dark]){--ic-azul:#33618f;--ic-oliva:#586d33;--ic-tierra:#96523a;--ic-cuerpo:radial-gradient(90% 60% at 28% 8%,rgb(255 255 255 / .85),transparent 70%),linear-gradient(155deg,rgb(255 255 255 / .42),rgb(255 255 255 / .06) 58%,rgb(255 255 255 / .3));--ic-canto:inset 0 1.5px .5px #fff,inset 1px 0 .5px rgb(255 255 255 / .8),inset 0 -1.5px 1px rgb(255 255 255 / .55),0 0 0 .5px rgb(18 54 96 / .3),0 5px 10px -5px rgb(18 54 96 / .36)}
+html.nt-glass[data-theme=dark]{--ic-cuerpo:linear-gradient(155deg,rgb(255 255 255 / .16),rgb(255 255 255 / .02) 60%,rgb(255 255 255 / .08))}
+html.nt-glass body .nt-rapido-squircle{width:50px;height:50px;border-radius:16px}html.nt-glass body .nt-rapido-squircle svg{width:21px;height:21px}
+html.nt-glass body :is(.nt-inicio-icono,.nt-hub-dato-icono,.gs-pend-icono){width:32px;height:32px;border-radius:11px!important}html.nt-glass body :is(.nt-inicio-icono,.nt-hub-dato-icono,.gs-pend-icono) svg{width:16px;height:16px}
+html.nt-glass body .cf-nav .cf-g-t svg:first-child{box-sizing:content-box;flex:none;width:15px;height:15px;padding:6px;border-radius:9px}
+html.nt-glass body #nt-alumno .al-hoy-tarjeta>svg:first-child{box-sizing:border-box}
+html.nt-glass:not([data-theme=dark]) .nt-hub .gs-filtros .nt-hub-chip[aria-pressed=true]{background:#1d3a57;color:#fff!important}
+/* Tramos de una lista larga y días con muchas sesiones */
+.nt-tramo{display:flex;justify-content:center;grid-column:1/-1;list-style:none;border:0!important}tr.nt-tramo{display:table-row}tr.nt-tramo td{text-align:center}.nt-dia-mas{width:100%;min-height:44px}
+/* Las filas fuera de pantalla no se calculan ni se pintan */
+html body :is(.nt-persona,.gs-persona,.gs-alumno){content-visibility:auto;contain-intrinsic-size:auto 72px}html body :is(.nt-persona,.gs-alumno,.gs-persona):is(:has([open]),:focus-within){content-visibility:visible}

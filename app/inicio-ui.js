@@ -17,7 +17,7 @@ function grafico(){
  <ul class="ni-barras">${datos.meses.map(m=>{const n=m.iniciales+m.controles,d=`${m.controles} ${m.controles===1?'control':'controles'} y ${m.iniciales} ${m.iniciales===1?'primera evaluación':'primeras evaluaciones'}`;return `<li tabindex="0" aria-label="${esc(mesDe(m.mes,'long'))}: ${d}"><span class="ni-globo" aria-hidden="true">${d}</span><b aria-hidden="true">${n||''}</b><span class="ni-pila" aria-hidden="true" style="height:${n/tope*100}%">${m.iniciales?`<i class="es-inicial" style="flex:${m.iniciales}"></i>`:''}${m.controles?`<i class="es-control" style="flex:${m.controles}"></i>`:''}</span><small aria-hidden="true">${esc(mesDe(m.mes))}</small></li>`;}).join('')}</ul>`;
 }
 function objetivos(){
- const l=datos.objetivos,tope=l[0]?.n||1;if(!l.length)return nada('Regístralo en la anamnesis de cada cliente y aquí verás qué busca tu consulta.');
+ const l=datos.objetivos,tope=l[0]?.n||1;if(!l.length)return nada('Regístralo en la anamnesis de cada alumno y aquí verás qué busca tu consulta.');
  return `<ul class="ni-objetivos">${l.slice(0,6).map(o=>`<li><span>${esc(o.nombre)}</span><b>${o.n}</b><i aria-hidden="true"><i style="width:${o.n/tope*100}%"></i></i></li>`).join('')}</ul>${datos.sinObjetivo?`<p class="ni-nota">${datos.sinObjetivo} sin objetivo registrado.</p>`:''}`;
 }
 function pintar(){
@@ -28,7 +28,7 @@ function pintar(){
  const html=(sinAgenda()||citas&&!citas.length?'':tarjeta('citas','Citas de hoy',citas===null?nada('No se pudo cargar tu agenda.'):`<ul>${citas.slice(0,TOPE).map(c=>`<li><button type="button" class="ni-fila ni-cita" data-ir="hub:agenda"><time>${esc(c.hora)}</time><span><b>${esc(c.nombre)}</b><small>${esc(c.servicio)}${['pendiente','esperando'].includes(c.pago)?' · '+PAGOS[c.pago].toLowerCase():''}</small></span></button></li>`).join('')}</ul>`,'<button type="button" class="nt-button text" data-ir="hub:agenda">Ver agenda</button>'))
  +(atender.length?tarjeta('atender','Por atender',`<ul>${atender.slice(0,TOPE).join('')}</ul>`,mas(atender.length,'data-ir="page:people" data-filtro-clientes="atender"')):'')
  +(d.cumpleanos.length?tarjeta('cumple','Cumpleaños',`<ul>${d.cumpleanos.slice(0,TOPE).map(p=>persona(p,`${p.en===0?'Hoy':p.en===1?'Mañana':new Date(p.fecha+'T12:00:00').toLocaleDateString('es-CL',{weekday:'long',day:'numeric'})} cumple ${p.anos}`,`<button type="button" class="nt-button text" data-ni-saludo="${esc(p.id)}" aria-label="Saludar a ${esc(p.nombre)}">Saludar</button>`)).join('')}</ul>`):'');
- const cifras=`<details class="ni-estadisticas"><summary>Estadísticas de tu consulta${icon('chevron-down',{size:18})}</summary><div class="ni-rejilla es-dos">${tarjeta('meses','Evaluaciones por mes',grafico())}${tarjeta('objetivos','Objetivos de tus clientes',objetivos())}</div></details>`;
+ const cifras=`<details class="ni-estadisticas"><summary>Estadísticas de tu consulta${icon('chevron-down',{size:18})}</summary><div class="ni-rejilla es-dos">${tarjeta('meses','Evaluaciones por mes',grafico())}${tarjeta('objetivos','Objetivos de tus alumnos',objetivos())}</div></details>`;
  for(const [c,h] of [[s,html],[document.querySelector('[data-rapido-cifras]'),cifras]])if(c&&c.dataset.html!==h){c.dataset.html=h;c.innerHTML=h;}
 }
 async function cargar(){

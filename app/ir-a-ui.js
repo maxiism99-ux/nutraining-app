@@ -9,7 +9,7 @@ const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(
 const mac=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent);
 const espera=ms=>new Promise(r=>setTimeout(r,ms));
 let pacientes=[];
-// Las fichas las entrega la lista de Clientes, siempre al día (también las recién agregadas).
+// Las fichas las entrega la lista de Alumnos, siempre al día (también las recién agregadas).
 async function cargarPacientes(){const l=window.ntFichas?.();if(l?.length){pacientes=l;return;}try{const r=await fetch('/api/anthro/patients');if(r.ok)pacientes=((await r.json()).patients||[]).filter(p=>p?.name);}catch{}}
 // Pacientes que se abrieron hace poco: los usa también el Inicio.
 export function recordarPaciente(id){if(!id)return;try{const l=JSON.parse(localStorage.getItem('nt-rapido-recientes'))||[];localStorage.setItem('nt-rapido-recientes',JSON.stringify([id,...l.filter(x=>x!==id)].slice(0,8)));}catch{}}
@@ -24,13 +24,13 @@ async function nuevaSesionAqui(desde=null){await cargarPacientes();if(pacientes.
 async function buscarEjercicio(q){tocar('.office-rail [data-nt-page="library"]');for(let i=0;i<30;i++){const c=document.querySelector('main #nt-search');if(c){c.value=q;c.dispatchEvent(new Event('input',{bubbles:true}));c.focus();return;}await espera(100);}}
 
 function opciones(q){
- const nav=[...document.querySelectorAll('.office-rail nav button')].filter(b=>b.offsetParent!==null||b.dataset.ntPage==='trash'||b.dataset.tab==='meals').map(b=>({tipo:'Pantalla',texto:(b.querySelector('.nt-nav-txt')||b).textContent.trim(),icono:b.querySelector('svg')?.outerHTML||icon('arrow-right',{size:16}),hacer:()=>b.click()})).filter(o=>o.texto);
+ const nav=[...document.querySelectorAll('.office-rail nav button')].filter(b=>getComputedStyle(b).display!=='none'&&!b.hidden||b.dataset.ntPage==='trash'||b.dataset.tab==='meals').map(b=>({tipo:'Pantalla',texto:(b.querySelector('.nt-nav-txt')||b).textContent.trim(),icono:b.querySelector('svg')?.outerHTML||icon('arrow-right',{size:16}),hacer:()=>b.click()})).filter(o=>o.texto);
  const acc=[
-  {tipo:'Acción',texto:'Nuevo cliente',icono:icon('plus',{size:16}),hacer:async()=>{tocar('.office-rail [data-nt-page="people"]');for(let i=0;i<30;i++){const b=document.querySelector('main [data-nt="new-person"]');if(b){b.click();return;}await espera(100);}}},
+  {tipo:'Acción',texto:'Nuevo alumno',icono:icon('plus',{size:16}),hacer:async()=>{tocar('.office-rail [data-nt-page="people"]');for(let i=0;i<30;i++){const b=document.querySelector('main [data-nt="new-person"]');if(b){b.click();return;}await espera(100);}}},
   {tipo:'Acción',texto:'Nueva sesión',icono:icon('calendar-days',{size:16}),hacer:()=>nuevaSesionAqui()},
   {tipo:'Acción',texto:'Nueva pauta',icono:icon('utensils',{size:16}),hacer:()=>tocar('.office-rail [data-tab="planner"]')},
   {tipo:'Acción',texto:'Abrir mensajes',icono:icon('message-circle',{size:16}),hacer:()=>tocar('#nt-mensajes-abrir')},
-  {tipo:'Acción',texto:'Invitar a un cliente a la app',icono:icon('smartphone',{size:16}),hacer:async()=>(await import('./alumnos-ui.js')).darAccesoA('')},
+  {tipo:'Acción',texto:'Invitar a un alumno a la app',icono:icon('smartphone',{size:16}),hacer:async()=>(await import('./alumnos-ui.js')).darAccesoA('')},
   ...sinAgenda()?[]:[{tipo:'Acción',texto:'Nueva cita',icono:icon('calendar-days',{size:16}),hacer:()=>document.dispatchEvent(new CustomEvent('nt-abrir-agenda',{detail:{nueva:true}}))}],
   {tipo:'Acción',texto:'Configuración',icono:icon('sliders-horizontal',{size:16}),hacer:()=>document.dispatchEvent(new CustomEvent('nt-abrir-config'))},
   {tipo:'Acción',texto:'Ayuda y novedades',icono:icon('info',{size:16}),hacer:()=>document.dispatchEvent(new CustomEvent('nt-abrir-config',{detail:{vista:'ayuda'}}))},
@@ -39,9 +39,9 @@ function opciones(q){
   {tipo:'Acción',texto:'Descargar respaldo',icono:icon('download',{size:16}),hacer:()=>tocar('#desktop-backup')},
  ];
  const per=pacientes.flatMap(p=>[
-  {tipo:'Cliente',texto:p.name,icono:icon('user-round',{size:16}),hacer:async()=>{recordarPaciente(p.id);(await import('./vista-rapida-ui.js')).abrirVistaRapida(p.id,p.name);}},
-  {tipo:'Cliente · nutrición',texto:p.name,icono:icon('utensils',{size:16}),hacer:()=>{recordarPaciente(p.id);import('./alumnos-ui.js').then(m=>m.ir('nutricion',p.id));}},
-  {tipo:'Cliente · entrenamiento',texto:p.name,icono:icon('dumbbell',{size:16}),hacer:()=>{recordarPaciente(p.id);enPlanificacion(p.id);}},
+  {tipo:'Alumno',texto:p.name,icono:icon('user-round',{size:16}),hacer:async()=>{recordarPaciente(p.id);(await import('./vista-rapida-ui.js')).abrirVistaRapida(p.id,p.name);}},
+  {tipo:'Alumno · nutrición',texto:p.name,icono:icon('utensils',{size:16}),hacer:()=>{recordarPaciente(p.id);import('./alumnos-ui.js').then(m=>m.ir('nutricion',p.id));}},
+  {tipo:'Alumno · entrenamiento',texto:p.name,icono:icon('dumbbell',{size:16}),hacer:()=>{recordarPaciente(p.id);enPlanificacion(p.id);}},
   {tipo:'Acción',texto:'Nueva sesión para '+p.name,icono:icon('plus',{size:16}),hacer:()=>{recordarPaciente(p.id);nuevaSesion(p.id);}},
  ]);
  const ej=q.length>=3?[{tipo:'Ejercicios',texto:`Buscar «${q}» en ejercicios`,icono:icon('dumbbell',{size:16}),hacer:()=>buscarEjercicio(q),sinRecordar:true,siempre:true}]:[];
@@ -52,11 +52,11 @@ function cerca(a,b){if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,d=
 function puntaje(o,q){if(o.siempre)return .5;if(!q)return 1;const t=norm(o.texto+' '+o.tipo),ws=t.split(' ');let s=0;for(const w of q.split(' ')){let v=0;for(const x of ws){if(x===w)v=Math.max(v,3);else if(x.startsWith(w))v=Math.max(v,2);else if(w.length>=4&&(cerca(w,x)||cerca(w,x.slice(0,w.length))))v=Math.max(v,1);}if(!v)return 0;s+=v;}if(norm(o.texto).startsWith(q))s+=3;return s;}
 
 const dlg=document.createElement('dialog');dlg.className='nt-ir-a';dlg.setAttribute('aria-label','Ir a');
-dlg.innerHTML=`<div class="nt-ir-a-caja"><label class="nt-ir-a-campo">${icon('search',{size:18})}<input type="text" role="combobox" aria-expanded="true" aria-controls="nt-ir-a-lista" aria-autocomplete="list" aria-label="Buscar cliente, pantalla o acción" placeholder="Buscar cliente, pantalla o acción…" autocomplete="off" spellcheck="false"></label><ul id="nt-ir-a-lista" role="listbox" aria-label="Resultados"></ul><p class="nt-ir-a-pie"><span><kbd>↑</kbd><kbd>↓</kbd> elegir</span><span><kbd>Enter</kbd> abrir</span><span><kbd>Esc</kbd> cerrar</span></p></div>`;
+dlg.innerHTML=`<div class="nt-ir-a-caja"><label class="nt-ir-a-campo">${icon('search',{size:18})}<input type="text" role="combobox" aria-expanded="true" aria-controls="nt-ir-a-lista" aria-autocomplete="list" aria-label="Buscar alumno, pantalla o acción" placeholder="Buscar alumno, pantalla o acción…" autocomplete="off" spellcheck="false"></label><ul id="nt-ir-a-lista" role="listbox" aria-label="Resultados"></ul><p class="nt-ir-a-pie"><span><kbd>↑</kbd><kbd>↓</kbd> elegir</span><span><kbd>Enter</kbd> abrir</span><span><kbd>Esc</kbd> cerrar</span></p></div>`;
 document.body.append(dlg);
 const campo=dlg.querySelector('input'),lista=dlg.querySelector('ul');let vistas=[],sel=0,titulo='';
 function pintar(){const texto=campo.value.trim(),q=norm(texto),todas=opciones(texto);
- if(!q){const u=usados(),rec=u.map(k=>todas.find(o=>clave(o)===k)).filter(Boolean);vistas=[...rec,...todas.filter(o=>!rec.includes(o)&&o.tipo!=='Cliente · nutrición'&&o.tipo!=='Cliente · entrenamiento'&&!o.texto.startsWith('Nueva sesión para'))].slice(0,12);titulo=rec.length?rec.length:0;}
+ if(!q){const u=usados(),rec=u.map(k=>todas.find(o=>clave(o)===k)).filter(Boolean);vistas=[...rec,...todas.filter(o=>!rec.includes(o)&&o.tipo!=='Alumno · nutrición'&&o.tipo!=='Alumno · entrenamiento'&&!o.texto.startsWith('Nueva sesión para'))].slice(0,12);titulo=rec.length?rec.length:0;}
  else{vistas=todas.map(o=>({o,s:puntaje(o,q)})).filter(x=>x.s).sort((a,b)=>b.s-a.s).slice(0,12).map(x=>x.o);titulo=0;}
  sel=Math.min(sel,Math.max(0,vistas.length-1));
  lista.innerHTML=vistas.length?vistas.map((o,i)=>`${i===0&&titulo?'<li class="nt-ir-a-grupo" role="presentation">Recientes</li>':''}${i===titulo&&titulo?'<li class="nt-ir-a-grupo" role="presentation">Todo</li>':''}<li id="nt-ir-a-${i}" role="option" aria-selected="${i===sel}" data-i="${i}">${o.icono}<span>${esc(o.texto)}</span><small>${esc(o.tipo)}</small></li>`).join(''):'<li class="nt-ir-a-vacio" role="option" aria-disabled="true">Nada con ese nombre. Prueba con otra palabra.</li>';

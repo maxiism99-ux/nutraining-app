@@ -118,7 +118,7 @@ export const factoresRpe=[.7,.75,.8,.85,.9,.95,1,1.1,1.15,1.2]; // RPE 1 a 10
 export function factorRpe(rpe,factores=factoresRpe){if(!finito(rpe)||Number(rpe)<1)return 1;const v=Number(factores[Math.min(10,Math.round(Number(rpe)))-1]);return Number.isFinite(v)&&v>0?v:1;}
 /* Gasto de una sesión. `total` es MET × kg × horas. `neto` descuenta 1 MET, porque el reposo de esos minutos
    ya está en el gasto base del día: es lo que se suma al día y lo que usa la energía disponible.
-   Las kcal del reloj del cliente mandan; las corregidas por el profesional, aún más. */
+   Las kcal del reloj del alumno mandan; las corregidas por el profesional, aún más. */
 export function gastoSesion(s,peso,{rpe='',minutos='',reloj='',corregido='',factores}={}){
  const kg=Number(peso)||0,partes=partesSesion(s),plan=sumar(partes.map(p=>p.minutos)),reales=finito(minutos)&&Number(minutos)>0?Number(minutos):plan,escala=plan?reales/plan:0,f=factorRpe(rpe,factores);
  const detalle=partes.map(p=>({...p,minutos:r1(p.minutos*escala),kcal:p.met*f*kg*p.minutos*escala/60}));
@@ -199,7 +199,7 @@ export function validarEnergia(raw){
 }
 export const estiloTipo=(e,id)=>{const t=tipoDia(id),v=e?.tipos?.[id]||{};return {...t,nombre:v.nombre||t.nombre,color:v.color||t.color,cho:v.cho||t.cho};};
 /* Semana de gasto. persona: {peso, talla, edad, sexo, mlg}. sesiones: las publicadas o completadas del alumno.
-   reportes: lo que anotó el cliente, por id de sesión ({rpe, minutos, reloj}). */
+   reportes: lo que anotó el alumno, por id de sesión ({rpe, minutos, reloj}). */
 export function semanaGasto(energia,persona,sesiones=[],reportes={},hoy=''){
  const e=energia,kg=pesoCalculo(e.peso,persona.peso,persona.talla),basal=tmb(e.formula,{...persona,peso:kg});
  if(!Number.isFinite(basal)||basal<=0)return {error:['cunningham','katch'].includes(e.formula)?'Esta fórmula necesita la masa libre de grasa. Completa una evaluación corporal o elige otra.':'Completa peso, estatura y edad para calcular el gasto.',dias:[]};

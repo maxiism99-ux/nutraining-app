@@ -17,11 +17,11 @@ bar.innerHTML=`<button id="nt-mensajes-abrir" class="nt-alumnos-boton" type="but
 <div class="nt-cuenta-lista"><p>Sesión iniciada como<b>${esc(window.ntCuenta?.perfil?.nombre||correo)}</b>${window.ntCuenta?.perfil?.nombre?`<small>${esc(correo)}</small>`:''}</p>
 <button id="nt-mi-perfil" type="button">${icon('user-round',{size:16})}Mi perfil y foto</button>
 ${window.ntCuenta?.admin?`<button id="nt-abrir-admin" type="button">${icon('shield',{size:16})}Administración</button>`:''}
-<form class="nt-consulta-nombre" novalidate><label for="nt-consulta-nombre">Nombre de tu consulta <small>(lo ven tus clientes)</small></label><div><input id="nt-consulta-nombre" maxlength="80" autocomplete="organization" placeholder="Ej.: Nutrición y Movimiento"><button type="submit">Guardar</button></div><span class="nt-consulta-aviso" role="status"></span></form>
+<form class="nt-consulta-nombre" novalidate><label for="nt-consulta-nombre">Nombre de tu consulta <small>(lo ven tus alumnos)</small></label><div><input id="nt-consulta-nombre" maxlength="80" autocomplete="organization" placeholder="Ej.: Nutrición y Movimiento"><button type="submit">Guardar</button></div><span class="nt-consulta-aviso" role="status"></span></form>
 <button id="nt-instalar-app" type="button" hidden>${icon('download',{size:16})}Instalar la app</button>
 <button id="desktop-backup" type="button">${icon('download',{size:16})}Crear respaldo</button>
 <button id="desktop-import" type="button">${icon('upload',{size:16})}Importar respaldo</button>
-${window.ntCuenta?.tambienAlumno?`<button type="button" onclick="window.ntCambiarPerfil('alumno')">${icon('graduation-cap',{size:16})}Ver mi plan de cliente</button>`:''}
+${window.ntCuenta?.tambienAlumno?`<button type="button" onclick="window.ntCambiarPerfil('alumno')">${icon('graduation-cap',{size:16})}Ver mi plan de alumno</button>`:''}
 <button id="nt-salir" type="button" class="nt-cuenta-salir">${icon('log-out',{size:16})}Cerrar sesión</button></div></details>`;
 document.querySelector('main').prepend(bar);
 // El botón de modo claro/oscuro se une a la barra de cuenta (una sola zona de controles arriba a la derecha).
@@ -46,9 +46,9 @@ const insignia=(sel,n,texto)=>{const c=bar.querySelector(sel+' .nt-alumnos-pendi
 
 let resumen=null,alumnosDatos=[];
 let piden=0;
-// El estado de los accesos llega de alumnos-ui.js (una sola lectura). Las solicitudes se marcan en «Clientes» del menú.
+// El estado de los accesos llega de alumnos-ui.js (una sola lectura). Las solicitudes se marcan en «Accesos» del menú.
 document.addEventListener('nt-accesos',e=>{const {alumnos,solicitudes}=e.detail;piden=solicitudes.length;alumnosDatos=alumnos;resumen={total:alumnos.length};
- const nav=document.querySelector('.office-rail [data-nt-page="people"]');if(nav){let c=nav.querySelector('.nt-nav-n');if(!c){c=document.createElement('span');c.className='nt-nav-n';nav.append(c);}c.hidden=!piden;c.textContent=piden||'';c.setAttribute('aria-label',piden?piden+(piden===1?' solicitud':' solicitudes'):'');}
+ const nav=document.querySelector('.office-rail [data-nt-hub="alumnos"]');if(nav){let c=nav.querySelector('.nt-nav-n');if(!c){c=document.createElement('span');c.className='nt-nav-n';nav.append(c);}c.hidden=!piden;c.textContent=piden||'';c.setAttribute('aria-label',piden?piden+(piden===1?' solicitud':' solicitudes'):'');}
  pintarInicio(true);});
 let mensajesMod=null;
 async function cargarMensajesMod(){mensajesMod=await import('./mensajes-ui.js');mensajesMod.alCambiarMensajes(()=>{const {noLeidos}=mensajesMod.resumenMensajes();insignia('#nt-mensajes-abrir',noLeidos,noLeidos+(noLeidos===1?' mensaje sin leer':' mensajes sin leer'));pintarInicio(true);});await mensajesMod.cargarMensajes();}
@@ -65,7 +65,7 @@ function pintarInicio(forzar=false){
  slot.innerHTML=chip(msj.noLeidos,msj.noLeidos===1?'mensaje sin leer':'mensajes sin leer','data-ir="btn:nt-mensajes-abrir"','alerta')
   +chip(porPublicar.length,uno?`por publicar · ${esc(uno.a.nombre.split(' ')[0])}`:'por publicar',publicarAttr,'alerta')
   +chip(vencidos,vencidos===1?'cobro vencido':'cobros vencidos','data-ir="hub:consulta"','alerta')
-  +chip(piden,piden===1?'solicitud de cliente':'solicitudes de clientes','data-ir="page:people"','alerta');
+  +chip(piden,piden===1?'solicitud de alumno':'solicitudes de alumnos','data-ir="hub:alumnos"','alerta');
  const r=slot.closest('.nt-rapido-urgentes'),hay=!!r.querySelector('.nt-rapido-urgente');r.querySelector('.nt-rapido-al-dia').hidden=hay;r.classList.toggle('es-vacio',!hay);
 }
 async function publicarEntreno(boton){
@@ -82,7 +82,7 @@ async function publicarPauta(boton){
  const chip=await esperar(()=>document.querySelector(`[data-pick-patient="${CSS.escape(id)}"]`));
  if(chip&&chip.getAttribute('aria-pressed')!=='true')chip.click();
  const listo=await esperar(()=>programPatient()?.id===id&&document.querySelector('#plan-status')?.value==='draft'&&document.querySelector('[data-publicar-pauta]'));
- if(listo)listo.click();else notice('Abre su pauta y toca «Publicar para el cliente».');
+ if(listo)listo.click();else notice('Abre su pauta y toca «Publicar para el alumno».');
 }
 document.addEventListener('click',async e=>{
  if(e.target.closest('[data-abrir-alumnos]'))await abrirDialogo();
@@ -97,11 +97,11 @@ const formNombre=bar.querySelector('.nt-consulta-nombre'),campoNombre=formNombre
 fetch('/api/cuenta').then(r=>r.ok?r.json():null).then(c=>{if(c?.organizacion?.name)campoNombre.value=c.organizacion.name;if(c?.organizacion?.role&&c.organizacion.role!=='owner')formNombre.hidden=true;}).catch(()=>{});
 formNombre.addEventListener('click',e=>e.stopPropagation());
 formNombre.addEventListener('submit',async e=>{e.preventDefault();const boton=formNombre.querySelector('button');boton.disabled=true;
- try{const r=await fetch('/api/cuenta',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({nombre:campoNombre.value})}),d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'No se pudo guardar.');campoNombre.value=d.nombre;avisoNombre.textContent='Guardado. Tus clientes ya lo ven.';avisoNombre.classList.remove('es-error');}
+ try{const r=await fetch('/api/cuenta',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({nombre:campoNombre.value})}),d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'No se pudo guardar.');campoNombre.value=d.nombre;avisoNombre.textContent='Guardado. Tus alumnos ya lo ven.';avisoNombre.classList.remove('es-error');}
  catch(err){avisoNombre.textContent=err.message;avisoNombre.classList.add('es-error');}finally{boton.disabled=false;}});
 const exportar=document.querySelector('#backup-export');if(exportar)exportar.textContent='Crear respaldo completo';
 const deRespaldo=()=>import('./respaldo-web.js'),avance=t=>(n,total)=>{if(n%5===0||n===total)notice(`${t} ${n} de ${total} archivos…`);};
-async function respaldo(){await flush();notice('Preparando el respaldo…');const data=await (await deRespaldo()).crearRespaldo(avance('Agregando'));await saveFile(new Blob([JSON.stringify(data)],{type:'application/json'}),'NuTraining_'+new Date().toISOString().slice(0,10)+'.nutraining');notice('Respaldo listo. Guárdalo en un lugar seguro: tiene datos de salud. No incluye las fotos ni el ciclo de tus clientes.');}
+async function respaldo(){await flush();notice('Preparando el respaldo…');const data=await (await deRespaldo()).crearRespaldo(avance('Agregando'));await saveFile(new Blob([JSON.stringify(data)],{type:'application/json'}),'NuTraining_'+new Date().toISOString().slice(0,10)+'.nutraining');notice('Respaldo listo. Guárdalo en un lugar seguro: tiene datos de salud. No incluye las fotos ni el ciclo de tus alumnos.');}
 for(const id of ['desktop-backup','backup-export']){const b=document.querySelector('#'+id);if(b)b.addEventListener('click',async e=>{e.stopImmediatePropagation();e.preventDefault();try{await respaldo();}catch(err){notice(err.message||'No se pudo crear el respaldo.');}},true);}
 const archivo=document.createElement('input');archivo.type='file';archivo.accept='.nutraining,.json,application/json';archivo.hidden=true;document.body.append(archivo);
 document.querySelector('#desktop-import').addEventListener('click',()=>{archivo.value='';archivo.click();});
@@ -114,7 +114,7 @@ archivo.addEventListener('change',async()=>{const f=archivo.files[0];if(!f)retur
  notice(`Importado: ${data.imported} persona(s). Actualizando…`);setTimeout(()=>location.reload(),800);
 }catch(e){notice(e.message);}});
 document.querySelector('#nt-salir').addEventListener('click',async()=>{try{await flush();}catch{}await window.ntSupabase.auth.signOut();});
-// Los accesos a la app son parte de Clientes (alumnos-ui.js).
+// Accesos (alumnos-ui.js) va justo después de Alumnos en el menú.
 const alumnosMod=import('./alumnos-ui.js');
 // «Mi consulta» (planes, cobros y lo que falta por paciente) va justo después de Alumnos en el menú.
 alumnosMod.then(()=>import('./consulta-ui.js')).then(()=>import('./agenda-ui.js')).catch(e=>console.warn('Agenda:',e)).then(()=>import('./config-ui.js')).catch(e=>console.warn('Configuración:',e));
@@ -129,22 +129,20 @@ window.ntAbrirMensajes=abrirMensajesDialogo;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-escribir-a]');if(b){e.preventDefault();abrirMensajesDialogo(b.dataset.escribirA);}});
 document.querySelector('#nt-mensajes-abrir').addEventListener('click',()=>abrirMensajesDialogo());
 cargarMensajesMod().catch(()=>{});
-// Celular: la sección abierta queda siempre a la vista en la franja de secciones.
-const franja=document.querySelector('.office-rail nav');
-if(franja){const centrar=()=>{if(innerWidth>760)return;const a=franja.querySelector('button.active,button[aria-current]');if(a)franja.scrollTo({left:a.offsetLeft-franja.clientWidth/2+a.offsetWidth/2,behavior:'smooth'});};
- new MutationObserver(centrar).observe(franja,{subtree:true,attributes:true,attributeFilter:['class','aria-current']});setTimeout(centrar,300);}
+// Celular: barra de secciones abajo y hoja «Más».
+import('./nav-movil.js').catch(e=>console.warn('Menú del celular:',e));
 // Pauta de alimentación: un botón claro para que el alumno la vea (la deja Vigente y la guarda).
 const estadoPauta=document.querySelector('#plan-status');
 if(estadoPauta){
  const caja=document.createElement('div');caja.className='nt-pauta-publicar';estadoPauta.closest('.plan-metadata')?.append(caja);
  let visto='';
  const pintar=()=>{const v=estadoPauta.value;if(v===visto)return;visto=v;
-  caja.innerHTML=v==='active'?`<span class="nt-pauta-vigente">${icon('circle-check',{size:16})}Vigente: tu cliente la ve</span>`
-   :`<button type="button" class="primary" data-publicar-pauta>${icon('send',{size:16})}Publicar para el cliente</button><small>${v==='archived'?'Está archivada: el cliente no la ve.':'Está en borrador: el cliente aún no la ve.'}</small>`;};
+  caja.innerHTML=v==='active'?`<span class="nt-pauta-vigente">${icon('circle-check',{size:16})}Vigente: tu alumno la ve</span>`
+   :`<button type="button" class="primary" data-publicar-pauta>${icon('send',{size:16})}Publicar para el alumno</button><small>${v==='archived'?'Está archivada: el alumno no la ve.':'Está en borrador: el alumno aún no la ve.'}</small>`;};
  estadoPauta.addEventListener('change',pintar);setInterval(pintar,700);pintar();
  caja.addEventListener('click',e=>{if(!e.target.closest('[data-publicar-pauta]'))return;estadoPauta.value='active';estadoPauta.dispatchEvent(new Event('change',{bubbles:true}));pintar();document.querySelector('#program-save')?.click();});
 }
-// Nutrición: Imprimir, PDF cliente y Excel se juntan en un solo botón «Exportar» (no se usan siempre).
+// Nutrición: Imprimir, PDF alumno y Excel se juntan en un solo botón «Exportar» (no se usan siempre).
 const accionesNut=document.querySelector('body>header .actions');
 if(accionesNut&&!accionesNut.querySelector('.nt-exportar')){
  const botones=[...accionesNut.querySelectorAll('button')];
@@ -160,7 +158,7 @@ if(accionesNut&&!accionesNut.querySelector('.nt-exportar')){
 // Planificación: los filtros (programa, estado, tipo) quedan detrás de un botón; la persona sigue a la vista.
 let filtrosAbiertos=false;
 function botonFiltros(){
- const caja=document.querySelector('.nt-calendar-filters'),fila=document.querySelector('.nt-calendar-context ~ .nt-quickpick, main .view.active .nt-quickpick[aria-label="Elegir cliente"]')||caja;if(!caja||fila.querySelector('.nt-filtros-boton'))return;
+ const caja=document.querySelector('.nt-calendar-filters'),fila=document.querySelector('.nt-calendar-context ~ .nt-quickpick, main .view.active .nt-quickpick[aria-label="Elegir alumno"]')||caja;if(!caja||fila.querySelector('.nt-filtros-boton'))return;
  const activos=[...caja.querySelectorAll('select[data-nt-filter]:not([data-nt-filter="client"])')].filter(s=>s.value).length;
  const b=document.createElement('button');b.type='button';b.className='nt-alumnos-boton nt-filtros-boton';b.setAttribute('aria-expanded',String(filtrosAbiertos));
  b.innerHTML=`${icon('sliders-horizontal',{size:16})}<span>Filtros${activos?` · ${activos}`:''}</span>`;
@@ -171,7 +169,7 @@ function botonFiltros(){
 new MutationObserver(botonFiltros).observe(document.querySelector('main'),{childList:true,subtree:true});
 
 // ── Barra lateral que se oculta (queda solo con íconos) y sello de fondo ───────────────────────────
-// Se recuerda en este equipo. Atajo: tecla «[». En celular la barra ya es una franja compacta.
+// Se recuerda en este equipo. Atajo: tecla «[». En celular la reemplaza la barra de abajo (nav-movil.js).
 {
  const raiz=document.documentElement,rail=document.querySelector('.office-rail');
  let mini=false;try{mini=localStorage.getItem('nt-barra-mini')==='1';}catch{}
@@ -192,12 +190,16 @@ new MutationObserver(botonFiltros).observe(document.querySelector('main'),{child
 // No toca el documento del paciente (vista previa del PDF) ni los íconos.
 {
  const fuera='svg,.client-document,.nt-pdf-preview,[data-pdf],iframe,.nt-sello-fondo';
- let pendiente=0;
- const ajustar=()=>{pendiente=0;for(const m of document.querySelectorAll('main,dialog[open]'))for(const e of m.querySelectorAll('*')){if(e.dataset.ntPiso||e.closest(fuera)||!e.childNodes.length)continue;
-   if(![...e.childNodes].some(n=>n.nodeType===3&&n.nodeValue.trim()))continue;
-   const t=parseFloat(getComputedStyle(e).fontSize);if(t>0&&t<12){e.style.setProperty('font-size','12px','important');e.dataset.ntPiso='1';}}};
- const pedir=()=>{if(!pendiente)pendiente=setTimeout(()=>requestAnimationFrame(ajustar),250);};
- new MutationObserver(pedir).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open','hidden','class']});pedir();
+ // Se revisa solo lo que cambió y está a la vista, cuando el navegador tiene un momento libre: con cientos de filas, revisar todo trababa la pantalla.
+ let pendiente=0,raices=new Set(),vistos=new WeakSet();const libre=window.requestIdleCallback||(f=>setTimeout(f,60));
+ const ajustar=()=>{pendiente=0;const l=[...raices].filter(r=>r.isConnected&&r.getClientRects().length);raices=new Set();
+  const chicos=[];for(const r of l){if(l.some(o=>o!==r&&o.contains(r)))continue;
+   const w=document.createTreeWalker(r,1,{acceptNode:e=>e.matches(fuera)||e.hidden||e.tagName==='DIALOG'&&!e.open?2:1});
+   for(let e=r;e;e=w.nextNode()){if(vistos.has(e)||!e.firstChild)continue;if(![...e.childNodes].some(n=>n.nodeType===3&&n.nodeValue.trim()))continue;if(e===r&&e.closest(fuera)||!e.getClientRects().length)continue;vistos.add(e);const t=parseFloat(getComputedStyle(e).fontSize);if(t>0&&t<12)chicos.push(e);}}
+  for(const e of chicos){e.style.setProperty('font-size','12px','important');e.dataset.ntPiso='1';}};
+ const pedir=ms=>{for(const m of ms){const e=m.target;if(e.nodeType!==1||!e.closest('main,dialog[open]'))continue;if(m.type==='attributes')vistos.delete(e);raices.add(e);}if(raices.size&&!pendiente)pendiente=setTimeout(()=>libre(ajustar,{timeout:600}),200);};
+ new MutationObserver(pedir).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open','hidden','class']});
+ for(const m of document.querySelectorAll('main,dialog[open]'))raices.add(m);ajustar();
 }
 // El logo también vuelve a Inicio desde Alumnos, Mi consulta o Administración (esas secciones se cierran con el menú).
 document.querySelector('.office-wordmark')?.addEventListener('click',e=>{if(!document.documentElement.dataset.ntHub)return;e.stopPropagation();document.querySelector('.office-rail nav [data-nt-page="home"]')?.click();});

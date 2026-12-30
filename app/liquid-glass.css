@@ -134,7 +134,7 @@ html.nt-glass :is(.nt-segment,.patient-segment)>:is(.active,[aria-pressed=true],
 
 /* Campos */
 html.nt-glass :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){border-radius:var(--lg-radio-chico)!important}
-html.nt-glass :is(input[type=search],#nt-search,#patients-search,.nt-chat-buscar){border-radius:999px!important}
+html.nt-glass :is(input[type=search],:is(#nt-search,#ac-busca),#patients-search,.nt-chat-buscar){border-radius:999px!important}
 
 /* Pasos y pie fijos de Evaluación y plan */
 html.nt-glass :is(.consultation-steps,.flow-footer,.patient-toolbar,.database-heading){background:var(--lg-fill-denso)!important;border-color:var(--lg-borde)!important}

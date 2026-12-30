@@ -115,7 +115,7 @@ function tablaPliegues(controles,sitios,mediaDe){
 }
 
 export function evolucionHTML({controles,metrica,metricas,modo,comparable,sitios,mediaDe,ancho}){
- if(!controles.length)return `<div class="ev-vacio"><p><b>Aún no hay controles.</b> Guarda el primer control de este cliente y aquí verás su evolución: indicadores, gráficos y tablas.</p></div>`;
+ if(!controles.length)return `<div class="ev-vacio"><p><b>Aún no hay controles.</b> Guarda el primer control de este alumno y aquí verás su evolución: indicadores, gráficos y tablas.</p></div>`;
  const m=metricas.find(x=>x[0]===metrica)||metricas[0];
  return `${resumen(controles,comparable,modo,metrica)}
  <section class="ev-bloque" aria-labelledby="ev-graf-titulo"><div class="ev-bloque-cab"><div><h3 id="ev-graf-titulo">${esc(m[1])}${m[2]?` <small>${esc(m[2])}</small>`:''}</h3><p>Cada punto es un control; pasa el mouse para ver su fecha y valor. Solo se unen controles medidos con el mismo método.</p></div></div>${grafico(controles,m,comparable,ancho,modo)}</section>

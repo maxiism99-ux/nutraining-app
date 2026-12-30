@@ -13,7 +13,7 @@ const PIE_APORTES='Energía y gramos de proteína, carbohidratos y grasas propio
 export function buildClientPlan({state,req,groups,foods,meals,anthro,patient,molde=null,suplementos=[]}){
  const rows=meals.flatMap(m=>m.rows),amount=id=>rows.filter(r=>foods.find(f=>f.id===r.food)?.group===id).reduce((n,r)=>n+r.portions,0);
  const sections=groups.map(g=>({...g,portions:g.free?null:amount(g.id),porque:textoDe(g.id,ajustes.textos),foods:foods.filter(f=>f.group===g.id&&f.enabled).map(f=>({...f,aporta:infoAlimento(f,ajustes.textos).v,unit:g.id==='legume'?'¾ taza; cereal acompañante por separado':f.unit}))}));
- return {patient,anthropometry:patientSummary(anthro,patient),name:state.name||'Cliente',date:state.date.split('-').reverse().join('-'),target:req.target,energy:total(rows,foods).k,criteria:state.criteria,sections,
+ return {patient,anthropometry:patientSummary(anthro,patient),name:state.name||'Alumno',date:state.date.split('-').reverse().join('-'),target:req.target,energy:total(rows,foods).k,criteria:state.criteria,sections,
  molde:molde?{nombre:molde.nombre,dias:molde.dias.length===7?'todos los días':molde.dias.map(i=>['lunes','martes','miércoles','jueves','viernes','sábado','domingo'][i]).join(', ')}:null,
  suplementos:suplementos.filter(s=>s.nombre).map(s=>[[s.nombre,s.marca].filter(Boolean).join(' · '),s.dosis,s.horario,s.nota]),
  meals:meals.map(m=>({name:m.name,time:m.time+(m.end?' - '+m.end:''),example:m.example||'',exchanges:groups.filter(g=>!g.free).map(g=>({group:g.id,label:exchangeLabels[g.id],portions:m.rows.filter(r=>foods.find(f=>f.id===r.food)?.group===g.id).reduce((n,r)=>n+r.portions,0)})).filter(g=>g.portions>0)})),

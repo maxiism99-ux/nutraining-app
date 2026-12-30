@@ -19,7 +19,7 @@ function pintar(){
  <label>Indicación para esta propuesta<textarea rows="2" maxlength="600" data-pi-indicacion placeholder="Ej.: almuerza en el trabajo, sin refrigerador" ${ocupado?'disabled':''}>${esc(antes)}</textarea></label>
  <div class="pm-acciones"><button type="button" class="nt-button accent" data-pi="todo" ${ocupado||!quedan?'disabled':''}>${varios?'Generar todos los días':'Generar pauta'}</button><button type="button" class="nt-button subtle" data-pi="variante" ${ocupado||!quedan?'disabled':''}>${icon('copy-plus',{size:16})}Generar variante</button></div>
  <p class="nd-nota" role="status">${ocupado?'Creando la propuesta. Puede tardar un minuto.':quedan?`Te quedan ${fmt(quedan)} de ${fmt(estado.limite)} propuestas este mes.`:'Llegaste al tope de propuestas de este mes.'}</p>${error?`<p class="nd-aviso" role="alert">${icon('circle-alert',{size:16})}<span>${esc(error)}</span></p>`:''}
- <p class="nd-nota">Se envían a Claude, de Anthropic, la edad, el sexo, el peso, los objetivos, los horarios y lo que escribiste sobre alergias, preferencias e indicaciones. El nombre del cliente no se envía: evita escribirlo en esos textos.</p></section>`;
+ <p class="nd-nota">Se envían a Claude, de Anthropic, la edad, el sexo, el peso, los objetivos, los horarios y lo que escribiste sobre alergias, preferencias e indicaciones. El nombre del alumno no se envía: evita escribirlo en esos textos.</p></section>`;
 }
 function pedido(modo,indicacion){
  const op=pauta.puente,ms=op.moldes(),s=op.estado(),q=op.encuesta(),uno=op.molde();
@@ -34,7 +34,7 @@ async function generar(modo,indicacion){
  ocupado=true;pintar();
  try{const r=await fetch('/api/ia/pauta',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(cuerpo)}),d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'No se pudo crear la propuesta.');
   // Si mientras tanto se abrió otra ficha, la propuesta ya no corresponde.
-  if(op.paciente()!==paciente)error='Cambiaste de cliente mientras se creaba la propuesta, así que se descartó.';
+  if(op.paciente()!==paciente)error='Cambiaste de alumno mientras se creaba la propuesta, así que se descartó.';
   else revisar(modo,moldes.map((m,i)=>({...m,...d.moldes[i],comidas:d.moldes[i].comidas.map((c,j)=>({...c,fin:m.comidas[j].fin}))})));}
  catch(e){error=e.message;}
  ocupado=false;await leerEstado();pintar();
@@ -45,7 +45,7 @@ function revisar(modo,moldes){
  dlg.innerHTML=`<form method="dialog"><h2 id="pi-titulo">Revisa la propuesta</h2><p class="nd-nota">${nueva?'Al aplicarla se agrega como un tipo de día nuevo.':'Al aplicarla se reemplazan las porciones y los ejemplos de menú de estas comidas.'} Después puedes editar todo.</p>
  ${moldes.map(m=>{const o=m.objetivo,filas=adecuacionPauta(sumar(m.comidas),{target:o.k,c:o.c,p:o.p,f:o.f});return `<section class="pi-molde"><h3>${esc(m.nombre)}</h3><ul class="pa pi-pa">${filas.map(x=>`<li class="es-${x.estado||'nada'}"><span class="pa-nombre">${x.nombre}</span><span class="pa-valor"><b>${fmt(x.valor)}</b> de ${fmt(x.objetivo)} ${x.unidad}</span><span class="pa-estado">${x.estado?icon(iconoEstado[x.estado],{size:16})+nombreEstado[x.estado]:'—'}${x.estado&&x.estado!=='ok'?` · ${x.dif>0?'sobran':'faltan'} ${fmt(Math.abs(x.dif))} ${x.unidad}`:''}</span></li>`).join('')}</ul>
   ${m.explicacion?`<p>${esc(m.explicacion)}</p>`:''}<ul class="pi-comidas">${m.comidas.map(c=>`<li><b>${esc(c.hora)} ${esc(c.nombre)}</b><span>${Object.entries(c.porciones).map(([g,n])=>`${fmt(n,1)} P ${exchangeLabels[g].toLowerCase()}`).join(' + ')||'Sin porciones'}</span>${c.ejemplo?`<small>${esc(c.ejemplo)}</small>`:''}</li>`).join('')}</ul></section>`;}).join('')}
- <p class="nd-aviso">${icon('triangle-alert',{size:16})}<span>Comprueba las alergias y los alimentos que evita tu cliente antes de aplicar.</span></p>
+ <p class="nd-aviso">${icon('triangle-alert',{size:16})}<span>Comprueba las alergias y los alimentos que evita tu alumno antes de aplicar.</span></p>
  <div class="pm-acciones"><button type="button" class="nt-button accent" data-pi-aplicar>Aplicar propuesta</button><button type="submit" class="nt-button subtle">Descartar</button></div></form>`;
  dlg.querySelector('[data-pi-aplicar]').addEventListener('click',()=>{dlg.close();
   if(nueva){const m=op.nuevo(moldes[0].id,`${moldes[0].nombre} · variante IA`.slice(0,60));if(!m)return;op.aplicarPropuesta(m.id,moldes[0]);}

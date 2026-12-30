@@ -61,7 +61,8 @@ document.addEventListener('pointerdown',ocultar);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')ocultar();});
 
 // Las vistas se vuelven a pintar seguido: se revisa solo lo que cambió, una vez por cuadro.
-let pendiente=false;
-new MutationObserver(()=>{if(pendiente)return;pendiente=true;requestAnimationFrame(()=>{pendiente=false;recorrer();});})
+let nuevos=new Set();
+new MutationObserver(ms=>{const habia=nuevos.size;for(const m of ms){if(m.target.nodeType===1)nuevos.add(m.target);}
+ if(!habia&&nuevos.size)requestAnimationFrame(()=>{const l=[...nuevos];nuevos=new Set();for(const n of l){if(!n.isConnected)continue;const b=n.closest(DONDE);if(b)compactar(b);else if(!l.some(o=>o!==n&&o.contains(n)))n.querySelectorAll(DONDE).forEach(compactar);}barra();});})
  .observe(document.documentElement,{childList:true,subtree:true});
 recorrer();

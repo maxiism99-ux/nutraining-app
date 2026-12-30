@@ -95,7 +95,7 @@ export function initPrescripcion(op){
  function pintarClinico(){
   if(!clinico)return;const c=op.composicion();
   clinico.innerHTML=`<div class="pr-clinico"><section><h2>Última composición corporal</h2>${c?`<p class="nd-nota">${fechaLarga(c.fecha)}${c.guardada?'':' · evaluación en curso'}</p><dl>${c.datos.map(([n,v,u,d])=>`<div><dt>${n}</dt><dd>${fmt(v,1)} <small>${u}</small></dd>${d===null?'':`<small>${Math.abs(d)<.05?'Sin cambio':`${d>0?'+':'−'}${fmt(Math.abs(d),1)} ${u==='%'?'puntos':u}`} desde el control anterior</small>`}</div>`).join('')}</dl>`:'<p class="nd-nota">Aún no hay medidas. Complétalas en el paso de Antropometría.</p>'}</section>
-  <section><label class="pr-diagnostico"><h2>Diagnóstico nutricional</h2><textarea rows="5" maxlength="4000" data-pr-diagnostico placeholder="Por ejemplo: estado nutricional, riesgos y causa principal.">${esc(op.diagnostico())}</textarea></label><p class="nd-nota">Queda en tu ficha y se usará en el informe clínico. No aparece en la pauta ni en la app de tu cliente.</p></section></div>`;
+  <section><label class="pr-diagnostico"><h2>Diagnóstico nutricional</h2><textarea rows="5" maxlength="4000" data-pr-diagnostico placeholder="Por ejemplo: estado nutricional, riesgos y causa principal.">${esc(op.diagnostico())}</textarea></label><p class="nd-nota">Queda en tu ficha y se usará en el informe clínico. No aparece en la pauta ni en la app de tu alumno.</p></section></div>`;
  }
  const cambio=()=>{op.recalcular();pintar();op.guardar();};
  const numero=(el,min,max)=>{const n=Number(el.value);if(el.value===''||!Number.isFinite(n)||n<min||n>max){op.avisar(`Ingresa un número entre ${min} y ${max}.`);pintar();return null;}return n;};
