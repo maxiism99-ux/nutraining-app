@@ -305,7 +305,7 @@ function cuerpo(){
    h('h2',{class:'al-dia-tit'},dia===t?'Hoy':diaSemana(dia),h('span',{},' · '+(dia===t?diaSemana(dia).toLowerCase()+' ':'')+diaMes(dia))),
    delDia.length?delDia.map(tarjeta)
    :h('div',{class:'al-descanso-card'},sello('al-hoy-orbitas'),h('h3',{},'Día de descanso'),
-     prox?h('button',{type:'button',class:'al-boton al-boton-suave',onclick:()=>{if(prox.date>dias[6])estado.semana=lunes(prox.date);elegirDia(prox.date);}},'Siguiente: ',h('b',{},prox.title||'Sesión'),' · '+diaSemana(prox.date).toLowerCase()+' '+diaMes(prox.date)):h('p',{},'Aún no hay más sesiones publicadas.'))));
+     prox?h('button',{type:'button',class:'al-boton al-boton-suave',onclick:()=>{if(prox.date>dias[6])estado.semana=lunes(prox.date);elegirDia(prox.date);}},h('span',{},'Siguiente: ',h('b',{},prox.title||'Sesión'),' · '+diaSemana(prox.date).toLowerCase()+' '+diaMes(prox.date))):h('p',{},'Aún no hay más sesiones publicadas.'))));
 }
 
 const DIAS_CORTOS=['lun','mar','mié','jue','vie','sáb','dom'];
