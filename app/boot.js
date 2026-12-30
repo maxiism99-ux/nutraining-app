@@ -4,10 +4,12 @@ import {CONFIG} from './config.js';
 // Versión empaquetada: un solo archivo en vez de ~10 en cadena (la página de acceso aparece antes).
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.49.4/es2022/supabase-js.bundle.mjs';
 import {icon} from './icons.js';
+import {PRECARGA} from './precarga.js';
 import {PROFESIONES} from './directorio-datos.js';
 import {puedeInstalar,instalar,alCambiar as alCambiarInstalar} from './instalar.js';
 
 const root=document.documentElement;
+const precargar=p=>{for(const m of (PRECARGA[p]||[]).splice(0)){const l=document.createElement('link');l.rel='modulepreload';l.href=m;document.head.append(l);}};
 const sb=createClient(CONFIG.supabaseUrl,CONFIG.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 window.ntSupabase=sb;
 
@@ -253,6 +255,8 @@ async function abrirApp(session){
  if(publico!=='alumno')precargarPro();
  window.ntCuenta={email:session.user.email,datos:session.user.user_metadata||{}};
  // ¿Profesional o alumno? Lo decide la API (el alumno nunca carga el espacio profesional).
+ // Mientras responde, se adelantan los módulos del último perfil usado en este equipo.
+ try{precargar(localStorage.getItem('nt-acceso-perfil'));}catch{}
  let rol='profesional';
  try{const r=await fetch('/api/cuenta');if(r.ok){const c=await r.json();rol=c.rol||'profesional';
   // Cuenta creada por su entrenador con contraseña temporal: primero elige una propia.
@@ -260,6 +264,7 @@ async function abrirApp(session){
   window.ntCuenta.tambienAlumno=!!c.tambienAlumno;window.ntCuenta.tambienProfesional=!!c.tambienProfesional;window.ntCuenta.admin=!!c.admin;window.ntCuenta.perfil=c.perfil||null;window.ntCuenta.organizacion=c.organizacion||null;window.ntCuenta.suscripcion=c.suscripcion||null;
   if(rol!=='alumno'&&c.suscripcion&&!c.suscripcion.acceso){await mostrarPlan(c.suscripcion);return;}}}catch(e){console.warn('Cuenta:',e);}
  reportarErrores(rol);
+ precargar(rol==='alumno'?'alumno':'profesional');
  try{localStorage.setItem('nt-acceso-perfil',rol==='alumno'?'alumno':'profesional');}catch{}
  if(rol==='alumno'){
   root.classList.add('nt-alumno');

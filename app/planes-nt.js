@@ -3,8 +3,8 @@ export const PRUEBA_DIAS=14;
 const MES=24990;
 export const PLANES_NT=[
  {id:'mensual',nombre:'Mensual',total:MES,meses:1,cobro:'Se cobra cada mes',cada:'al mes'},
- {id:'trimestral',nombre:'Trimestral',total:65000,meses:3,cobro:'Se cobra cada 3 meses',cada:'cada 3 meses'},
- {id:'anual',nombre:'Anual',total:200000,meses:12,cobro:'Un pago al año',cada:'al año',destacado:'Mejor precio',extra:'Sesión de bienvenida 1 a 1 por videollamada'}
+ {id:'trimestral',nombre:'Trimestral',total:60000,meses:3,cobro:'Se cobra cada 3 meses',cada:'cada 3 meses'},
+ {id:'anual',nombre:'Anual',total:216000,meses:12,cobro:'Un pago al año',cada:'al año',destacado:'Mejor precio',extra:'Sesión de bienvenida 1 a 1 por videollamada'}
 ].map(p=>({...p,porMes:Math.round(p.total/p.meses),ahorro:Math.round((1-p.total/(MES*p.meses))*100),ahorroPesos:MES*p.meses-p.total}));
 export const DESTACADO='anual';
 export const planNT=id=>PLANES_NT.find(p=>p.id===id)||null;

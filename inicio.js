@@ -32,13 +32,9 @@
   [].forEach.call(document.querySelectorAll('[data-ve],.final'),function(el){vistos.observe(el);});
  }
 
- // Precios: cuánto cuesta por paciente según la forma de pago.
- var hoja=document.querySelector('.precios-hoja'),rango=document.getElementById('precios-pacientes');
- if(hoja&&rango){var cadaUno=document.getElementById('precios-cada'),cuantos=document.getElementById('precios-n'),calcular=function(){var n=Number(rango.value),m=hoja.querySelector('[name=forma-pago]:checked');cuantos.textContent=n;cadaUno.textContent='$'+Math.round(Number(m.dataset.mes)/n).toLocaleString('es-CL',{useGrouping:'always'});rango.style.setProperty('--p',(n-1)/99*100+'%');cadaUno.closest('p').previousElementSibling.previousElementSibling.lastChild.textContent=n===1?' paciente':' pacientes';};
-  hoja.querySelector('.precios-calcula').hidden=false;hoja.addEventListener('input',calcular);hoja.addEventListener('change',calcular);calcular();}
-
- // Al abrir un área del plan, queda a la vista aunque las demás se compacten.
- [].forEach.call(document.querySelectorAll('.plan-pieza'),function(d){d.addEventListener('toggle',function(){if(!d.open)return;var r=d.getBoundingClientRect();if(r.top<90||r.top>window.innerHeight*.6)window.scrollBy({top:r.top-110,behavior:quieto?'auto':'smooth'});});});
+ // Funciones: un enlace a un área (#nutricion) la deja elegida.
+ function elegirArea(id){var r=document.querySelector('.areas [value="'+id+'"]');if(r)r.checked=true;}
+ elegirArea(location.hash.slice(1));
 
  // Soy profesional / Soy alumno: dos recorridos completos. La dirección (#alumno) lo recuerda y se puede compartir.
  var soy=[].slice.call(document.querySelectorAll('.selector-op[data-soy]'));
@@ -51,7 +47,7 @@
  marcarSoy();
  soy.forEach(function(b){b.addEventListener('click',function(){var q=b.dataset.soy;history.replaceState(null,'',q==='alumno'?'#alumno':location.pathname);elegirSoy(q);});});
  // Un enlace a una parte del otro recorrido lo muestra primero.
- function irA(hash){var id=decodeURIComponent(hash.slice(1)),el=id&&document.getElementById(id),v=el&&el.closest('.vista');if(!v)return;
+ function irA(hash){var id=decodeURIComponent(hash.slice(1)),el=id&&document.getElementById(id),v=el&&el.closest('.vista');if(!v)return;elegirArea(id);
   var vista=id==='alumno'||id==='profesional';elegirSoy(v.dataset.para,function(){if(vista)arriba();else el.scrollIntoView();});}
  document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;var el=document.getElementById(a.getAttribute('href').slice(1)),v=el&&el.closest('.vista');
   if(v&&(v.dataset.para!==raiz.dataset.soy||el===v)){e.preventDefault();history.pushState(null,'',a.getAttribute('href'));irA(a.getAttribute('href'));}});
