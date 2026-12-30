@@ -8,8 +8,9 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 const mac=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent);
 const espera=ms=>new Promise(r=>setTimeout(r,ms));
-let pacientes=[],cargados=false;
-async function cargarPacientes(){if(cargados)return;cargados=true;try{const r=await fetch('/api/anthro/patients');if(r.ok){const d=await r.json();pacientes=(d.patients||d.pacientes||[]).filter(p=>p&&p.name&&p.status!=='deleted');}}catch{cargados=false;}}
+let pacientes=[];
+// Las fichas las entrega la lista de Clientes, siempre al día (también las recién agregadas).
+async function cargarPacientes(){const l=window.ntFichas?.();if(l?.length){pacientes=l;return;}try{const r=await fetch('/api/anthro/patients');if(r.ok)pacientes=((await r.json()).patients||[]).filter(p=>p?.name);}catch{}}
 // Pacientes que se abrieron hace poco: los usa también el Inicio.
 export function recordarPaciente(id){if(!id)return;try{const l=JSON.parse(localStorage.getItem('nt-rapido-recientes'))||[];localStorage.setItem('nt-rapido-recientes',JSON.stringify([id,...l.filter(x=>x!==id)].slice(0,8)));}catch{}}
 const RECIENTES='nt-ir-a-recientes';
@@ -23,13 +24,13 @@ async function nuevaSesionAqui(desde=null){await cargarPacientes();if(pacientes.
 async function buscarEjercicio(q){tocar('.office-rail [data-nt-page="library"]');for(let i=0;i<30;i++){const c=document.querySelector('main #nt-search');if(c){c.value=q;c.dispatchEvent(new Event('input',{bubbles:true}));c.focus();return;}await espera(100);}}
 
 function opciones(q){
- const nav=[...document.querySelectorAll('.office-rail nav button')].filter(b=>b.offsetParent!==null).map(b=>({tipo:'Pantalla',texto:b.textContent.trim(),icono:b.querySelector('svg')?.outerHTML||icon('arrow-right',{size:16}),hacer:()=>b.click()})).filter(o=>o.texto);
+ const nav=[...document.querySelectorAll('.office-rail nav button')].filter(b=>b.offsetParent!==null||b.dataset.ntPage==='trash'||b.dataset.tab==='meals').map(b=>({tipo:'Pantalla',texto:(b.querySelector('.nt-nav-txt')||b).textContent.trim(),icono:b.querySelector('svg')?.outerHTML||icon('arrow-right',{size:16}),hacer:()=>b.click()})).filter(o=>o.texto);
  const acc=[
   {tipo:'Acción',texto:'Nuevo cliente',icono:icon('plus',{size:16}),hacer:async()=>{tocar('.office-rail [data-nt-page="people"]');for(let i=0;i<30;i++){const b=document.querySelector('main [data-nt="new-person"]');if(b){b.click();return;}await espera(100);}}},
   {tipo:'Acción',texto:'Nueva sesión',icono:icon('calendar-days',{size:16}),hacer:()=>nuevaSesionAqui()},
   {tipo:'Acción',texto:'Nueva pauta',icono:icon('utensils',{size:16}),hacer:()=>tocar('.office-rail [data-tab="planner"]')},
   {tipo:'Acción',texto:'Abrir mensajes',icono:icon('message-circle',{size:16}),hacer:()=>tocar('#nt-mensajes-abrir')},
-  {tipo:'Acción',texto:'Dar acceso a un cliente',icono:icon('graduation-cap',{size:16}),hacer:()=>tocar('#nt-alumnos-abrir')},
+  {tipo:'Acción',texto:'Invitar a un cliente a la app',icono:icon('smartphone',{size:16}),hacer:async()=>(await import('./alumnos-ui.js')).darAccesoA('')},
   ...sinAgenda()?[]:[{tipo:'Acción',texto:'Nueva cita',icono:icon('calendar-days',{size:16}),hacer:()=>document.dispatchEvent(new CustomEvent('nt-abrir-agenda',{detail:{nueva:true}}))}],
   {tipo:'Acción',texto:'Configuración',icono:icon('sliders-horizontal',{size:16}),hacer:()=>document.dispatchEvent(new CustomEvent('nt-abrir-config'))},
   {tipo:'Acción',texto:'Ayuda y novedades',icono:icon('info',{size:16}),hacer:()=>document.dispatchEvent(new CustomEvent('nt-abrir-config',{detail:{vista:'ayuda'}}))},
@@ -79,16 +80,12 @@ document.addEventListener('keydown',e=>{
 const barra=document.querySelector('.nt-barra-cuenta');
 if(barra){const b=document.createElement('button');b.type='button';b.id='nt-ir-a-abrir';b.className='nt-alumnos-boton nt-ir-a-boton';b.setAttribute('aria-keyshortcuts',mac?'Meta+K':'Control+K');b.innerHTML=`${icon('search',{size:16})}<span class="nt-barra-texto">Ir a…</span><kbd class="nt-barra-texto">${mac?'⌘K':'Ctrl K'}</kbd>`;b.addEventListener('click',()=>abrirIrA(b));barra.prepend(b);}
 
-// Inicio (panel de acceso rápido): buscar, navegar, fijar favoritos y abrir pacientes recientes.
+// Inicio (panel de acceso rápido): buscar, navegar y abrir fichas.
 const destino=ir=>{const [t,v]=ir.split(':');return t==='page'?`.office-rail [data-nt-page="${v}"]`:t==='hub'?`.office-rail [data-nt-hub="${v}"]`:t==='tab'?`.office-rail [data-tab="${v}"]`:t==='btn'?'#'+v:null;};
 document.addEventListener('click',async e=>{
  const r=e.target.closest('.nt-rapido');if(!r)return;
  const ir=e.target.closest('[data-ir]');
- if(ir){if(ir.dataset.ir==='buscar'){abrirIrA(ir);return;}if(ir.dataset.ir==='nueva-sesion'){nuevaSesionAqui(ir);return;}const s=destino(ir.dataset.ir);if(s)tocar(s);return;}
- const fijar=e.target.closest('[data-fijar]');
- if(fijar){let l;try{l=JSON.parse(localStorage.getItem('nt-rapido-fijos'));}catch{}if(!Array.isArray(l))l=['page:calendar','tab:planner','page:library','hub:consulta'];const k=fijar.dataset.fijar;
-  if(l.includes(k))l=l.filter(x=>x!==k);else{if(l.length>=6){fijar.closest('li').querySelector('.nt-rapido-fila').setAttribute('data-aviso','Ya tienes 6 fijados');setTimeout(()=>document.querySelector('[data-aviso]')?.removeAttribute('data-aviso'),1800);return;}l=[...l,k];}
-  try{localStorage.setItem('nt-rapido-fijos',JSON.stringify(l));}catch{}document.querySelector('.office-rail [data-nt-page="home"]')?.click();requestAnimationFrame(()=>document.querySelector(`.nt-rapido [data-fijar="${CSS.escape(k)}"]`)?.focus());return;}
+ if(ir){if(ir.dataset.ir==='buscar'){abrirIrA(ir);return;}if(ir.dataset.ir==='nueva-sesion'){nuevaSesionAqui(ir);return;}const s=destino(ir.dataset.ir);if(s)tocar(s);if(ir.dataset.filtroClientes)document.dispatchEvent(new CustomEvent('nt-clientes-filtro',{detail:{filtro:ir.dataset.filtroClientes}}));return;}
  const f=e.target.closest('[data-ficha]');if(f){recordarPaciente(f.dataset.ficha);(await import('./vista-rapida-ui.js')).abrirVistaRapida(f.dataset.ficha,f.dataset.nombre);return;}
  const pl=e.target.closest('[data-planificar]');if(pl){recordarPaciente(pl.dataset.planificar);enPlanificacion(pl.dataset.planificar);return;}
  const nu=e.target.closest('[data-nutricion]');if(nu){recordarPaciente(nu.dataset.nutricion);(await import('./alumnos-ui.js')).ir('nutricion',nu.dataset.nutricion);}

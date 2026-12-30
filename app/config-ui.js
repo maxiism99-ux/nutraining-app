@@ -19,7 +19,7 @@ const SECCIONES=[
  ['Ayuda',[['ayuda','Ayuda y novedades','info']]]];
 const TODAS=SECCIONES.flatMap(s=>s[1]);
 const hub=document.createElement('section');hub.id='nt-config';hub.className='nt-hub nt-config';hub.hidden=true;hub.setAttribute('aria-labelledby','nt-config-titulo');
-hub.innerHTML=`<div class="nt-hub-cab"><div><h1 id="nt-config-titulo">Configuración</h1><p class="nt-alumnos-sub">Deja tu consulta lista una vez y cada pauta nueva parte con tu forma de trabajar.</p></div></div>
+hub.innerHTML=`<div class="nt-hub-cab"><div><h1 id="nt-config-titulo">Configuración</h1></div></div>
 <div class="cf-cuerpo"><nav class="cf-nav" aria-label="Secciones de configuración">${SECCIONES.map(([t,l])=>`<div><h2>${t}</h2>${l.map(([v,n,i])=>`<button type="button" data-cf-vista="${v}">${icon(i,{size:18})}<span>${n}</span></button>`).join('')}</div>`).join('')}</nav>
 <label class="cf-elegir">Sección<select data-cf-elegir>${SECCIONES.map(([t,l])=>`<optgroup label="${t}">${l.map(([v,n])=>`<option value="${v}">${n}</option>`).join('')}</optgroup>`).join('')}</select></label>
 <div class="cf-panel nt-hub-panel" tabindex="-1"><p class="ap-vacio" role="status">Cargando tu configuración…</p></div></div>`;
@@ -114,7 +114,7 @@ function montar(){
  if(hub.isConnected)return;document.querySelector('main').append(hub);
  const nav=document.querySelector('.office-rail nav');boton=document.createElement('button');boton.type='button';boton.dataset.ntHub='config';boton.innerHTML=`${icon('sliders-horizontal',{size:20})}Configuración`;nav?.append(boton);
  boton.addEventListener('click',()=>abrirConfiguracion());
- nav?.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b!==boton)cerrar();},true);document.querySelector('#nt-alumnos-abrir')?.addEventListener('click',cerrar,true);
+ nav?.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b!==boton)cerrar();},true);
  for(const ev of ['nt-abrir-consulta','nt-abrir-agenda'])document.addEventListener(ev,cerrar,true);
  if(nav)new MutationObserver(()=>{if(hub.hidden)return;nav.querySelectorAll('button.active').forEach(b=>{if(b!==boton){b.classList.remove('active');b.dataset.ntAntes='1';}});}).observe(nav,{subtree:true,attributes:true,attributeFilter:['class']});
 }

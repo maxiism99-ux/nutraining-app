@@ -24,6 +24,9 @@ const fetchOriginal=window.fetch.bind(window);
 function perfilElegido(){try{return localStorage.getItem('nt-perfil-activo')||'';}catch{return '';}}
 // Cambia entre la consulta y el plan de alumno (solo para quien es las dos cosas).
 window.ntCambiarPerfil=p=>{try{localStorage.setItem('nt-perfil-activo',p);}catch{}location.replace(location.pathname+(p==='alumno'?'?alumno':''));};
+// Sin internet se avisa una vez, abajo, y el aviso se va solo al volver.
+{const red=document.createElement('p');red.className='nt-sin-red';red.setAttribute('role','status');red.hidden=true;document.body.append(red);
+ addEventListener('offline',()=>{red.textContent='Sin conexión. Lo que cambies ahora no se guarda hasta que vuelva internet.';red.hidden=false;});addEventListener('online',()=>{red.hidden=true;});}
 window.fetch=async function(input,init={}){
  const raw=typeof input==='string'?input:input instanceof URL?input.href:input?.url||'';
  if(typeof raw==='string'&&raw.startsWith('/api/')){
@@ -36,7 +39,9 @@ window.fetch=async function(input,init={}){
   // Profesional que también es alumno: elige qué ver (lo guarda este equipo).
   if(mirando)headers.set('x-nt-ver',mirando);
   else if(perfilElegido()==='alumno')headers.set('x-nt-perfil','alumno');
-  const r=await fetchOriginal(CONFIG.api+raw,{...init,method:init.method||(input instanceof Request?input.method:'GET'),headers});
+  const method=init.method||(input instanceof Request?input.method:'GET'),ir=()=>fetchOriginal(CONFIG.api+raw,{...init,method,headers});
+  // Un corte breve no se nota al leer: se reintenta una vez. Lo que guarda no se repite, para no duplicarlo.
+  const r=await ir().catch(async e=>{if(e?.name==='AbortError')throw e;if(method==='GET'&&navigator.onLine!==false){await new Promise(x=>setTimeout(x,700));try{return await ir();}catch{}}throw new TypeError('No hay conexión. Revisa tu internet e intenta de nuevo.');});
   if(r.status===401){mostrarAcceso('Tu sesión terminó. Vuelve a entrar.');}
   if(r.status===402)r.clone().json().then(d=>{if(d?.sinPlan)mostrarPlan();}).catch(()=>{});
   return r;
@@ -228,7 +233,7 @@ let reportando=false;
 function reportarErrores(rol){
  if(reportando)return;reportando=true;
  const vistos=new Set();let enviados=0;
- const enviar=(mensaje,detalle)=>{const m=String(mensaje||'').slice(0,500);if(!m||/ResizeObserver loop|Script error\.?$|AbortError|Load failed|Failed to fetch|NetworkError/i.test(m))return;
+ const enviar=(mensaje,detalle)=>{const m=String(mensaje||'').slice(0,500);if(!m||/ResizeObserver loop|Script error\.?$|AbortError|Load failed|Failed to fetch|NetworkError|No hay conexión/i.test(m))return;
   const clave=m+'|'+String(detalle||'').split('\n')[0];if(vistos.has(clave)||enviados>=10)return;vistos.add(clave);enviados++;
   fetch('/api/errores',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mensaje:m,detalle:String(detalle||'').slice(0,2000),ruta:(location.pathname+location.search).slice(0,200)+(rol==='alumno'?'':' · '+(document.querySelector('.office-rail nav button.active')?.textContent.trim()||''))})}).catch(()=>{});};
  addEventListener('error',e=>{if(e.error||e.message)enviar(e.message||String(e.error),e.error?.stack||`${e.filename||''}:${e.lineno||''}:${e.colno||''}`);});

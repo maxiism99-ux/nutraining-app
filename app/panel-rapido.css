@@ -158,3 +158,5 @@
  .nt-rapido-urgentes-fila{flex-wrap:wrap;overflow:visible;margin:0;padding:0}}
 @media(max-width:760px){.nt-rapido-urgentes-fila{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}[data-rapido-urgentes]{display:contents}.nt-rapido-urgente{width:100%;min-width:0;padding-inline:8px 10px;white-space:normal;text-align:left;line-height:1.2}.nt-rapido-urgente>svg{margin-left:auto;flex:none}}
 .pp-lista:has(li:only-child){grid-template-columns:minmax(0,1fr)}
+/* Inicio en el celular: el mismo orden que en el computador */
+@media(max-width:760px){.nt-rapido>.nt-hoy{order:4}.nt-hoy [data-rapido-resumen]{order:0}.nt-hoy{margin-top:8px}}

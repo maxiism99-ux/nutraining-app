@@ -24,16 +24,12 @@ function pintar(){
  const s=document.querySelector('[data-rapido-resumen]');if(!s)return;
  if(!datos){s.innerHTML=error?`<p class="ni-error" role="status">No se pudo cargar el resumen de tu consulta. <button type="button" class="nt-button text" data-ni="reintentar">Reintentar</button></p>`:'';return;}
  if(!datos.pacientes&&!citas?.length){s.innerHTML='';return;}
- const d=datos;
- const html=`<div class="ni-rejilla${sinAgenda()?' es-dos':''}">
- ${sinAgenda()?'':tarjeta('citas','Citas de hoy',citas===null?nada('No se pudo cargar tu agenda.'):citas.length?`<ul>${citas.slice(0,TOPE).map(c=>`<li><button type="button" class="ni-fila ni-cita" data-ir="hub:agenda"><time>${esc(c.hora)}</time><span><b>${esc(c.nombre)}</b><small>${esc(c.servicio)} · ${c.modalidad==='online'?'en línea':'presencial'}</small></span>${PAGOS[c.pago]?`<em class="ni-pago es-${esc(c.pago)}">${PAGOS[c.pago]}</em>`:''}</button></li>`).join('')}</ul>`:nada('No tienes citas hoy.'),citas?.length>TOPE?mas(citas.length,'data-ir="hub:agenda"'):'<button type="button" class="nt-button text" data-ir="hub:agenda">Agenda</button>')}
- ${tarjeta('vencen','Pautas por vencer',d.vencen.length?`<ul>${d.vencen.slice(0,TOPE).map(p=>persona(p,`${cuando(p.en)} · control del ${corta(p.fecha)}`)).join('')}</ul>`:nada('Ninguna pauta vence en los próximos 7 días.'),mas(d.vencen.length,'data-ir="page:people"'))}
- ${tarjeta('control','Sin control en 45 días',d.sinControl.length?`<ul>${d.sinControl.slice(0,TOPE).map(p=>persona(p,p.ultimo?`Último control hace ${p.dias} días`:`Sin controles desde que llegó, hace ${p.dias} días`)).join('')}</ul>`:nada('Todos tus clientes activos tienen un control reciente.'),mas(d.sinControl.length,'data-ni="control"'))}
- </div>`,cifras=`<div class="ni-rejilla">
- ${tarjeta('meses','Evaluaciones por mes',grafico())}
- ${tarjeta('objetivos','Objetivos de tus clientes',objetivos())}
- ${tarjeta('cumple','Cumpleaños de la semana',d.cumpleanos.length?`<ul>${d.cumpleanos.map(p=>persona(p,`${p.en===0?'Hoy':p.en===1?'Mañana':new Date(p.fecha+'T12:00:00').toLocaleDateString('es-CL',{weekday:'long',day:'numeric'})} cumple ${p.anos}`,`<button type="button" class="nt-button subtle" data-ni-saludo="${esc(p.id)}" aria-label="Saludar a ${esc(p.nombre)}">Saludar</button>`)).join('')}</ul>`:nada('Nadie cumple años en los próximos 7 días. La fecha se registra en la anamnesis.'))}
- </div>`;for(const [c,h] of [[s,html],[document.querySelector('[data-rapido-cifras]'),cifras]])if(c&&c.dataset.html!==h){c.dataset.html=h;c.innerHTML=h;}
+ const d=datos,atender=[...d.vencen.map(p=>persona(p,'Pauta: '+cuando(p.en).toLowerCase())),...d.sinControl.map(p=>persona(p,p.ultimo?`Sin control hace ${p.dias} días`:`Aún sin controles, llegó hace ${p.dias} días`))];
+ const html=(sinAgenda()||citas&&!citas.length?'':tarjeta('citas','Citas de hoy',citas===null?nada('No se pudo cargar tu agenda.'):`<ul>${citas.slice(0,TOPE).map(c=>`<li><button type="button" class="ni-fila ni-cita" data-ir="hub:agenda"><time>${esc(c.hora)}</time><span><b>${esc(c.nombre)}</b><small>${esc(c.servicio)}${['pendiente','esperando'].includes(c.pago)?' · '+PAGOS[c.pago].toLowerCase():''}</small></span></button></li>`).join('')}</ul>`,'<button type="button" class="nt-button text" data-ir="hub:agenda">Ver agenda</button>'))
+ +(atender.length?tarjeta('atender','Por atender',`<ul>${atender.slice(0,TOPE).join('')}</ul>`,mas(atender.length,'data-ir="page:people" data-filtro-clientes="atender"')):'')
+ +(d.cumpleanos.length?tarjeta('cumple','Cumpleaños',`<ul>${d.cumpleanos.slice(0,TOPE).map(p=>persona(p,`${p.en===0?'Hoy':p.en===1?'Mañana':new Date(p.fecha+'T12:00:00').toLocaleDateString('es-CL',{weekday:'long',day:'numeric'})} cumple ${p.anos}`,`<button type="button" class="nt-button text" data-ni-saludo="${esc(p.id)}" aria-label="Saludar a ${esc(p.nombre)}">Saludar</button>`)).join('')}</ul>`):'');
+ const cifras=`<details class="ni-estadisticas"><summary>Estadísticas de tu consulta${icon('chevron-down',{size:18})}</summary><div class="ni-rejilla es-dos">${tarjeta('meses','Evaluaciones por mes',grafico())}${tarjeta('objetivos','Objetivos de tus clientes',objetivos())}</div></details>`;
+ for(const [c,h] of [[s,html],[document.querySelector('[data-rapido-cifras]'),cifras]])if(c&&c.dataset.html!==h){c.dataset.html=h;c.innerHTML=h;}
 }
 async function cargar(){
  if(pidiendo)return;pidiendo=true;pidio=Date.now();

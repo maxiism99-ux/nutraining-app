@@ -325,7 +325,7 @@ function montar(){
  nav?.append(boton);
  boton.addEventListener('click',()=>abrirAdmin());
  nav?.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b!==boton)cerrar();},true);
- for(const s of ['#nt-alumnos-abrir','#nt-mensajes-abrir'])document.querySelector(s)?.addEventListener('click',cerrar,true);
+ for(const s of ['#nt-mensajes-abrir'])document.querySelector(s)?.addEventListener('click',cerrar,true);
  if(nav)new MutationObserver(()=>{if(hub.hidden)return;nav.querySelectorAll('button.active').forEach(b=>{if(b!==boton){b.classList.remove('active');b.dataset.ntAntes='1';}});}).observe(nav,{subtree:true,attributes:true,attributeFilter:['class']});
 }
 function cerrar(){if(hub.hidden)return;hub.hidden=true;if(document.documentElement.dataset.ntHub==='admin')delete document.documentElement.dataset.ntHub;boton?.classList.remove('active');boton?.removeAttribute('aria-current');document.querySelectorAll('.office-rail nav button[data-nt-antes]').forEach(b=>{b.classList.add('active');delete b.dataset.ntAntes;});}

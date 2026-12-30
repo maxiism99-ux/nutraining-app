@@ -21,3 +21,4 @@
 @media(max-width:1100px){.ni-rejilla{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){[data-rapido-resumen]{order:4}.ni-rejilla{grid-template-columns:minmax(0,1fr);gap:16px}.ni-tarjeta{padding:16px 14px 12px}}
 @media(prefers-reduced-motion:reduce){.ni-fila,.ni-globo{transition:none}}
+.ni-estadisticas{margin-top:22px}.ni-estadisticas summary{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:16px;font-weight:500;color:var(--nt-muted);cursor:pointer;list-style:none}.ni-estadisticas summary::-webkit-details-marker{display:none}.ni-estadisticas summary svg{transition:transform .25s}.ni-estadisticas[open] summary svg{transform:rotate(180deg)}.ni-estadisticas[open] .ni-rejilla{margin-top:12px}

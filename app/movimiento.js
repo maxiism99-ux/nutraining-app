@@ -2,7 +2,7 @@
 // No se repite cuando la pantalla se vuelve a pintar por escribir, filtrar o recibir datos.
 const quieta=matchMedia('(prefers-reduced-motion: reduce)');
 const PIEZAS='.nt-heading,.nt-page-heading,.nt-hub-cab,.nt-inicio-saludo,.nt-stat-strip,.patient-stats,.nt-hub-dato,.nt-hub-herramientas,.nt-inicio-tarjeta,.nt-panel,.nt-hub-panel,.cf-panel,.nt-program-card,.nt-exercise-card,.nt-day,.nt-rapido,.card,.pc-dato,.nt-persona,.nt-table tbody tr,#patients-table tbody tr,.ag-rejilla,.ag-cita,.nt-fila,.eq-tarjeta,.gs-panel,.gs-lista>li,.nt-chat-persona,.al-sesion,.al-hoy-tarjeta,.al-comida,.al-resumen-card,.al-ctl-hoy,.al-chat,.al-nut-resumen,.al-ctl-parte,.al-ctl-proximo,.al-ctl-detalle,.cs-panel,.cs-hero-principal,.cs-planes,.cs-tabla-scroll,.al-nut-bloque,.al-burbuja,.al-vacio,.cs-metricas,.plan-metadata,.consultation-steps,.source-note,.patient-database,.nt-lista-cab,.nt-rapido-app,.ni-tarjeta,.pp,.nt-rapido-recientes,.nt-rapido-proximas,.nt-rapido-todo,.nt-novedad,.gs-secciones,.nt-codigo,.nt-calendar-scroll,.cf-nav>div';
-const DISPARA='.office-rail nav button,[role=tab],.al-pestana,.nt-segment button,.consultation-steps button,#nt-alumnos-abrir,[data-gs-ir]';
+const DISPARA='.office-rail nav button,[role=tab],.al-pestana,.nt-segment button,.consultation-steps button,[data-gs-ir]';
 const GRANDES='.nt-inicio-tarjeta,.nt-panel,.nt-hub-panel,.nt-hub-dato,.cf-panel,.gs-panel,.card,.nt-program-card,.nt-exercise-card,.al-comida,.al-resumen-card,.al-ctl-hoy,.al-nut-bloque,.nt-persona,.nt-fila',SUBE=[{opacity:0,transform:'translateY(18px) scale(.985)'},{opacity:1,transform:'none'}];
 let vigia=null,fin=0,abajo=null;
 function animar(raiz){

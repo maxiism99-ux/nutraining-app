@@ -276,3 +276,14 @@ div.nt-chat-sin{display:flex;flex-wrap:wrap;align-items:center;justify-content:s
 dialog.nt-chat .nt-chat-lista{min-width:0;overflow-x:hidden}html.nt-glass dialog.nt-chat .nt-chat-buscar input[type=search]{background:none!important;box-shadow:none!important;border:0!important}
 @media(max-width:860px){.nt-chat-marco{grid-template-columns:minmax(0,1fr)}dialog.nt-chat .nt-chat-filtros button{min-height:44px}}
 @media(max-width:1000px){.nt-chat-cab .nt-chat-plan span{display:none}}
+
+/* Menú más corto: Papelera se abre desde Clientes, y «Horarios y pauta» es el último paso de Evaluación y plan. */
+.office-rail nav :is([data-nt-page=trash],[data-tab=meals]):not(.active){display:none!important}
+.nt-nav-n{display:inline-grid;place-items:center;min-width:20px;height:20px;margin-left:auto;padding:0 5px;border-radius:999px;background:#9a3b2b;color:#fff;font-size:12px;font-weight:600}.nt-nav-n[hidden]{display:none}
+.nt-clientes-tope:not(:has(.nt-pide,.nt-alumnos-clave:not([hidden]))){display:none}.nt-clientes-tope{margin-bottom:18px}.nt-pide h2{margin:0 0 14px;font-size:18px;font-weight:600}.nt-clientes-tope .nt-hub-panel{padding:20px 22px}
+.nt-codigo-cuerpo{display:grid;gap:16px}.nt-codigo-cuerpo .nt-codigo-valor{margin:4px 0}
+[hidden].patient-stats{display:none!important}
+/* «⋯» en la cabecera y en las tarjetas */
+.nt-program-card,.nt-exercise-card{position:relative}:is(.nt-program-card,.nt-exercise-card):has(.pc-mas[open]){z-index:20;overflow:visible!important}:is(.nt-program-card,.nt-exercise-card) .nt-actions{align-items:center;justify-content:space-between}
+.nt-sin-red{position:fixed;left:50%;bottom:20px;z-index:9999;max-width:calc(100vw - 32px);margin:0;padding:12px 18px;border-radius:999px;background:#17293d;color:#fff;font-size:15px;transform:translateX(-50%)}.nt-sin-red[hidden]{display:none}
+html.nt-glass body .nt-clientes-tope .nt-alumnos-clave{padding:22px 24px;border:1px solid rgb(255 255 255 / .7);border-radius:var(--lg-radio,22px);background:var(--lg-carta-densa,var(--nt-surface));box-shadow:var(--lg-filo),var(--lg-sombra)}html.nt-glass[data-theme=dark] body .nt-clientes-tope .nt-alumnos-clave{border-color:rgb(255 255 255 / .16)}

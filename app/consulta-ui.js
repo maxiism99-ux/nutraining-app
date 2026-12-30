@@ -238,12 +238,12 @@ let boton=null;
 function montar(){
  if(hub.isConnected)return;
  document.querySelector('main').append(hub);
- const nav=document.querySelector('.office-rail nav'),despues=nav?.querySelector('[data-nt-hub="alumnos"]')||nav?.querySelector('[data-nt-page="people"]');
+ const nav=document.querySelector('.office-rail nav'),despues=nav?.querySelector('[data-nt-page="people"]');
  boton=document.createElement('button');boton.type='button';boton.dataset.ntHub='consulta';boton.innerHTML=`${icon('wallet',{size:20})}Mi consulta`;
  if(despues)despues.after(boton);else nav?.append(boton);
  boton.addEventListener('click',()=>abrirConsulta());
  nav?.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b!==boton)cerrar();},true);
- document.querySelector('#nt-alumnos-abrir')?.addEventListener('click',cerrar,true);
+ 
  if(nav)new MutationObserver(()=>{if(hub.hidden)return;nav.querySelectorAll('button.active').forEach(b=>{if(b!==boton){b.classList.remove('active');b.dataset.ntAntes='1';}});}).observe(nav,{subtree:true,attributes:true,attributeFilter:['class']});
  // Re-dibuja el gráfico al cambiar el ancho (celular, ventana).
  let ancho=0;new ResizeObserver(()=>{const w=hub.clientWidth;if(!hub.hidden&&vista==='resumen'&&Math.abs(w-ancho)>24){ancho=w;pintar();}}).observe(hub);

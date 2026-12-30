@@ -52,3 +52,4 @@
 .al-citas{margin:8px 0 0;padding:0;list-style:none}.al-citas li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-top:1px solid var(--al-linea)}.al-citas li:first-child{border-top:0}.al-citas strong{display:block;font-size:16px;font-weight:600}.al-citas small{font-size:14px;color:var(--al-suave)}
 #nt-alumno .al-citas-acc{display:flex;flex-wrap:wrap;gap:8px}#nt-alumno .al-citas-acc .al-boton{margin:0;width:auto;text-decoration:none}
 @media(max-width:520px){.al-citas-acc,#nt-alumno .al-citas-acc .al-boton{width:100%}}
+.al-recetario>summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;cursor:pointer;list-style:none}.al-recetario>summary::-webkit-details-marker{display:none}.al-recetario>summary h2{margin:0}.al-recetario[open]>summary{margin-bottom:12px}.al-recetario[open]>summary .al-flecha{transform:rotate(180deg)}

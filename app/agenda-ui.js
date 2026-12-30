@@ -13,7 +13,7 @@ const PX=72,reducido=()=>matchMedia('(prefers-reduced-motion: reduce)').matches,
 
 const hub=document.createElement('section');hub.id='nt-agenda';hub.className='nt-hub nt-agenda';hub.hidden=true;hub.setAttribute('aria-labelledby','nt-agenda-titulo');
 const TABS=[['citas','Citas','calendar-days'],['servicios','Servicios y horario','clock'],['pagina','Página de reserva','link'],['resenas','Reseñas','star'],['conexiones','Conexiones','arrow-right-left']];
-hub.innerHTML=`<div class="nt-hub-cab"><div><h1 id="nt-agenda-titulo">Agenda</h1><p class="nt-alumnos-sub">Tus citas, tu horario y la página donde tus clientes reservan solos.</p></div><div class="nt-hub-cab-acc"><button type="button" class="nt-button subtle nt-hub-nuevo" data-ag="bloquear">${icon('lock',{size:16})}Bloquear horas</button><button type="button" class="nt-button accent nt-hub-nuevo" data-ag="nueva">${icon('plus',{size:16})}Nueva cita</button></div></div>
+hub.innerHTML=`<div class="nt-hub-cab"><div><h1 id="nt-agenda-titulo">Agenda</h1></div><div class="nt-hub-cab-acc"><button type="button" class="nt-button subtle nt-hub-nuevo" data-ag="bloquear">${icon('lock',{size:16})}Bloquear horas</button><button type="button" class="nt-button accent nt-hub-nuevo" data-ag="nueva">${icon('plus',{size:16})}Nueva cita</button></div></div>
 <div class="nt-hub-pestanas" role="tablist" aria-label="Apartados de la agenda">${TABS.map(([v,t,i],n)=>`<button type="button" role="tab" id="ag-tab-${v}" aria-controls="ag-${v}" aria-selected="${!n}" ${n?'tabindex="-1"':''} data-ag-vista="${v}">${icon(i,{size:16})}${t}</button>`).join('')}</div>
 <p class="nt-alumnos-aviso ag-aviso" role="status" aria-live="polite"></p>
 ${TABS.map(([v],n)=>`<div id="ag-${v}" class="ag-vista" role="tabpanel" aria-labelledby="ag-tab-${v}" ${n?'hidden':''}>${n?'':'<p class="ap-vacio" role="status">Cargando tu agenda…</p>'}</div>`).join('')}`;
@@ -137,7 +137,7 @@ function montar(){
  const nav=document.querySelector('.office-rail nav');boton=document.createElement('button');boton.type='button';boton.dataset.ntHub='agenda';boton.innerHTML=`${icon('calendar-days',{size:20})}Agenda`;
  const antes=nav?.querySelector('[data-nt-hub="consulta"]');if(antes)antes.before(boton);else nav?.append(boton);
  boton.addEventListener('click',()=>abrirAgenda());
- nav?.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b!==boton)cerrar();},true);document.querySelector('#nt-alumnos-abrir')?.addEventListener('click',cerrar,true);
+ nav?.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b!==boton)cerrar();},true);
  document.addEventListener('nt-abrir-consulta',cerrar,true);
  if(nav)new MutationObserver(()=>{if(hub.hidden)return;nav.querySelectorAll('button.active').forEach(b=>{if(b!==boton){b.classList.remove('active');b.dataset.ntAntes='1';}});}).observe(nav,{subtree:true,attributes:true,attributeFilter:['class']});
 }

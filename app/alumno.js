@@ -183,7 +183,7 @@ function registroEsfuerzo(s){
   h('p',{class:'al-rpe-extremos','aria-hidden':'true'},h('span',{},'1 · Muy suave'),h('span',{},'10 · Al máximo')),
   h('div',{class:'al-esfuerzo-campos'},campo('minutos','Duración','min','numeric'),campo('reloj','Tu reloj (opcional)','kcal','numeric')),
   h('details',{class:'al-registro',open:estado.pesoAbierto===s.id||null,ontoggle:e=>{if(e.currentTarget.open)estado.pesoAbierto=s.id;else if(estado.pesoAbierto===s.id)estado.pesoAbierto=null;}},h('summary',{},ico('droplet',16),h('span',{},'Peso antes y después'),h('small',{},'opcional'),h('span',{class:'al-flecha'},ico('chevron-down'))),
-   h('p',{class:'al-nota'},'Pésate con poca ropa y seca, justo antes y justo después. Sirve para saber cuánto líquido pierdes.'),
+   h('p',{class:'al-nota'},'Pésate con poca ropa y seca, justo antes y justo después.'),
    h('div',{class:'al-esfuerzo-campos'},campo('pesoAntes','Antes','kg'),campo('pesoDespues','Después','kg'),campo('liquido','Lo que bebiste','ml','numeric'),campo('orina','Orina (si mediste)','ml','numeric'))),
   hid?h('p',{class:'al-hidrata'+(hid.aviso?' es-aviso':'')},ico(hid.aviso?'circle-alert':'droplet',16),h('span',{},hid.reponer?(hid.aviso?'Perdiste más de 2 % de tu peso. ':'')+'Bebe entre '+num(hid.reponer[0],0)+' y '+num(hid.reponer[1],0)+' ml en las próximas horas.':'Terminaste sin perder peso.')):null,
   h('button',{type:'button',class:'al-boton',onclick:e=>guardarEsfuerzo(s,b,e.currentTarget)},ico('check',16),g?'Guardar cambios':'Guardar mi esfuerzo'));
@@ -313,10 +313,10 @@ const TIEMPOS=[['','Todas'],['desayuno','Desayuno y once'],['colacion','Colació
 // Recetas de la consulta, en porciones de intercambio y por tiempo de comida.
 function recetario(recetas,attrs){
  const t=estado.tiempoReceta,ver=recetas.filter(r=>!t||r.tiempos.includes(t));
- return h('section',{class:'al-nut-bloque al-entra al-recetario',...attrs},h('h2',{},'Recetas'),h('p',{class:'al-nota'},'Cada receta indica las porciones que usa de tu pauta.'),
+ return h('details',{class:'al-nut-bloque al-entra al-recetario',...attrs,open:estado.recetasAbiertas||null,ontoggle:e=>{if(e.target===e.currentTarget)estado.recetasAbiertas=e.currentTarget.open;}},h('summary',{},h('h2',{},'Recetas'),h('span',{class:'al-flecha'},ico('chevron-down'))),
   h('div',{class:'al-filtro',role:'group','aria-label':'Tiempo de comida'},TIEMPOS.filter(([id])=>!id||recetas.some(r=>r.tiempos.includes(id))).map(([id,n])=>h('button',{type:'button','aria-pressed':String(id===t),onclick:()=>{estado.tiempoReceta=id;estado.animar=false;pintar();[...app.querySelectorAll('.al-filtro button')].find(b=>b.getAttribute('aria-pressed')==='true')?.focus({preventScroll:true});}},n))),
   h('div',{class:'al-equivalencias'},ver.map(r=>h('details',{class:'al-grupo'},h('summary',{},h('span',{},r.nombre),r.minutos?h('small',{},r.minutos+' min'):null,h('span',{class:'al-flecha'},ico('chevron-down'))),
-   h('div',{class:'al-receta'},h('ul',{class:'al-chips'},r.porciones.map(x=>h('li',{},num(x.porciones,2)+' P '+x.nombre.toLowerCase()))),r.ingredientes?h('h3',{},'Ingredientes'):null,r.ingredientes?h('p',{class:'al-texto'},r.ingredientes):null,r.preparacion?h('h3',{},'Preparación'):null,r.preparacion?h('p',{class:'al-texto'},r.preparacion):null)))));
+   h('div',{class:'al-receta'},h('ul',{class:'al-chips'},r.porciones.map(x=>h('li',{},num(x.porciones,2)+' P '+x.nombre.toLowerCase().replace(/ \d+ kcal$/,'')))),r.ingredientes?h('h3',{},'Ingredientes'):null,r.ingredientes?h('p',{class:'al-texto'},r.ingredientes):null,r.preparacion?h('h3',{},'Preparación'):null,r.preparacion?h('p',{class:'al-texto'},r.preparacion):null)))));
 }
 
 /* Alimentación: la pauta Activa y la última evaluación corporal */
@@ -338,16 +338,16 @@ function nutricion(){
    p.macros.length?h('ul',{class:'al-macros'},p.macros.map(m=>h('li',{},h('span',{},m.nombre),h('strong',{},m.gramos+' g'),m.porcentaje!=null?h('small',{},num(m.porcentaje,0)+' %'):null))):null,
    h('p',{class:'al-nut-fecha'},[p.titulo,p.fecha?'desde el '+fechaLarga(p.fecha):''].filter(Boolean).join(' · '))));
   const llevas=mio.porcionesDia(p,molde);if(llevas)partes.push(h('section',{class:'al-nut-bloque al-entra',...paso()},h('h2',{},'Lo que llevas hoy'),h('p',{class:'al-nota'},'Desliza cada grupo según lo que has comido.'),llevas));
-  partes.push(h('section',{class:'al-nut-bloque al-entra',...paso()},h('h2',{},'Porciones del día'),h('p',{class:'al-nota'},'P = porción. Toca un grupo para ver qué alimentos equivalen a 1 P: son alternativas para elegir, no para comer todas juntas. Toca un alimento para ver qué te aporta y por qué está en tu pauta.'),
+  partes.push(h('section',{class:'al-nut-bloque al-entra',...paso()},h('h2',{},'Tus comidas'),
+   h('ol',{class:'al-comidas'},p.comidas.map(m=>h('li',{class:'al-comida'},
+    h('div',{class:'al-comida-cab'},h('h3',{},m.nombre),m.horario.trim()?h('span',{class:'al-fecha'},m.horario):null),
+    m.intercambios.length?h('ul',{class:'al-chips'},m.intercambios.map(x=>h('li',{},num(x.porciones,2)+' P '+x.nombre.toLowerCase().replace(/ \d+ kcal$/,'')))):h('p',{class:'al-nota'},'Sin porciones asignadas'),
+    m.ejemplo?h('p',{class:'al-texto'},m.ejemplo):null)))));
+  partes.push(h('section',{class:'al-nut-bloque al-entra',...paso()},h('h2',{},'Porciones del día'),h('p',{class:'al-nota'},'P es porción. Toca un grupo y elige una de sus alternativas.'),
    h('div',{class:'al-equivalencias'},p.grupos.map(g=>h('details',{class:'al-grupo'+(g.alimentos.length?'':' sin-lista'),id:'al-grupo-'+g.id},
     h('summary',{},h('strong',{class:'al-grupo-p'},g.libre?'A gusto':num(g.porciones,2)+' P'),h('span',{},g.nombre),g.alimentos.length?h('span',{class:'al-flecha'},ico('chevron-down')):null),
     g.porque?h('p',{class:'al-porque'},h('strong',{},'¿Por qué está en tu pauta? '),g.porque):null,
     h('ul',{class:'al-alimentos'},g.alimentos.map(a=>h('li',{},h('button',{type:'button',class:'al-alimento',onclick:()=>a.info&&abrirFicha({nombre:a.nombre,grupo:g.nombre,alumno:true,porcion:(g.libre?'Porción de referencia: ':'1 porción: ')+[a.medida,a.gramos?num(a.gramos,0)+' g':''].filter(Boolean).join(' · '),kcalGrupo:g.kcal,nota:a.info.nota,info:{...a.info,grupo:g.porque}})},imagenAlimento({imageUrl:a.imagen})?h('img',{class:'al-alimento-foto',src:a.imagen,alt:'',loading:'lazy'}):h('span',{class:'al-alimento-icono','aria-hidden':'true'},ico(iconoAlimento({name:a.nombre,group:g.id}),16)),h('span',{},a.nombre),h('small',{},g.libre?'A gusto':[a.medida,a.gramos?num(a.gramos,0)+' g':''].filter(Boolean).join(' · ')),a.info?ico('chevron-right',16):null)))))))));
-  partes.push(h('section',{class:'al-nut-bloque al-entra',...paso()},h('h2',{},'Tus comidas'),
-   h('ol',{class:'al-comidas'},p.comidas.map(m=>h('li',{class:'al-comida'},
-    h('div',{class:'al-comida-cab'},h('h3',{},m.nombre),m.horario.trim()?h('span',{class:'al-fecha'},m.horario):null),
-    m.intercambios.length?h('ul',{class:'al-chips'},m.intercambios.map(x=>h('li',{},num(x.porciones,2)+' P '+x.nombre.toLowerCase()))):h('p',{class:'al-nota'},'Sin porciones asignadas'),
-    m.ejemplo?h('p',{class:'al-texto'},m.ejemplo):null)))));
   if(p.suplementos?.length)partes.push(h('section',{class:'al-nut-bloque al-entra',...paso()},h('h2',{},'Suplementos'),h('ul',{class:'al-suplementos'},p.suplementos.map(s=>h('li',{},h('strong',{},[s.nombre,s.marca].filter(Boolean).join(' · ')),s.dosis||s.horario?h('span',{},[s.dosis,s.horario].filter(Boolean).join(' · ')):null,s.nota?h('small',{},s.nota):null)))));
   if(p.indicaciones)partes.push(h('section',{class:'al-nut-bloque al-entra',...paso()},h('h2',{},'Indicaciones de tu profesional'),h('p',{class:'al-texto al-indicaciones'},p.indicaciones)));
   if(n.recetas?.length)partes.push(recetario(n.recetas,paso()));
@@ -398,7 +398,7 @@ function controles(){
  if(filas.length)partes.push(h('section',{class:'al-ctl-parte al-entra',...paso()},
   h('div',{class:'al-ctl-cab'},h('h2',{},'Cómo vas'),desde.size===1?h('span',{},'desde el '+corta([...desde][0])):null),
   h('ul',{class:'al-ctl-medidas-lista'},filas),
-  h('p',{class:'al-ctl-texto'},(ult.preliminar?'Este control es preliminar. ':'')+'Son estimaciones: varían un poco entre mediciones. Lo que importa es la tendencia, junto a cómo te sientes y rindes.')));
+  h('p',{class:'al-ctl-texto'},(ult.preliminar?'Este control es preliminar. ':'')+'Son estimaciones: mira la tendencia, no un número suelto.')));
  {const c=mio.comparacion();if(c)partes.push(c);}
  // 3. Historial: una fila por control, con las mismas tres medidas en columnas.
  partes.push(h('section',{class:'al-ctl-parte al-entra',...paso()},
@@ -555,9 +555,8 @@ function pintar(){queueMicrotask(insignia);
   h('main',{class:'al-principal',id:'al-principal'},
    sello('al-fondo'),
    h('div',{class:'al-saludo'},
-    h('p',{class:'al-hola'},d?.nombre?'Hola, '+d.nombre.split(' ')[0]:'Tu entrenamiento'),
-    h('h1',{},estado.vista==='inicio'?'Tu día':estado.vista==='nutricion'?'Tu alimentación':estado.vista==='controles'?'Tu progreso':estado.vista==='mensajes'?'Mensajes':inicio===actual?'Tu semana':inicio<actual?'Semana anterior':'Próxima semana'),
-    d?.entrenadores?.length?h('p',{class:'al-entrenador'},d.profesionales?.[0]?.foto?deHtml(avatar(d.profesionales[0],'',28,'al-entrenador-foto')):null,'Tu plan con '+(d.profesionales?.[0]?.nombre||d.entrenadores.join(' y '))):null),
+    h('h1',{},estado.vista==='inicio'?(d?.nombre?'Hola, '+d.nombre.split(' ')[0]:'Tu día'):estado.vista==='nutricion'?'Tu alimentación':estado.vista==='controles'?'Tu progreso':estado.vista==='mensajes'?'Mensajes':inicio===actual?'Tu semana':inicio<actual?'Semana anterior':'Próxima semana'),
+    estado.vista==='inicio'&&d?.entrenadores?.length?h('p',{class:'al-entrenador'},d.profesionales?.[0]?.foto?deHtml(avatar(d.profesionales[0],'',28,'al-entrenador-foto')):null,'Tu plan con '+(d.profesionales?.[0]?.nombre||d.entrenadores.join(' y '))):null),
    avisoInstalar(),
    estado.error&&estado.datos?h('p',{class:'al-sin-red',role:'status'},'Sin conexión: ves lo último que se cargó. Se pondrá al día sola cuando vuelva internet.'):null,
    pestanas(),
@@ -571,7 +570,7 @@ function pintar(){queueMicrotask(insignia);
     h('button',{class:'al-icono',type:'button','aria-label':'Semana siguiente',onclick:()=>{estado.semana=mover(estado.semana,7);estado.dia=null;estado.animarDia=true;pintar();}},ico('chevron-right')),
     inicio!==actual?h('button',{class:'al-boton al-boton-suave al-esta',type:'button',onclick:()=>{estado.semana=actual;estado.dia=null;estado.animarDia=true;pintar();}},'Esta semana'):null),
    estado.vista!=='entreno'?null:h('div',{class:'al-contenido',id:'al-panel',role:'tabpanel','aria-labelledby':'al-tab-entreno'},cuerpo())),
-  h('footer',{class:'al-pie'},h('p',{},'Solo tú ves tu plan. Cuando tu profesional hace un cambio, aparece aquí al instante.')),
+  
   h('div',{class:'al-aviso',role:'status','aria-live':'polite'})));
  if(foco)document.querySelector(`[aria-controls="${foco}"]`)?.focus({preventScroll:true});
  if(!foco&&!escrito&&enFoco)document.getElementById(enFoco)?.focus({preventScroll:true});

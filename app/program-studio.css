@@ -164,3 +164,16 @@ html body .nt-areas input,html body .pl-lista input{flex:none;width:20px;height:
 html body dialog.nt-modal .pc-buscar{width:100%}html body dialog.nt-modal .pc-buscar input:not(#x){border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important}
 @media(max-width:640px){.pl-lista~.nt-form-grid .nt-field:first-child,.pl-lista~.nt-form-grid .nt-field:last-child{grid-column:1/-1}}
 @media(max-width:640px){.nt-areas{grid-template-columns:minmax(0,1fr)}}
+/* Inicio: tarjetas de hoy, todas del mismo alto por fila */
+.nt-hoy{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:22px;margin-top:28px}.nt-hoy>[data-rapido-resumen]{display:contents}.nt-hoy ul{display:grid;margin:0;padding:0;list-style:none}
+.nt-hoy .nt-rapido-sesion{display:grid;gap:2px;width:100%;min-height:58px;padding:8px 0;border:0;background:none;color:var(--nt-ink);font:inherit;text-align:left;cursor:pointer}.nt-hoy .nt-rapido-sesion b{font-size:16px;font-weight:600}.nt-hoy .nt-rapido-sesion small{font-size:14px;color:var(--nt-muted)}
+/* Clientes: una acción a la vista y el resto en el menú */
+.pc-quien small{font-size:14px;color:var(--nt-muted)}html body main .pc-principal{position:relative;min-width:96px;min-height:44px;border-radius:999px}.pc-acciones{align-items:center}
+.pc-menu hr{width:auto;margin:6px 10px;border:0;border-top:1px solid var(--nt-line)}.pc-menu .nt-button.es-confirmar{font-weight:700}
+.nt-persona{grid-template-columns:auto minmax(220px,1.2fr) minmax(0,1.1fr) auto}.pc-datos{grid-template-columns:repeat(2,minmax(0,1fr))}
+.nt-heading .nt-actions{align-items:center}
+@media(max-width:1180px){.nt-persona{grid-template-columns:auto minmax(0,1fr) auto}}
+@media(max-width:700px){html body .nt-persona{grid-template-columns:auto minmax(0,1fr) auto auto;gap:4px 8px}html body .nt-persona>.nt-person-link{grid-column:2/4}html body .nt-persona>.pc-acciones{display:contents}.pc-acciones>.pc-mas{grid-column:4;grid-row:1}html body .nt-persona>.pc-datos{grid-column:2/3;grid-row:2;padding-left:0}.pc-acciones>.pc-principal,.pc-acciones>.nt-button{grid-column:3/-1;grid-row:2;align-self:center;justify-self:end}
+ .nt-heading{flex-direction:row!important;align-items:center!important}.nt-heading .nt-actions{width:auto!important;flex:none;flex-wrap:nowrap}}
+html body .nt-bloque .pc-mas>summary{color:inherit}html body .nt-bloque .pc-mas>summary svg{color:#f6f1e6}
+@media(max-width:700px){.nt-calendar-context{flex-direction:row!important;align-items:center!important;justify-content:space-between}.nt-calendar-context>.nt-actions{width:auto!important;flex:none}}
