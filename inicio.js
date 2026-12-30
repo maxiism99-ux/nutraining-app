@@ -28,7 +28,7 @@
  var puedeVer='IntersectionObserver' in window;
  if(!quieto&&puedeVer){
   raiz.classList.add('mov');
-  var vistos=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;e.target.classList.add('visto');vistos.unobserve(e.target);});},{rootMargin:'0px 0px -14% 0px',threshold:.2});
+  var vistos=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting&&e.boundingClientRect.top>0)return;e.target.classList.add('visto');vistos.unobserve(e.target);});},{rootMargin:'0px 0px -14% 0px',threshold:0});
   [].forEach.call(document.querySelectorAll('[data-ve],.final'),function(el){vistos.observe(el);});
  }
 
