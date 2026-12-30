@@ -16,7 +16,7 @@ window.ntSupabase=sb;
 // Administración mirando la consulta de ejemplo (?ver=<consulta> o ?ver=<consulta>/<ficha>): vale solo en esta pestaña.
 const mirando=(()=>{try{const v=new URLSearchParams(location.search).get('ver');if(v!==null){if(/^[0-9a-f-]{36}(\/[a-zA-Z0-9-]{1,80})?$/.test(v))sessionStorage.setItem('nt-ver',v);else sessionStorage.removeItem('nt-ver');}return sessionStorage.getItem('nt-ver')||'';}catch{return '';}})();
 if(mirando){window.ntMirando=mirando;document.documentElement.classList.add('nt-mirando');
- const f=document.createElement('div');f.className='nt-mirando-franja';f.setAttribute('role','status');f.innerHTML=`<span><b>Consulta de ejemplo</b> ${mirando.includes('/')?'vista como alumno':'vista como profesional'}. Puedes recorrerla, pero no se guardan cambios.</span><button type="button">Salir</button>`;
+ const f=document.createElement('div');f.className='nt-mirando-franja';f.setAttribute('role','status');f.innerHTML=`<span><b>Consulta de ejemplo</b> ${mirando.includes('/')?'vista como cliente':'vista como profesional'}. Puedes recorrerla, pero no se guardan cambios.</span><button type="button">Salir</button>`;
  f.querySelector('button').addEventListener('click',()=>{try{sessionStorage.removeItem('nt-ver');}catch{}location.replace(location.pathname);});document.body.prepend(f);}
 
 // Todo pedido a /api/... va a la API con la sesión.
@@ -48,7 +48,7 @@ window.fetch=async function(input,init={}){
 const SELLO='<svg viewBox="0 0 1000 1000" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="5" vector-effect="non-scaling-stroke"><ellipse cx="462" cy="494" rx="430" ry="285" transform="rotate(40 462 494)"/><ellipse cx="482" cy="474" rx="360" ry="285" transform="rotate(75 482 474)"/><ellipse cx="582" cy="529" rx="395" ry="280" transform="rotate(50 582 529)"/></g><g fill="currentColor"><path d="M320 370H360L520 522V584L365 444V600H320Z"/><path d="M445 370H680L659 406H577V630H565L530 596V406H468Z"/></g></svg>';
 const caja=document.getElementById('nt-acceso');
 // nutraining.cl/app/#crear abre directo el formulario de cuenta nueva (lo usa la página de inicio).
-// nutraining.cl/app/?alumno (o #alumno) abre el acceso de alumnos (lo usa la invitación del entrenador).
+// nutraining.cl/app/?alumno (o #alumno) abre el acceso a la apps (lo usa la invitación del entrenador).
 // Sin indicación (y sin un acceso recordado en este equipo) se muestra primero «¿Cómo quieres entrar?».
 const pideAlumno=/(^|[?&])alumno(=|&|$)/.test(location.search.slice(1))||location.hash==='#alumno';
 let recordado='';try{recordado=localStorage.getItem('nt-acceso-perfil')||'';}catch{}
@@ -82,15 +82,15 @@ const recordarPuerta=()=>{try{localStorage.setItem('nt-perfil-activo',publico===
 function pintarAcceso(aviso='',error=false,reenviar=''){
  const alumno=publico==='alumno';
  // [texto del botón, título, bajada]
- const titulos={entrar:['Entrar',alumno?'Entrar a mi entrenamiento':'Entrar a tu consulta',alumno?'Usa el correo que le diste a tu profesional.':'Usa el correo y la contraseña de tu cuenta.'],crear:['Crear cuenta',alumno?'Crear mi cuenta':paso===2?'Cuéntanos de ti':'Crea tu cuenta',alumno?(conQuien?`Te vas a unir a ${escapar(conQuien)}.`:'Si tu profesional ya te invitó, usa el correo que le diste.'):paso===2?'Es opcional. Lo puedes completar o cambiar después.':'14 días con todo incluido, sin tarjeta.'],enlace:['Enviar enlace','Entrar con un enlace',alumno?'Te enviamos un correo con un botón para entrar, sin contraseña. Usa el correo que le diste a tu profesional.':'Te enviamos un correo con un enlace para entrar, sin contraseña.'],abrir:[alumno?'Entrar a mi plan':'Entrar a mi consulta',alumno?'Tu plan está listo':'Tu consulta está lista','Toca el botón para entrar. El enlace sirve una vez.'],olvido:['Enviar enlace','Recuperar contraseña',alumno?'Te enviamos un enlace a tu correo. Si no te llega, pídele a tu profesional una contraseña temporal: la cambias al entrar.':'Te enviamos un enlace a tu correo para crear una nueva.'],nueva:['Guardar contraseña','Nueva contraseña','Escribe tu nueva contraseña, de al menos 8 caracteres.'],temporal:['Guardar y entrar','Crea tu contraseña','Entraste con una contraseña temporal. Elige una propia que recuerdes, de al menos 8 caracteres.']};
+ const titulos={entrar:['Entrar',alumno?'Entrar a mi entrenamiento':'Entrar a tu consulta',alumno?'Usa el correo que le diste a tu profesional.':'Usa el correo y la contraseña de tu cuenta.'],crear:['Crear cuenta',alumno?'Crear mi cuenta':paso===2?'Cuéntanos de ti':'Crea tu cuenta',alumno?(conQuien?`Te vas a unir a ${escapar(conQuien)}.`:'Si tu profesional ya te invitó, usa el correo que le diste.'):paso===2?'Es opcional. Lo puedes completar o cambiar después.':'7 días con todo incluido, sin tarjeta.'],enlace:['Enviar enlace','Entrar con un enlace',alumno?'Te enviamos un correo con un botón para entrar, sin contraseña. Usa el correo que le diste a tu profesional.':'Te enviamos un correo con un enlace para entrar, sin contraseña.'],abrir:[alumno?'Entrar a mi plan':'Entrar a mi consulta',alumno?'Tu plan está listo':'Tu consulta está lista','Toca el botón para entrar. El enlace sirve una vez.'],olvido:['Enviar enlace','Recuperar contraseña',alumno?'Te enviamos un enlace a tu correo. Si no te llega, pídele a tu profesional una contraseña temporal: la cambias al entrar.':'Te enviamos un enlace a tu correo para crear una nueva.'],nueva:['Guardar contraseña','Nueva contraseña','Escribe tu nueva contraseña, de al menos 8 caracteres.'],temporal:['Guardar y entrar','Crea tu contraseña','Entraste con una contraseña temporal. Elige una propia que recuerdes, de al menos 8 caracteres.']};
  const elegir=modo==='elegir',conGoogle=googleActivo&&!alumno&&(modo==='entrar'||modo==='crear'&&paso===1);
  const [boton,titulo,sub]=titulos[modo]||[],crearPro=modo==='crear'&&!alumno,dos=crearPro&&paso===2;
  caja.dataset.publico=elegir?'':publico;caja.dataset.modo=modo;
- const lema=elegir?['Nutrición y entrenamiento para cada persona.',[['users','Para alumnos y para profesionales'],['smartphone','Funciona en el celular y en el computador'],['lock','Cada persona ve solo lo suyo']]]:alumno?['Tu entrenamiento de cada semana, siempre al día.',[['calendar-days','Tus sesiones de la semana, día por día'],['play','El video de cada ejercicio'],['refresh-cw','Se actualiza sola cuando tu profesional cambia algo']]]
-  :['La evaluación, la pauta y el entrenamiento de cada paciente.',[['clipboard-list','Evaluación antropométrica y pauta de alimentación'],['dumbbell','Programas de entrenamiento y seguimiento'],['lock','Datos privados de cada profesional']]];
+ const lema=elegir?['Nutrición y entrenamiento para cada persona.',[['users','Para clientes y para profesionales'],['smartphone','Funciona en el celular y en el computador'],['lock','Cada persona ve solo lo suyo']]]:alumno?['Tu entrenamiento de cada semana, siempre al día.',[['calendar-days','Tus sesiones de la semana, día por día'],['play','El video de cada ejercicio'],['refresh-cw','Se actualiza sola cuando tu profesional cambia algo']]]
+  :['La evaluación, la pauta y el entrenamiento de cada cliente.',[['clipboard-list','Evaluación antropométrica y pauta de alimentación'],['dumbbell','Programas de entrenamiento y seguimiento'],['lock','Datos privados de cada profesional']]];
  caja.innerHTML=`<div class="nt-acceso-marco">
   <aside class="nt-acceso-panel">
-   <button type="button" class="nt-acceso-logo" data-elegir aria-label="NuTraining: elegir cómo entrar (alumno o profesional)"><span class="nt-acceso-sello">${SELLO}</span><span class="nt-acceso-nombre">NuTraining</span></button>
+   <button type="button" class="nt-acceso-logo" data-elegir aria-label="NuTraining: elegir cómo entrar (cliente o profesional)"><span class="nt-acceso-sello">${SELLO}</span><span class="nt-acceso-nombre">NuTraining</span></button>
    <p class="nt-acceso-caption">Nutrición + entrenamiento</p>
    <div class="nt-acceso-lema">
     <h2>${lema[0]}</h2>
@@ -104,12 +104,12 @@ function pintarAcceso(aviso='',error=false,reenviar=''){
     <h1 id="nt-elegir-titulo">¿Cómo quieres entrar?</h1>
     <p class="nt-acceso-sub">${aviso||'Elige tu acceso. Para cambiarlo después, toca el logo.'}</p>
     <div class="nt-elegir-opciones">
-     <button type="button" class="nt-elegir es-alumno" data-publico="alumno"><span class="nt-elegir-icono">${icon('dumbbell',{size:26})}</span><span class="nt-elegir-texto"><b>Soy alumno</b><small>Veo mi entrenamiento y mi alimentación, y le escribo a mi profesional.</small></span><span class="nt-elegir-flecha">${icon('arrow-right',{size:20})}</span></button>
+     <button type="button" class="nt-elegir es-alumno" data-publico="alumno"><span class="nt-elegir-icono">${icon('dumbbell',{size:26})}</span><span class="nt-elegir-texto"><b>Soy cliente</b><small>Veo mi entrenamiento y mi alimentación, y le escribo a mi profesional.</small></span><span class="nt-elegir-flecha">${icon('arrow-right',{size:20})}</span></button>
      <button type="button" class="nt-elegir es-pro" data-publico="profesional"><span class="nt-elegir-icono">${icon('clipboard-list',{size:26})}</span><span class="nt-elegir-texto"><b>Soy profesional</b><small>Entro a mi consulta: pacientes, pautas y programas.</small></span><span class="nt-elegir-flecha">${icon('arrow-right',{size:20})}</span></button>
     </div>
     <button type="button" class="nt-acceso-instalar" data-instalar hidden>${icon('download',{size:18})}<span><b>Instala NuTraining en tu celular</b><small>Queda el ícono en tu pantalla de inicio, como una app.</small></span></button>
    </section>`:`<form class="nt-acceso-caja" novalidate>
-    ${['entrar','crear','olvido','enlace'].includes(modo)?`<button type="button" class="nt-acceso-cambiar" data-elegir>${icon('chevron-left',{size:16})}${alumno?'Acceso alumnos':'Acceso profesional'} · cambiar</button>`:''}
+    ${['entrar','crear','olvido','enlace'].includes(modo)?`<button type="button" class="nt-acceso-cambiar" data-elegir>${icon('chevron-left',{size:16})}${alumno?'Acceso clientes':'Acceso profesional'} · cambiar</button>`:''}
     ${crearPro?`<ol class="nt-pasos"><li ${dos?'class="es-listo"':'aria-current="step"'}>Tu acceso</li><li ${dos?'aria-current="step"':''}>Sobre ti</li></ol>`:''}
     ${modo==='crear'&&alumno?'<ol class="nt-pasos"><li aria-current="step">1. Tu cuenta</li><li>2. Tu profesional</li><li>3. Tu plan</li></ol>':''}
     <h1>${titulo}</h1><p class="nt-acceso-sub">${sub}</p>
@@ -126,8 +126,8 @@ function pintarAcceso(aviso='',error=false,reenviar=''){
     <p class="nt-acceso-aviso${error?' error':''}" role="status">${aviso}</p>
     ${reenviar?`<p class="nt-acceso-reenviar">¿No te llegó? Revisa spam o <button type="button" data-reenviar="${reenviar.replace(/[&<>"']/g,'')}">reenvía el correo</button>.</p>`:''}
     <div class="nt-acceso-links">${dos?'<button type="button" data-paso="1">Volver</button><button type="button" data-omitir>Omitir y crear cuenta</button>':modo==='entrar'?'<button type="button" data-modo="crear">Crear cuenta</button><button type="button" data-modo="olvido">¿Olvidaste tu contraseña?</button>':modo==='nueva'||modo==='abrir'?'':modo==='temporal'?'<button type="button" data-salir>Salir</button>':`<button type="button" data-modo="entrar">${modo==='enlace'?'Entrar con contraseña':'Ya tengo cuenta'}</button>`}</div>
-    ${modo==='entrar'&&!alumno?'<p class="nt-acceso-alumno">¿Eres alumno? <button type="button" data-soy-alumno>Ir al acceso de alumnos</button></p>':''}
-    ${modo==='crear'?(alumno?'<p class="nt-acceso-legal">Es gratis. Tu profesional ve solo lo que registras en tu plan.</p>':'<p class="nt-acceso-legal">Al crear tu cuenta aceptas que NuTraining guarde los datos de tus pacientes para prestarte el servicio. Tú eres responsable de contar con su consentimiento.</p>'):''}
+    ${modo==='entrar'&&!alumno?'<p class="nt-acceso-alumno">¿Eres cliente? <button type="button" data-soy-alumno>Ir al acceso a la apps</button></p>':''}
+    ${modo==='crear'?(alumno?'<p class="nt-acceso-legal">Es gratis. Tu profesional ve solo lo que registras en tu plan.</p>':'<p class="nt-acceso-legal">Al crear tu cuenta aceptas que NuTraining guarde los datos de tus clientes para prestarte el servicio. Tú eres responsable de contar con su consentimiento.</p>'):''}
    </form>`}
   </div>
  </div>`;

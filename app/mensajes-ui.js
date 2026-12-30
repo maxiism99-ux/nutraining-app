@@ -22,7 +22,7 @@ const pedir=async(ruta,opciones={})=>{const r=await fetch(ruta,{...opciones,head
 
 // Hace cuánto usó su app. «En línea» significa que la tuvo abierta en los últimos minutos.
 function haceCuanto(f){const m=Math.round((Date.now()-new Date(f))/6e4);if(m<60)return `hace ${Math.max(m,3)} min`;if(diaClave(f)===diaClave(new Date()))return 'hoy a las '+hora(f);if(diaClave(f)===diaClave(new Date(Date.now()-864e5)))return 'ayer a las '+hora(f);return 'el '+new Date(f).toLocaleDateString('es-CL',{day:'numeric',month:'short'}).replace('.','');}
-const estadoDe=c=>c.soporte?'Dudas de la app y de tu cuenta':c.conectado?'En línea':c.visto?'Visto '+haceCuanto(c.visto):c.activo?'Alumno con cuenta activa':c.invitado?'Invitación enviada, aún no entra':c.mensajes.length?'Sin acceso de alumno':'Aún no tiene acceso a la app';
+const estadoDe=c=>c.soporte?'Dudas de la app y de tu cuenta':c.conectado?'En línea':c.visto?'Visto '+haceCuanto(c.visto):c.activo?'Cliente con cuenta activa':c.invitado?'Invitación enviada, aún no entra':c.mensajes.length?'Sin acceso a la app':'Aún no tiene acceso a la app';
 const FILTROS=[['todos','Todos',c=>!c.archivado],['nuevos','No leídos',c=>c.noLeidos>0],['linea','En línea',c=>c.conectado&&!c.archivado],['nutricion','Nutrición',c=>c.nutricion&&!c.archivado],['entreno','Entrenamiento',c=>c.entreno&&!c.archivado],['ambos','Ambos',c=>c.nutricion&&c.entreno&&!c.archivado],['invitar','Sin cuenta',c=>!c.activo&&!c.archivado],['archivados','Archivados',c=>c.archivado]];
 const VACIO={nuevos:'No tienes mensajes sin leer.',linea:'Nadie está en línea ahora.',nutricion:'Nadie en nutrición.',entreno:'Nadie en entrenamiento.',ambos:'Nadie lleva nutrición y entrenamiento a la vez.',invitar:'Todas tus personas ya entraron a su app.',archivados:'No tienes conversaciones archivadas.'};
 let conversaciones=[],noLeidos=0,alCambiar=()=>{},actual=null,cargada=false;
@@ -61,7 +61,7 @@ function persona(c){
 }
 function pintarLista(){
  const f=sinTildes(filtro.trim()),regla=FILTROS.find(x=>x[0]===cual)[2],busca=c=>!f||sinTildes(c.nombre).includes(f),lista=conversaciones.filter(c=>busca(c)&&(c.soporte?cual==='todos'||cual==='nuevos'&&c.noLeidos:regla(c)));
- const html=lista.map(persona).join('')+(lista.some(c=>!c.soporte)?'':`<li class="nt-chat-nadie">${f?'Nadie con ese nombre.':VACIO[cual]||'Cuando agregues pacientes, aparecerán aquí para escribirles.'}</li>`),ul=$('.nt-chat-personas');
+ const html=lista.map(persona).join('')+(lista.some(c=>!c.soporte)?'':`<li class="nt-chat-nadie">${f?'Nadie con ese nombre.':VACIO[cual]||'Cuando agregues clientes, aparecerán aquí para escribirles.'}</li>`),ul=$('.nt-chat-personas');
  // Se revisa seguido: si nada cambió, no se toca, y el foco y la posición quedan donde estaban.
  if(ul.dataset.html!==html){const foco=ul.contains(document.activeElement)?document.activeElement.dataset.conv:null;ul.dataset.html=html;ul.innerHTML=html;if(foco)ul.querySelector(`[data-conv="${CSS.escape(foco)}"]`)?.focus({preventScroll:true});}
  for(const b of dialogo.querySelectorAll('[data-chat-filtro]')){const id=b.dataset.chatFiltro,n=['nuevos','linea','archivados'].includes(id)?conversaciones.filter(c=>!c.soporte&&FILTROS.find(x=>x[0]===id)[2](c)).length:0;b.setAttribute('aria-pressed',String(id===cual));b.querySelector('span').textContent=n||'';}
@@ -80,7 +80,7 @@ function burbuja(m,porId,nombre){
   ${m.registro?.length&&/^Registré lo que hice/.test(m.texto)?'':`<p>${esc(m.texto)}</p>`}${m.registro?.length?`<ul class="nt-registro" aria-label="Lo que hizo">${m.registro.map(r=>`<li><span>${esc(r.parte)}</span><b>${esc([r.series&&r.reps?r.series+' × '+r.reps:r.series?r.series+' series':r.reps?r.reps+' reps':'',r.carga].filter(Boolean).join(' · '))}</b></li>`).join('')}</ul>`:''}
   <span class="nt-burbuja-pie"><time datetime="${esc(m.fecha)}">${hora(m.fecha)}</time>${mio?(m.enviando?'<span>Enviando…</span>':m.leido?`<span class="nt-visto">${icon('check-check',{size:14})}Visto</span>`:`<span>${icon('check',{size:14})}Enviado</span>`):''}
    ${fijo?'':`<button type="button" class="nt-msj-mas" data-mas="${esc(m.id)}" aria-expanded="${abierto}" aria-label="Responder o eliminar">${icon('ellipsis',{size:16})}</button>`}</span>
-  ${abierto?(borrar===m.id?`<div class="nt-msj-acciones es-confirmar" role="alertdialog" aria-label="Confirmar eliminación"><span>¿Eliminar este mensaje? Se borra también del teléfono de tu alumno.</span><div><button type="button" data-no-borrar>Cancelar</button><button type="button" class="es-peligro" data-si-borrar="${esc(m.id)}">${icon('trash-2',{size:14})}Sí, eliminar</button></div></div>`
+  ${abierto?(borrar===m.id?`<div class="nt-msj-acciones es-confirmar" role="alertdialog" aria-label="Confirmar eliminación"><span>¿Eliminar este mensaje? Se borra también del teléfono de tu cliente.</span><div><button type="button" data-no-borrar>Cancelar</button><button type="button" class="es-peligro" data-si-borrar="${esc(m.id)}">${icon('trash-2',{size:14})}Sí, eliminar</button></div></div>`
    :`<div class="nt-msj-acciones"><button type="button" data-responder="${esc(m.id)}">${icon('reply',{size:14})}Responder</button>${mio?`<button type="button" data-borrar="${esc(m.id)}">${icon('trash-2',{size:14})}Eliminar</button>`:''}</div>`):''}
  </li>`;
 }
@@ -90,7 +90,7 @@ function pintarMensajes(abajo=false){
  const pegado=abajo||lista.scrollHeight-lista.scrollTop-lista.clientHeight<60,antes=lista.scrollTop,porId=new Map(c.mensajes.map(m=>[m.id,m])),nombre=c.nombre.split(' ')[0];
  let dia='',items='';
  for(const m of c.mensajes){const d=diaClave(m.fecha);if(d!==dia){dia=d;items+=`<li class="nt-chat-dia"><span>${esc(etiquetaDia(m.fecha))}</span></li>`;}items+=burbuja(m,porId,nombre);}
- lista.innerHTML=items||(c.soporte?'<li class="nt-chat-inicio">Escríbenos si algo no funciona o tienes una duda. No incluyas datos de tus pacientes.</li>':'')||(!c.activo?`<li class="nt-chat-inicio">Aún no hay mensajes con ${esc(nombre)}.</li>`:'')||`<li class="nt-chat-inicio">Escríbele a ${esc(nombre)} para comenzar. Lo verá en su teléfono, en la pestaña Mensajes.</li>`;
+ lista.innerHTML=items||(c.soporte?'<li class="nt-chat-inicio">Escríbenos si algo no funciona o tienes una duda. No incluyas datos de tus clientes.</li>':'')||(!c.activo?`<li class="nt-chat-inicio">Aún no hay mensajes con ${esc(nombre)}.</li>`:'')||`<li class="nt-chat-inicio">Escríbele a ${esc(nombre)} para comenzar. Lo verá en su teléfono, en la pestaña Mensajes.</li>`;
  lista.scrollTop=pegado?lista.scrollHeight:antes;
 }
 // Sobre el cuadro de texto: la sesión o el mensaje al que te refieres, y la lista para elegir sesión.
@@ -122,7 +122,7 @@ function pintarHilo(){
  const c=conversaciones.find(x=>x.patientId===actual),h=$('.nt-chat-hilo');
  dialogo.classList.toggle('con-hilo',!!c);
  if(!c){h.innerHTML=`<button type="button" class="nt-alumnos-cerrar nt-chat-cerrar" data-cerrar aria-label="Cerrar">${icon('x')}</button>
-  <div class="nt-chat-vacio">${icon('messages-square',{size:28})}<p><b>${alumnosDe().length?'Elige una conversación':'Aún no tienes contactos'}</b>${alumnosDe().length?'Aquí ves todo lo que se han escrito, sesión por sesión.':'Agrega a tu primera persona en Pacientes y aparecerá aquí.'}</p></div>`;return;}
+  <div class="nt-chat-vacio">${icon('messages-square',{size:28})}<p><b>${alumnosDe().length?'Elige una conversación':'Aún no tienes contactos'}</b>${alumnosDe().length?'Aquí ves todo lo que se han escrito, sesión por sesión.':'Agrega a tu primera persona en Clientes y aparecerá aquí.'}</p></div>`;return;}
  const b=borradores.get(c.patientId)||'';
  h.innerHTML=`<header class="nt-chat-cab">
    <button type="button" class="nt-chat-volver" data-volver aria-label="Volver a la lista">${icon('chevron-left')}</button>
@@ -138,7 +138,7 @@ function pintarHilo(){
    <textarea id="nt-chat-texto" rows="1" maxlength="2000" placeholder="${c.soporte?'Escribe a NuTraining':'Escribe a '+esc(c.nombre.split(' ')[0])}…">${esc(b)}</textarea>
    <button type="submit" class="primary">${icon('send',{size:16})}<span>Enviar</span></button>
    <p class="nt-chat-ayuda">Enter envía · Shift + Enter hace otra línea</p>
-  </form>`:`<div class="nt-chat-sin"><p>${c.invitado?`${esc(c.nombre.split(' ')[0])} aún no entra a su app. Cuando lo haga, podrás escribirle aquí.`:c.mensajes.length?'Esta persona ya no tiene acceso de alumno, así que no puede recibir mensajes nuevos.':`Dale acceso a la app a ${esc(c.nombre.split(' ')[0])} y podrán escribirse.`}</p><button type="button" class="nt-button accent" data-acceso="${esc(c.patientId)}">${icon('user-plus',{size:16})}${c.invitado?'Ver su invitación':'Dar acceso'}</button></div>`}`;
+  </form>`:`<div class="nt-chat-sin"><p>${c.invitado?`${esc(c.nombre.split(' ')[0])} aún no entra a su app. Cuando lo haga, podrás escribirle aquí.`:c.mensajes.length?'Esta persona ya no tiene acceso a la app, así que no puede recibir mensajes nuevos.':`Dale acceso a la app a ${esc(c.nombre.split(' ')[0])} y podrán escribirse.`}</p><button type="button" class="nt-button accent" data-acceso="${esc(c.patientId)}">${icon('user-plus',{size:16})}${c.invitado?'Ver su invitación':'Dar acceso'}</button></div>`}`;
  pintarMensajes(true);pintarAdjuntos();
  ajustarAlto(h.querySelector('textarea'));
 }

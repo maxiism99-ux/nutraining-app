@@ -70,7 +70,7 @@ function pintarFoto(){
  $('.nt-perfil-vista').innerHTML=avatar({foto:estado.foto,nombre:$('#nt-perfil-nombre').value},window.ntCuenta?.email,96);
  $('[data-quitar]').hidden=!estado.foto;
  $('.nt-perfil-subir span').textContent=estado.foto?'Cambiar foto':'Subir foto';
- $('.nt-perfil-ayuda').textContent=estado.rol==='alumno'?'La ve tu profesional.':'La ven tus alumnos en su app.';
+ $('.nt-perfil-ayuda').textContent=estado.rol==='alumno'?'La ve tu profesional.':'La ven tus clientes en su app.';
 }
 
 export async function abrirPerfil(){

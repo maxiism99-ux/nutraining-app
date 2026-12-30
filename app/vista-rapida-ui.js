@@ -35,14 +35,14 @@ async function datos(forzar=false){
 }
 
 function cargando(nombre){
- panel.innerHTML=`<div class="nt-vr-cab"><span class="nt-vr-avatar" aria-hidden="true">${esc(iniciales(nombre))}</span><div><h2 id="nt-vr-titulo">${esc(nombre||'Paciente')}</h2><p>Cargando…</p></div>${cerrarBoton()}</div>
+ panel.innerHTML=`<div class="nt-vr-cab"><span class="nt-vr-avatar" aria-hidden="true">${esc(iniciales(nombre))}</span><div><h2 id="nt-vr-titulo">${esc(nombre||'Cliente')}</h2><p>Cargando…</p></div>${cerrarBoton()}</div>
  <div class="nt-vr-cuerpo" aria-busy="true">${'<div class="nt-vr-esqueleto"></div>'.repeat(4)}</div>`;
 }
 const cerrarBoton=()=>`<button type="button" class="nt-vr-cerrar" data-vr="cerrar" aria-label="Cerrar vista rápida" title="Cerrar (Esc)">${icon('x',{size:20})}</button>`;
 
 function pintar(id,d,ctl){
  const p=d.pacientes.find(x=>x.id===id);
- if(!p){panel.innerHTML=`<div class="nt-vr-cab"><div><h2 id="nt-vr-titulo">Paciente no disponible</h2><p>Puede que esté en la papelera.</p></div>${cerrarBoton()}</div>`;return;}
+ if(!p){panel.innerHTML=`<div class="nt-vr-cab"><div><h2 id="nt-vr-titulo">Cliente no disponible</h2><p>Puede que esté en la papelera.</p></div>${cerrarBoton()}</div>`;return;}
  const pf=d.entreno.profiles?.find(x=>x.id===id),servicio=pf?.service||'nutrition',ocultas=p.hiddenAreas||[];
  const entrena=servicio!=='nutrition'&&!ocultas.includes('training'),nutre=servicio!=='training'&&!ocultas.includes('nutrition');
  const hoy=dia(new Date()),lun=new Date();lun.setDate(lun.getDate()-((lun.getDay()+6)%7));const dom=new Date(lun);dom.setDate(lun.getDate()+6);
@@ -74,7 +74,7 @@ function pintar(id,d,ctl){
 
  panel.innerHTML=`<div class="nt-vr-cab">
   <span class="nt-vr-avatar" aria-hidden="true">${esc(iniciales(p.name))}</span>
-  <div><h2 id="nt-vr-titulo">${esc(p.name)}</h2><p>${esc(ESTADO[p.status]||'Paciente')}${p.code?' · '+esc(p.code):''}</p></div>
+  <div><h2 id="nt-vr-titulo">${esc(p.name)}</h2><p>${esc(ESTADO[p.status]||'Cliente')}${p.code?' · '+esc(p.code):''}</p></div>
   ${cerrarBoton()}
  </div>
  <div class="nt-vr-cuerpo">
@@ -87,7 +87,7 @@ function pintar(id,d,ctl){
   <dl class="nt-vr-datos">
    ${dato('Servicios',`<span class="nt-service is-${esc(servicio)}">${SERVICIO[servicio]}</span>`)}
    ${dato('Programa',programas.length?esc(programas.map(x=>x.name).join(', ')):'<span class="nt-vr-vacio">Sin programa</span>')}
-   ${dato('Acceso de alumno',alumno?(alumno.activo?'Cuenta activa':'Invitado, sin activar'):'<span class="nt-vr-vacio">Sin acceso</span>')}
+   ${dato('Acceso de cliente',alumno?(alumno.activo?'Cuenta activa':'Invitado, sin activar'):'<span class="nt-vr-vacio">Sin acceso</span>')}
   </dl>
   ${bloqueControles}
   ${entrena?`<section class="nt-vr-bloque" aria-labelledby="nt-vr-semana"><div class="nt-vr-bloque-cab"><h3 id="nt-vr-semana">Esta semana</h3>${borradores?`<span class="nt-vr-pista">${borradores} ${borradores===1?'sesión':'sesiones'} en borrador</span>`:''}</div>
@@ -105,7 +105,7 @@ function pintar(id,d,ctl){
   </section>
   ${p.notes?`<section class="nt-vr-bloque"><h3>Notas</h3><p class="nt-vr-notas">${esc(p.notes)}</p></section>`:''}
  </div>
- <p class="nt-vr-pie"><kbd>↑</kbd><kbd>↓</kbd> otro paciente · <kbd>Esc</kbd> cerrar</p>`;
+ <p class="nt-vr-pie"><kbd>↑</kbd><kbd>↓</kbd> otro cliente · <kbd>Esc</kbd> cerrar</p>`;
 }
 
 const filas=()=>[...document.querySelectorAll('.nt-personas .nt-person-link[data-nt="profile"]')];

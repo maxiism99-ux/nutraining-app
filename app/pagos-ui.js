@@ -27,7 +27,7 @@ function resumen(){
  return dato('Cobrado este mes',$$(suma(p=>p.pagado&&mes(p.pagado)===m)),(n=>`${n} ${n===1?'pago':'pagos'}`)(pagos.filter(p=>p.pagado&&mes(p.pagado)===m).length),'circle-check')
   +dato('Por cobrar',$$(suma(p=>estadoDe(p)==='pendiente')),`próximo: ${(()=>{const x=pagos.filter(p=>estadoDe(p)==='pendiente').sort((q,r)=>q.vence.localeCompare(r.vence))[0];return x?fechaCorta(x.vence):'—';})()}`,'clock')
   +dato('Vencido',$$(suma(p=>estadoDe(p)==='vencido')),venc.length?`${venc.length} ${venc.length===1?'cobro atrasado':'cobros atrasados'}`:'nada atrasado','calendar-days',venc.length?'es-alerta':'')
-  +dato(`Cobrado en ${a}`,$$(suma(p=>p.pagado&&p.pagado.startsWith(a))),`${new Set(pagos.filter(p=>p.pagado&&p.pagado.startsWith(a)).map(p=>p.patientId)).size} alumnos`,'chart-line');
+  +dato(`Cobrado en ${a}`,$$(suma(p=>p.pagado&&p.pagado.startsWith(a))),`${new Set(pagos.filter(p=>p.pagado&&p.pagado.startsWith(a)).map(p=>p.patientId)).size} clientes`,'chart-line');
 }
 
 // Gráfico: 12 meses o 12 semanas hasta el período actual (más los 2 próximos, para ver lo que viene).
@@ -55,7 +55,7 @@ function lista(){
  const nombres=[...new Map(pagos.map(p=>[p.patientId,p.nombre])).entries()].sort((a,b)=>a[1].localeCompare(b[1],'es'));
  const total=l.reduce((s,p)=>s+p.monto,0);
  return `<div class="nt-hub-herramientas"><div class="nt-hub-filtros" role="group" aria-label="Filtrar cobros">${FILTROS.map(([id,t])=>`<button type="button" class="nt-hub-chip" data-filtro-pago="${id}" aria-pressed="${filtro===id}">${t}</button>`).join('')}</div>
-  <label class="nt-pago-alumno"><span class="sr-only">Alumno</span><select data-alumno-pago><option value="">Todos los alumnos</option>${nombres.map(([id,n])=>`<option value="${esc(id)}"${id===alumno?' selected':''}>${esc(n)}</option>`).join('')}</select></label></div>
+  <label class="nt-pago-alumno"><span class="sr-only">Cliente</span><select data-alumno-pago><option value="">Todos los clientes</option>${nombres.map(([id,n])=>`<option value="${esc(id)}"${id===alumno?' selected':''}>${esc(n)}</option>`).join('')}</select></label></div>
  ${l.length?`<p class="nt-pago-total">${l.length} ${l.length===1?'cobro':'cobros'} · ${$$(total)}</p><ul class="nt-pago-lista">${l.map(fila).join('')}</ul>`
   :`<div class="nt-mensajes-vacio">${icon('circle-check',{size:20})}<p>${pagos.length?'No hay cobros con este filtro.':'<b>Aún no registras cobros.</b><br>Crea el primero en «Nuevo cobro»: puedes repetirlo varios meses de una vez.'}</p></div>`}`;
 }
@@ -73,7 +73,7 @@ function fila(p){
 function formulario(){
  return `<section class="nt-hub-panel" aria-labelledby="nt-pago-nuevo-titulo"><h2 id="nt-pago-nuevo-titulo">Nuevo cobro</h2>
  <form class="nt-alumnos-form nt-pago-form" novalidate>
-  <div class="nt-alumnos-campo"><label for="nt-pago-ficha">Alumno</label><select id="nt-pago-ficha" required><option value="">Elige un alumno</option>${fichas.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></div>
+  <div class="nt-alumnos-campo"><label for="nt-pago-ficha">Cliente</label><select id="nt-pago-ficha" required><option value="">Elige un cliente</option>${fichas.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></div>
   <div class="nt-alumnos-campo"><label for="nt-pago-concepto">Concepto</label><input id="nt-pago-concepto" maxlength="120" value="Plan mensual" autocomplete="off"></div>
   <div class="nt-pago-par"><div class="nt-alumnos-campo"><label for="nt-pago-monto">Monto (CLP)</label><input id="nt-pago-monto" inputmode="numeric" placeholder="35.000" autocomplete="off" required></div>
    <div class="nt-alumnos-campo"><label for="nt-pago-vence">Vence</label><input id="nt-pago-vence" type="date" value="${hoy()}" required></div></div>
@@ -132,7 +132,7 @@ function escuchar(){
    try{await pedir('/api/pagos/'+m.dataset.marcar,{method:'PUT',body:JSON.stringify({pagado:m.querySelector('input').value,medio:m.querySelector('select').value})});pagando=null;await cambiado();}catch(err){aviso(err.message,true);b.disabled=false;}return;}
   const f=e.target.closest('.nt-pago-form');if(!f)return;
   const patientId=f.querySelector('#nt-pago-ficha').value,monto=Number(f.querySelector('#nt-pago-monto').value.replace(/\D/g,'')),vence=f.querySelector('#nt-pago-vence').value,ya=f.querySelector('#nt-pago-ya').checked;
-  if(!patientId){aviso('Elige el alumno.',true);f.querySelector('#nt-pago-ficha').focus();return;}
+  if(!patientId){aviso('Elige el cliente.',true);f.querySelector('#nt-pago-ficha').focus();return;}
   if(!monto){aviso('Escribe el monto.',true);f.querySelector('#nt-pago-monto').focus();return;}
   if(!vence){aviso('Elige la fecha de vencimiento.',true);return;}
   const b=f.querySelector('button[type=submit]');b.disabled=true;

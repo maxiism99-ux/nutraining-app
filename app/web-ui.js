@@ -13,16 +13,16 @@ const notice=t=>{const n=document.querySelector('#notice');if(n)n.textContent=t;
 const correo=window.ntCuenta?.email||'',esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const bar=document.createElement('div');bar.className='desktop-bar nt-barra-cuenta';
 bar.innerHTML=`<button id="nt-mensajes-abrir" class="nt-alumnos-boton" type="button">${icon('message-circle',{size:16})}<span class="nt-barra-texto">Mensajes</span><span class="nt-alumnos-pendientes" hidden></span></button>
-<button id="nt-alumnos-abrir" class="nt-alumnos-boton" type="button">${icon('users',{size:16})}<span class="nt-barra-texto">Alumnos</span><span class="nt-alumnos-pendientes" hidden></span></button>
+<button id="nt-alumnos-abrir" class="nt-alumnos-boton" type="button">${icon('users',{size:16})}<span class="nt-barra-texto">Accesos</span><span class="nt-alumnos-pendientes" hidden></span></button>
 <details class="nt-cuenta-menu"><summary aria-label="Tu cuenta: ${esc(correo)}" title="${esc(correo)}"><span class="nt-cuenta-foto">${avatar(window.ntCuenta?.perfil,correo,40,'nt-cuenta-inicial')}</span></summary>
 <div class="nt-cuenta-lista"><p>Sesión iniciada como<b>${esc(window.ntCuenta?.perfil?.nombre||correo)}</b>${window.ntCuenta?.perfil?.nombre?`<small>${esc(correo)}</small>`:''}</p>
 <button id="nt-mi-perfil" type="button">${icon('user-round',{size:16})}Mi perfil y foto</button>
 ${window.ntCuenta?.admin?`<button id="nt-abrir-admin" type="button">${icon('shield',{size:16})}Administración</button>`:''}
-<form class="nt-consulta-nombre" novalidate><label for="nt-consulta-nombre">Nombre de tu consulta <small>(lo ven tus alumnos)</small></label><div><input id="nt-consulta-nombre" maxlength="80" autocomplete="organization" placeholder="Ej.: Nutrición y Movimiento"><button type="submit">Guardar</button></div><span class="nt-consulta-aviso" role="status"></span></form>
+<form class="nt-consulta-nombre" novalidate><label for="nt-consulta-nombre">Nombre de tu consulta <small>(lo ven tus clientes)</small></label><div><input id="nt-consulta-nombre" maxlength="80" autocomplete="organization" placeholder="Ej.: Nutrición y Movimiento"><button type="submit">Guardar</button></div><span class="nt-consulta-aviso" role="status"></span></form>
 <button id="nt-instalar-app" type="button" hidden>${icon('download',{size:16})}Instalar la app</button>
 <button id="desktop-backup" type="button">${icon('download',{size:16})}Crear respaldo</button>
 <button id="desktop-import" type="button">${icon('upload',{size:16})}Importar respaldo</button>
-${window.ntCuenta?.tambienAlumno?`<button type="button" onclick="window.ntCambiarPerfil('alumno')">${icon('graduation-cap',{size:16})}Ver mi plan de alumno</button>`:''}
+${window.ntCuenta?.tambienAlumno?`<button type="button" onclick="window.ntCambiarPerfil('alumno')">${icon('graduation-cap',{size:16})}Ver mi plan de cliente</button>`:''}
 <button id="nt-salir" type="button" class="nt-cuenta-salir">${icon('log-out',{size:16})}Cerrar sesión</button></div></details>`;
 document.querySelector('main').prepend(bar);
 // El botón de modo claro/oscuro se une a la barra de cuenta (una sola zona de controles arriba a la derecha).
@@ -49,7 +49,7 @@ let resumen=null,alumnosDatos=[];
 let piden=0;
 async function cargarAlumnos(){try{const [r,s]=await Promise.all([fetch('/api/alumnos'),fetch('/api/asociar').then(x=>x.ok?x.json():null).catch(()=>null)]);if(!r.ok)return;piden=s?.solicitudes.length||0;const {alumnos}=await r.json();alumnosDatos=alumnos;
  resumen={total:alumnos.length,activos:alumnos.filter(a=>a.activo).length};
- const n=resumen.total-resumen.activos;insignia('#nt-alumnos-abrir',piden||n,piden?piden+(piden===1?' solicitud de alumno':' solicitudes de alumnos'):n+(n===1?' invitado que aún no entra':' invitados que aún no entran'));
+ const n=resumen.total-resumen.activos;insignia('#nt-alumnos-abrir',piden||n,piden?piden+(piden===1?' solicitud de cliente':' solicitudes de clientes'):n+(n===1?' invitado que aún no entra':' invitados que aún no entran'));
  pintarInicio(true);}catch{}}
 let mensajesMod=null;
 async function cargarMensajesMod(){mensajesMod=await import('./mensajes-ui.js');mensajesMod.alCambiarMensajes(()=>{const {noLeidos}=mensajesMod.resumenMensajes();insignia('#nt-mensajes-abrir',noLeidos,noLeidos+(noLeidos===1?' mensaje sin leer':' mensajes sin leer'));pintarInicio(true);});await mensajesMod.cargarMensajes();}
@@ -66,7 +66,7 @@ function pintarInicio(forzar=false){
  slot.innerHTML=chip(msj.noLeidos,msj.noLeidos===1?'mensaje sin leer':'mensajes sin leer','data-ir="btn:nt-mensajes-abrir"','alerta')
   +chip(porPublicar.length,uno?`por publicar · ${esc(uno.a.nombre.split(' ')[0])}`:'por publicar',publicarAttr,'alerta')
   +chip(vencidos,vencidos===1?'cobro vencido':'cobros vencidos','data-ir="hub:consulta"','alerta')
-  +chip(piden,piden===1?'solicitud de alumno':'solicitudes de alumnos','data-ir="btn:nt-alumnos-abrir"','alerta')
+  +chip(piden,piden===1?'solicitud de cliente':'solicitudes de clientes','data-ir="btn:nt-alumnos-abrir"','alerta')
   +chip(pend,pend===1?'invitado sin entrar':'invitados sin entrar','data-ir="btn:nt-alumnos-abrir"');
  const r=slot.closest('.nt-rapido-urgentes'),hay=!!r.querySelector('.nt-rapido-urgente');r.querySelector('.nt-rapido-al-dia').hidden=hay;r.classList.toggle('es-vacio',!hay);
 }
@@ -84,7 +84,7 @@ async function publicarPauta(boton){
  const chip=await esperar(()=>document.querySelector(`[data-pick-patient="${CSS.escape(id)}"]`));
  if(chip&&chip.getAttribute('aria-pressed')!=='true')chip.click();
  const listo=await esperar(()=>programPatient()?.id===id&&document.querySelector('#plan-status')?.value==='draft'&&document.querySelector('[data-publicar-pauta]'));
- if(listo)listo.click();else notice('Abre su pauta y toca «Publicar para el alumno».');
+ if(listo)listo.click();else notice('Abre su pauta y toca «Publicar para el cliente».');
 }
 document.addEventListener('click',async e=>{
  if(e.target.closest('[data-abrir-alumnos]'))await abrirDialogo();
@@ -99,11 +99,11 @@ const formNombre=bar.querySelector('.nt-consulta-nombre'),campoNombre=formNombre
 fetch('/api/cuenta').then(r=>r.ok?r.json():null).then(c=>{if(c?.organizacion?.name)campoNombre.value=c.organizacion.name;if(c?.organizacion?.role&&c.organizacion.role!=='owner')formNombre.hidden=true;}).catch(()=>{});
 formNombre.addEventListener('click',e=>e.stopPropagation());
 formNombre.addEventListener('submit',async e=>{e.preventDefault();const boton=formNombre.querySelector('button');boton.disabled=true;
- try{const r=await fetch('/api/cuenta',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({nombre:campoNombre.value})}),d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'No se pudo guardar.');campoNombre.value=d.nombre;avisoNombre.textContent='Guardado. Tus alumnos ya lo ven.';avisoNombre.classList.remove('es-error');}
+ try{const r=await fetch('/api/cuenta',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({nombre:campoNombre.value})}),d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'No se pudo guardar.');campoNombre.value=d.nombre;avisoNombre.textContent='Guardado. Tus clientes ya lo ven.';avisoNombre.classList.remove('es-error');}
  catch(err){avisoNombre.textContent=err.message;avisoNombre.classList.add('es-error');}finally{boton.disabled=false;}});
 const exportar=document.querySelector('#backup-export');if(exportar)exportar.textContent='Crear respaldo completo';
 const deRespaldo=()=>import('./respaldo-web.js'),avance=t=>(n,total)=>{if(n%5===0||n===total)notice(`${t} ${n} de ${total} archivos…`);};
-async function respaldo(){await flush();notice('Preparando el respaldo…');const data=await (await deRespaldo()).crearRespaldo(avance('Agregando'));await saveFile(new Blob([JSON.stringify(data)],{type:'application/json'}),'NuTraining_'+new Date().toISOString().slice(0,10)+'.nutraining');notice('Respaldo listo. Guárdalo en un lugar seguro: tiene datos de salud. No incluye las fotos ni el ciclo de tus alumnos.');}
+async function respaldo(){await flush();notice('Preparando el respaldo…');const data=await (await deRespaldo()).crearRespaldo(avance('Agregando'));await saveFile(new Blob([JSON.stringify(data)],{type:'application/json'}),'NuTraining_'+new Date().toISOString().slice(0,10)+'.nutraining');notice('Respaldo listo. Guárdalo en un lugar seguro: tiene datos de salud. No incluye las fotos ni el ciclo de tus clientes.');}
 for(const id of ['desktop-backup','backup-export']){const b=document.querySelector('#'+id);if(b)b.addEventListener('click',async e=>{e.stopImmediatePropagation();e.preventDefault();try{await respaldo();}catch(err){notice(err.message||'No se pudo crear el respaldo.');}},true);}
 const archivo=document.createElement('input');archivo.type='file';archivo.accept='.nutraining,.json,application/json';archivo.hidden=true;document.body.append(archivo);
 document.querySelector('#desktop-import').addEventListener('click',()=>{archivo.value='';archivo.click();});
@@ -143,8 +143,8 @@ if(estadoPauta){
  const caja=document.createElement('div');caja.className='nt-pauta-publicar';estadoPauta.closest('.plan-metadata')?.append(caja);
  let visto='';
  const pintar=()=>{const v=estadoPauta.value;if(v===visto)return;visto=v;
-  caja.innerHTML=v==='active'?`<span class="nt-pauta-vigente">${icon('circle-check',{size:16})}Vigente: tu alumno la ve</span>`
-   :`<button type="button" class="primary" data-publicar-pauta>${icon('send',{size:16})}Publicar para el alumno</button><small>${v==='archived'?'Está archivada: el alumno no la ve.':'Está en borrador: el alumno aún no la ve.'}</small>`;};
+  caja.innerHTML=v==='active'?`<span class="nt-pauta-vigente">${icon('circle-check',{size:16})}Vigente: tu cliente la ve</span>`
+   :`<button type="button" class="primary" data-publicar-pauta>${icon('send',{size:16})}Publicar para el cliente</button><small>${v==='archived'?'Está archivada: el cliente no la ve.':'Está en borrador: el cliente aún no la ve.'}</small>`;};
  estadoPauta.addEventListener('change',pintar);setInterval(pintar,700);pintar();
  caja.addEventListener('click',e=>{if(!e.target.closest('[data-publicar-pauta]'))return;estadoPauta.value='active';estadoPauta.dispatchEvent(new Event('change',{bubbles:true}));pintar();document.querySelector('#program-save')?.click();});
 }
@@ -164,7 +164,7 @@ if(accionesNut&&!accionesNut.querySelector('.nt-exportar')){
 // Planificación: los filtros (programa, estado, tipo) quedan detrás de un botón; la persona sigue a la vista.
 let filtrosAbiertos=false;
 function botonFiltros(){
- const caja=document.querySelector('.nt-calendar-filters'),fila=document.querySelector('.nt-calendar-context ~ .nt-quickpick, main .view.active .nt-quickpick[aria-label="Elegir paciente"]')||caja;if(!caja||fila.querySelector('.nt-filtros-boton'))return;
+ const caja=document.querySelector('.nt-calendar-filters'),fila=document.querySelector('.nt-calendar-context ~ .nt-quickpick, main .view.active .nt-quickpick[aria-label="Elegir cliente"]')||caja;if(!caja||fila.querySelector('.nt-filtros-boton'))return;
  const activos=[...caja.querySelectorAll('select[data-nt-filter]:not([data-nt-filter="client"])')].filter(s=>s.value).length;
  const b=document.createElement('button');b.type='button';b.className='nt-alumnos-boton nt-filtros-boton';b.setAttribute('aria-expanded',String(filtrosAbiertos));
  b.innerHTML=`${icon('sliders-horizontal',{size:16})}<span>Filtros${activos?` · ${activos}`:''}</span>`;

@@ -8,9 +8,9 @@ const SEARCH_FROM=9;
 let people=[],query='',busy=false;
 const context=document.querySelector('.program-context');
 const bar=document.createElement('div');
-bar.id='nt-patient-picker';bar.className='nt-quickpick';bar.setAttribute('role','group');bar.setAttribute('aria-label','Elegir paciente');
+bar.id='nt-patient-picker';bar.className='nt-quickpick';bar.setAttribute('role','group');bar.setAttribute('aria-label','Elegir cliente');
 context.before(bar);
-async function get(url){const r=await fetch(url,{credentials:'same-origin'});if(!r.ok)throw new Error('No se pudo cargar la lista de pacientes.');return r.json();}
+async function get(url){const r=await fetch(url,{credentials:'same-origin'});if(!r.ok)throw new Error('No se pudo cargar la lista de clientes.');return r.json();}
 async function load(){
  try{
   const [list,training]=await Promise.all([get('/api/anthro/patients?area=nutrition'),get('/api/anthro/training').catch(()=>null)]);
@@ -24,7 +24,7 @@ function render(){
  const current=programPatient()?.id,q=query.trim().toLowerCase();
  const shown=people.filter(p=>!q||p.name.toLowerCase().includes(q)||(p.code||'').toLowerCase().includes(q));
  bar.hidden=!people.length;
- bar.innerHTML=`<span class="nt-quickpick-label">Paciente</span>${people.length>=SEARCH_FROM?`<input type="search" class="nt-quickpick-search" placeholder="Buscar…" aria-label="Buscar paciente" value="${esc(query)}">`:''}${shown.map(p=>`<button type="button" class="nt-pick" data-pick-patient="${esc(p.id)}" aria-pressed="${p.id===current}" ${busy?'disabled':''}><span class="nt-pick-avatar" aria-hidden="true">${initials(p.name)}</span>${esc(p.name)}</button>`).join('')}<button type="button" class="nt-pick nt-pick-new" id="nt-pick-new" ${busy?'disabled':''}>${icon('plus',{size:16})}Nuevo</button>`;
+ bar.innerHTML=`<span class="nt-quickpick-label">Cliente</span>${people.length>=SEARCH_FROM?`<input type="search" class="nt-quickpick-search" placeholder="Buscar…" aria-label="Buscar cliente" value="${esc(query)}">`:''}${shown.map(p=>`<button type="button" class="nt-pick" data-pick-patient="${esc(p.id)}" aria-pressed="${p.id===current}" ${busy?'disabled':''}><span class="nt-pick-avatar" aria-hidden="true">${initials(p.name)}</span>${esc(p.name)}</button>`).join('')}<button type="button" class="nt-pick nt-pick-new" id="nt-pick-new" ${busy?'disabled':''}>${icon('plus',{size:16})}Nuevo</button>`;
 }
 bar.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b||busy)return;

@@ -4,9 +4,9 @@ import {icon} from './icons.js';
 const PASOS={
  profesional:[
   ['[data-nt-page=home]','layout-grid','Inicio','Aquí ves tu día: las citas, los mensajes, los pagos vencidos y las pautas por vencer.'],
-  ['[data-nt-page=people]','users','Pacientes','Todas tus personas en un lugar. Entra a una para ver su ficha completa.'],
+  ['[data-nt-page=people]','users','Clientes','Todas tus personas en un lugar. Entra a una para ver su ficha completa.'],
   ['[data-tab=planner]','utensils','Evaluación y pauta','Registra las medidas, calcula y arma una pauta distinta para cada tipo de día.'],
-  ['[data-nt-page=calendar]','calendar-days','Planificación','Organiza la semana de entrenamiento. Cada alumno ve solo lo que publicas.'],
+  ['[data-nt-page=calendar]','calendar-days','Planificación','Organiza la semana de entrenamiento. Cada cliente ve solo lo que publicas.'],
   ['[data-nt-hub=agenda]','clock','Agenda','Tus horas, tus servicios y una página para que reserven solos.'],
   ['[data-nt-hub=consulta]','wallet','Mi consulta','Tus planes y cobros: quién está al día y quién tiene un pago pendiente.']
  ].map(([s,...r])=>['.office-rail nav '+s,...r]),
